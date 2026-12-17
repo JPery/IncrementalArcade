@@ -50,29 +50,29 @@ function goal() {
   const hire = (id, t) => !A.hired[id] && { t, h: A.tiques, n: BAL.hire[id], u: 'tiques' };
   const prize = (id, t) => A.totalT < BAL.req[id] && { t, h: A.totalT, n: BAL.req[id], u: 'tiques ganados' };
   const G = [
-    () => hire('serpiente', 'contrata a Lucía para que juegue sola a la Serpiente'),
+    () => hire('serpiente', 'contrata a Lucía para que juegue sola a Uróboros'),
     () => prize('gorra', 'gana tiques para que Don Paco saque la Gorra del encargado'),
-    () => open('bloques', 'Bloques'),
+    () => open('bloques', 'Sagrada Familia'),
     () => prize('placa', 'desbloquea la Placa de empleado del mes en el mostrador'),
     () => prize('trebol', 'desbloquea el Trébol de la suerte en el mostrador'),
-    () => hire('bloques', 'contrata a Dani para Bloques'),
+    () => hire('bloques', 'contrata a Dani para Sagrada Familia'),
     () =>
       kl('boards') < 1 && {
-        t: 'compra un segundo tablero en la máquina de Bloques',
+        t: 'compra un segundo tablero en Sagrada Familia',
         h: K.pts,
         n: ucost(kb, 0),
-        u: 'puntos de Bloques',
+        u: 'puntos de Sagrada Familia',
       },
     () => prize('lata', 'desbloquea la Lata energética en el mostrador'),
-    () => open('invasores', 'Invasores'),
-    () => hire('invasores', 'contrata a Nuria para que juegue sola a Invasores'),
+    () => open('invasores', 'Invaders'),
+    () => hire('invasores', 'contrata a Nuria para que juegue sola a Invaders'),
     () => open('come', 'Comecocos'),
     () => hire('come', 'contrata a Marta para que juegue sola a Comecocos'),
-    () => open('carretera', 'Carretera'),
+    () => open('carretera', '33 Racing'),
     () => prize('gigante', 'haz que Don Paco saque el Peluche gigante'),
-    () => hire('carretera', 'contrata a Óscar para que conduzca solo en Carretera'),
-    () => open('moto', 'Motocross'),
-    () => hire('moto', 'contrata a Toni para que salte solo en Motocross'),
+    () => hire('carretera', 'contrata a Óscar para que conduzca solo en 33 Racing'),
+    () => open('moto', '199 Freestyle'),
+    () => hire('moto', 'contrata a Toni para que salte solo en 199 Freestyle'),
     () =>
       !pl('gigante') && {
         t: 'consigue el Peluche gigante del mostrador',
@@ -281,7 +281,7 @@ function initUI() {
       !known(m.id)
         ? `Una máquina misteriosa de nivel ${Object.keys(BAL.tier).indexOf(m.id) + 1}. Cuando tengas tiques para abrirla, sabrás cuál es`
         : (m.soon ? 'En construcción, llegará pronto. ' : A.owned[m.id] ? 'Abierta. ' : '') +
-          `Máquina de nivel ${Object.keys(BAL.tier).indexOf(m.id) + 1}: sus tiques valen ×${BAL.tier[m.id]}`,
+          `«${m.sub}». Máquina de nivel ${Object.keys(BAL.tier).indexOf(m.id) + 1}: sus tiques valen ×${BAL.tier[m.id]}`,
   }));
   upMach = makeShop($('machines'), MD, {
     big: 1,
@@ -381,29 +381,6 @@ function initUI() {
       K.up[u.id] = kl(u.id) + 1;
       if (u.id === 'width' || u.id === 'boards') build();
     },
-  });
-  $('xch').innerHTML = [
-    [10, 1],
-    [50, 0.9],
-    [250, 0.8],
-  ]
-    .map(([n, k]) => [n, Math.round(n * BAL.fichaT * k)])
-    .map(
-      ([n, c]) =>
-        `<button class="btn" data-n="${n}" data-c="${c}"><span>${n} fichas</span><span class="co">${c} tiques</span></button>`,
-    )
-    .join('');
-  $('xch').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    const c = +b.dataset.c;
-    if (A.tiques < c) return toast('No tienes tiques suficientes');
-    A.tiques -= c;
-    A.fichas += +b.dataset.n;
-    play('coin');
-    bumpF();
-    ui(true);
-    save();
   });
   $('gift').onclick = claimGift;
   $('finalBuy').onclick = buyArcade;
@@ -635,7 +612,7 @@ function ui(full) {
       : `Don Paco te ayuda en ${Math.ceil((A.giftAt - Date.now()) / 1000)} s`;
   }
   $('cajaTxt').textContent =
-    `La caja te da una ficha cada ${(cajaMs() / 1000).toFixed(1).replace('.', ',')} s. También puedes cambiar tiques por fichas:`;
+    `La caja te da una ficha cada ${(cajaMs() / 1000).toFixed(1).replace('.', ',')} s, y si te quedas sin ninguna Don Paco te regala unas cuantas.`;
   if (view === 'salon') {
     upPrize(full);
     upStaff(full);

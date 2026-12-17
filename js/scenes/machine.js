@@ -33,11 +33,17 @@ SCENES.push(
         g1.fillStyle(0xf2c14e).fillRect(155, 255, 2, 8);
         g1.fillStyle(0x151515).fillRect(300, 262, 44, 4);
         g1.fillStyle(0x140a0d, 0.88).fillRoundedRect(6, 40, 92, 180, 6).fillRoundedRect(382, 40, 92, 180, 6);
+        // Nombre de la máquina y, debajo, su subtítulo y cuánto valen sus tiques.
         s.add
-          .text(240, 17, m.n.toUpperCase(), { ...F16, color: '#ffffff' })
+          .text(240, 13, m.n.toUpperCase(), { ...F16, color: '#ffffff' })
           .setOrigin(0.5)
           .setShadow(0, 0, m.l, 10, false, true);
-        s.add.text(352, 17, 'TIQUES ×' + BAL.tier[id], { ...FONT, color: '#f2c14e' }).setOrigin(1, 0.5);
+        s.add
+          .text(240, 25, `${(m.sub || '').toUpperCase()}  ·  TIQUES ×${BAL.tier[id]}`, {
+            ...FONT,
+            color: '#f2c14e',
+          })
+          .setOrigin(0.5);
         s.g = s.add.graphics();
         s.add.tileSprite(140, 40, 200, 200, 'scan').setOrigin(0).setAlpha(0.5);
         s.ovb = s.add.graphics();
@@ -389,7 +395,7 @@ SCENES.push(
             s.pe.explode(4, 150 + Math.random() * 180, 50 + Math.random() * 180);
           }
           const t1 = s.add
-            .text(240, 120, clean ? '¡TABLERO LIMPIO!' : '¡BLOQUE DE 4!', { ...F16, color: '#f2c14e' })
+            .text(240, 120, clean ? '¡OBRA TERMINADA!' : '¡CUATRO PLANTAS!', { ...F16, color: '#f2c14e' })
             .setOrigin(0.5)
             .setDepth(12)
             .setShadow(0, 0, '#ff6f91', 8, false, true)
@@ -490,7 +496,7 @@ SCENES.push(
             s.pe.explode(4, 140 + Math.random() * 200, 40 + Math.random() * 200);
           }
           const t1 = s.add
-            .text(240, 120, '¡PANTALLA LLENA!', { ...F16, color: '#f2c14e' })
+            .text(240, 120, '¡URÓBOROS!', { ...F16, color: '#f2c14e' })
             .setOrigin(0.5)
             .setDepth(12)
             .setShadow(0, 0, '#ff6f91', 8, false, true)

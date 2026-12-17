@@ -578,15 +578,6 @@ h2 {
   border: 2px solid var(--line);
   font-weight: 500;
 }
-.xch {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.xch .btn {
-  flex: 1 1 180px;
-  justify-content: space-between;
-}
 .toast {
   position: fixed;
   left: 50%;

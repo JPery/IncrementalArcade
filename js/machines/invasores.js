@@ -156,7 +156,7 @@ function iStart() {
 function iInsert() {
   if (V.playing || V.flash > 0) return;
   if (!spendFicha('invasores')) {
-    toast('No te quedan fichas suficientes para Invasores.');
+    toast('No te quedan fichas suficientes para Invaders.');
     return;
   }
   iStart();

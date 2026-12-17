@@ -6,7 +6,7 @@
     <title>Paco's Arcade</title>
     <meta
       name="claude:search"
-      content="Un juego incremental ambientado en un salón recreativo en pixel art. Cada máquina, como la Serpiente o los Bloques, es un juego incremental que gasta fichas y da tiques; con los tiques canjeas premios en el mostrador, desbloqueas máquinas y contratas empleados que juegan solos. Hecho con Phaser, con efectos y música chiptune: salón animado con neones, moqueta, pantallas en directo, encargado que regala fichas y tiques que salen volando. Tipo idle, clicker o arcade retro."
+      content="Un juego incremental ambientado en un salón recreativo en pixel art. Cada máquina, como Uróboros o Sagrada Familia, es un juego incremental que gasta fichas y da tiques; con los tiques canjeas premios en el mostrador, desbloqueas máquinas y contratas empleados que juegan solos. Hecho con Phaser, con efectos y música chiptune: salón animado con neones, moqueta, pantallas en directo, encargado que regala fichas y tiques que salen volando. Tipo idle, clicker o arcade retro."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
@@ -88,9 +88,8 @@
           <div class="shop" id="prizes"></div>
         </div>
         <div>
-          <h2>Cambio de fichas</h2>
+          <h2>Fichas</h2>
           <p class="sub" id="cajaTxt">La caja te da una ficha cada 20 s.</p>
-          <div class="xch" id="xch"></div>
           <h2>Personal</h2>
           <p class="sub">
             Un empleado juega por ti en su máquina y mete fichas él solo cuando acaba una partida.
@@ -117,7 +116,7 @@
         <div>
           <div class="bank">
             <div>
-              <small>Monedas de la Serpiente</small>
+              <small>Monedas de Uróboros</small>
               <div class="big" id="sCoins">0</div>
             </div>
             <div class="r"><small>tiques/s aquí (×1)</small><b id="sTr">0</b></div>
@@ -153,7 +152,7 @@
         <div>
           <div class="bank">
             <div>
-              <small>Pesetas de Carretera</small>
+              <small>Pesetas de 33 Racing</small>
               <div class="big" id="rPts">0</div>
             </div>
             <div class="r"><small>tiques/s aquí (×100)</small><b id="rTr">0</b></div>
@@ -161,7 +160,7 @@
           </div>
           <h2>Mejoras de la máquina</h2>
           <p class="sub">
-            Se pagan con pesetas de esta máquina. Carretera es una máquina de nivel 5: sus tiques valen ×100.
+            Se pagan con pesetas de esta máquina. 33 Racing es una máquina de nivel 5: sus tiques valen ×100.
           </p>
           <div class="shop" id="rShop"></div>
         </div>
@@ -191,7 +190,7 @@
         <div>
           <div class="bank">
             <div>
-              <small>Puntos de Motocross</small>
+              <small>Puntos de 199 Freestyle</small>
               <div class="big" id="mPts">0</div>
             </div>
             <div class="r"><small>tiques/s aquí (×300)</small><b id="mTr">0</b></div>
@@ -199,7 +198,8 @@
           </div>
           <h2>Mejoras de la máquina</h2>
           <p class="sub">
-            Se pagan con puntos de esta máquina. Motocross es una máquina de nivel 6: sus tiques valen ×300.
+            Se pagan con puntos de esta máquina. 199 Freestyle es una máquina de nivel 6: sus tiques valen
+            ×300.
           </p>
           <div class="shop" id="mShop"></div>
         </div>
@@ -273,7 +273,7 @@
         <div>
           <div class="bank">
             <div>
-              <small>Estrellas de Invasores</small>
+              <small>Estrellas de Invaders</small>
               <div class="big" id="iPts">0</div>
             </div>
             <div class="r"><small>tiques/s aquí (×10)</small><b id="iTr">0</b></div>
@@ -281,7 +281,7 @@
           </div>
           <h2>Mejoras de la máquina</h2>
           <p class="sub">
-            Se pagan con estrellas de esta máquina. Invasores es una máquina de nivel 3: sus tiques valen ×10.
+            Se pagan con estrellas de esta máquina. Invaders es una máquina de nivel 3: sus tiques valen ×10.
           </p>
           <div class="shop" id="iShop"></div>
         </div>
@@ -312,7 +312,7 @@
         <div>
           <div class="bank">
             <div>
-              <small>Puntos de Bloques</small>
+              <small>Puntos de Sagrada Familia</small>
               <div class="big" id="kPts">0</div>
             </div>
             <div class="r"><small>tiques/s aquí (×3)</small><b id="kTr">0</b></div>
@@ -320,8 +320,8 @@
           </div>
           <h2>Mejoras de la máquina</h2>
           <p class="sub">
-            Se pagan con puntos de esta máquina. Bloques es una máquina de nivel 2: cada línea da el triple de
-            tiques que una fruta de igual valor.
+            Se pagan con puntos de esta máquina. Sagrada Familia es una máquina de nivel 2: cada línea da el
+            triple de tiques que una fruta de igual valor.
           </p>
           <div class="shop" id="kShop"></div>
         </div>

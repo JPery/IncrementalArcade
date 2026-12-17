@@ -115,7 +115,7 @@ function rStart() {
 function rInsert() {
   if (WG.playing || WG.flash > 0) return;
   if (!spendFicha('carretera')) {
-    toast('No te quedan fichas suficientes para Carretera.');
+    toast('No te quedan fichas suficientes para 33 Racing.');
     return;
   }
   rStart();

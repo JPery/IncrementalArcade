@@ -205,7 +205,7 @@ function mStart() {
 function mInsert() {
   if (MX.playing || MX.flash > 0) return;
   if (!spendFicha('moto')) {
-    toast('No te quedan fichas suficientes para Motocross.');
+    toast('No te quedan fichas suficientes para 199 Freestyle.');
     return;
   }
   mStart();

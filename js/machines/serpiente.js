@@ -290,7 +290,7 @@ function sTick() {
       earnT('serpiente', jt, sAuto());
       bus.emit('jackpot', jt * tMult() * (sAuto() ? share() : 1));
       toast(
-        `Serpiente: ¡pantalla llena! Súper premio: +${fmt(jt * tMult() * (sAuto() ? share() : 1))} tiques y +10 fichas`,
+        `Uróboros: ¡la serpiente se ha mordido la cola! Súper premio: +${fmt(jt * tMult() * (sAuto() ? share() : 1))} tiques y +10 fichas`,
       );
       const keep = G.lives;
       newSnake();

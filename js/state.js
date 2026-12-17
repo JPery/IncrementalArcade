@@ -12,7 +12,6 @@ const BAL = {
   giftStep: 2,
   giftMs: 90000,
   giftF: 0.9,
-  fichaT: 5,
   sRatio: 0.34,
   kRatio: 1.65,
   iRatio: 0.54,
@@ -42,7 +41,8 @@ const BAL = {
 const MA = [
   {
     id: 'serpiente',
-    n: 'Serpiente',
+    n: 'Uróboros',
+    sub: '¿Principio o final?',
     c: '#c9382c',
     d: '#8f231b',
     l: '#ef6a5c',
@@ -54,7 +54,8 @@ const MA = [
   },
   {
     id: 'bloques',
-    n: 'Bloques',
+    n: 'Sagrada Familia',
+    sub: 'La obra que nunca acaba',
     c: '#3d6fb6',
     d: '#274c80',
     l: '#6a9ee6',
@@ -66,7 +67,8 @@ const MA = [
   },
   {
     id: 'invasores',
-    n: 'Invasores',
+    n: 'Invaders',
+    sub: 'Possibly from space',
     c: '#2f7d5b',
     d: '#1d5239',
     l: '#5fc493',
@@ -79,6 +81,7 @@ const MA = [
   {
     id: 'come',
     n: 'Comecocos',
+    sub: 'Legalmente distinto',
     c: '#c4632a',
     d: '#8a3f17',
     l: '#e98a4e',
@@ -90,7 +93,8 @@ const MA = [
   },
   {
     id: 'carretera',
-    n: 'Carretera',
+    n: '33 Racing',
+    sub: 'Todo según el plan',
     c: '#c99a1e',
     d: '#8a6812',
     l: '#f0c850',
@@ -102,7 +106,8 @@ const MA = [
   },
   {
     id: 'moto',
-    n: 'Motocross',
+    n: '199 Freestyle',
+    sub: 'A por el triple mortal',
     c: '#7d4bb3',
     d: '#55307f',
     l: '#a77ee0',

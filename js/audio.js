@@ -907,7 +907,7 @@ bus.on('kjack', (bi, kind, v, f) => {
   if (kind === 'clean') {
     setTimeout(() => play('gift'), 650);
     setTimeout(() => play('gold'), 1300);
-    toast(`Bloques: ¡tablero limpio! Súper premio: +${fmt(v)} tiques y +${f} fichas`);
+    toast(`Sagrada Familia: ¡obra terminada! Súper premio: +${fmt(v)} tiques y +${f} fichas`);
   }
 });
 bus.on('shot', () => {
@@ -982,16 +982,16 @@ bus.on('badge', (id, w) => {
   play('free');
   toast(
     w === 'TROFEO'
-      ? `Motocross: ¡nuevo trofeo! Ya tienes ${MO.tro}/${BAL.presCap}`
+      ? `199 Freestyle: ¡nuevo trofeo! Ya tienes ${MO.tro}/${BAL.presCap}`
       : w === 'COPA'
-        ? `Carretera: ¡nueva copa! Ya tienes ${RD.cups}/${BAL.presCap}`
+        ? `33 Racing: ¡nueva copa! Ya tienes ${RD.cups}/${BAL.presCap}`
         : w === 'CORONA'
           ? `Comecocos: ¡nueva corona! Ya tienes ${C.crowns}/${BAL.presCap}`
           : w === 'ESCAMA'
-            ? `Serpiente: ¡nueva escama! Ya tienes ${S.scales}/${BAL.presCap}`
+            ? `Uróboros: ¡nueva escama! Ya tienes ${S.scales}/${BAL.presCap}`
             : w === 'MEDALLA'
-              ? `Invasores: ¡nueva medalla! Ya tienes ${I.medals}/${BAL.presCap}`
-              : `Bloques: ¡nuevo cristal! Ya tienes ${K.gems}/${BAL.presCap}`,
+              ? `Invaders: ¡nueva medalla! Ya tienes ${I.medals}/${BAL.presCap}`
+              : `Sagrada Familia: ¡nuevo cristal! Ya tienes ${K.gems}/${BAL.presCap}`,
   );
 });
 bus.on('reveal', id => {

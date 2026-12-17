@@ -119,7 +119,12 @@ SCENES.push(
           o.img = s.add.image(x, y, 'cab-' + m.id).setOrigin(0);
           o.off = s.add.image(x, y, 'cab-off').setOrigin(0);
           o.lab = s.add
-            .text(x + 24, y - 6, m.n.toUpperCase(), { ...FONT, color: '#ffe9c4' })
+            .text(x + 24, y - 6, m.n.toUpperCase(), {
+              ...FONT,
+              color: '#ffe9c4',
+              align: 'center',
+              lineSpacing: -1,
+            })
             .setOrigin(0.5, 1)
             .setShadow(0, 0, m.l, 6, false, true);
           o.tag = s.add
@@ -248,7 +253,9 @@ SCENES.push(
         for (const o of s.cabs) {
           if (o.m.soon) continue;
           const own = !!A.owned[o.m.id];
-          o.lab.setText(mN(o.m).toUpperCase());
+          // Los nombres largos («SAGRADA FAMILIA») van en dos líneas para caber sobre la cabina.
+          const ln = mN(o.m).toUpperCase();
+          o.lab.setText(ln.length > 10 ? ln.replace(' ', '\n') : ln);
           o.img.setVisible(own);
           o.off.setVisible(!own);
           o.lab.setAlpha(own ? 1 : 0.5);
