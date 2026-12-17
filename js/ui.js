@@ -497,7 +497,7 @@ function ctlFor(v) {
     return;
   }
   if (v === 'come') {
-    c.innerHTML = `<a class="btn" href="#salon">← Salón</a><button class="btn gold" id="cIns">Meter fichas</button><button class="btn" id="cEmp"></button><button class="btn" id="cPau">Pausa</button><div class="pad"><button data-d="3" aria-label="Arriba">▲</button><button data-d="2" aria-label="Izquierda">◀</button><button data-d="1" aria-label="Abajo">▼</button><button data-d="0" aria-label="Derecha">▶</button></div>`;
+    c.innerHTML = `<a class="btn" href="#salon">← Salón</a><button class="btn gold" id="cIns">Meter fichas</button><button class="btn" id="cEmp"></button><button class="btn" id="cPau">Pausa</button><div class="pad keys"><button class="u" data-d="3" aria-label="Arriba">▲</button><button class="l" data-d="2" aria-label="Izquierda">◀</button><button class="d" data-d="1" aria-label="Abajo">▼</button><button class="r" data-d="0" aria-label="Derecha">▶</button></div>`;
     $('cIns').onclick = () => {
       cInsert();
       ui();
@@ -557,8 +557,8 @@ function ctlFor(v) {
   }
   const pad =
     v === 'serpiente'
-      ? `<div class="pad"><button data-a="0,-1" aria-label="Arriba">▲</button><button data-a="-1,0" aria-label="Izquierda">◀</button><button data-a="0,1" aria-label="Abajo">▼</button><button data-a="1,0" aria-label="Derecha">▶</button></div>`
-      : `<div class="pad"><button data-a="l" aria-label="Izquierda">◀</button><button data-a="rot" aria-label="Girar">⟳</button><button data-a="r" aria-label="Derecha">▶</button><button data-a="down" aria-label="Bajar">▼</button><button data-a="drop" aria-label="Soltar">⤓</button></div>`;
+      ? `<div class="pad keys"><button class="u" data-a="0,-1" aria-label="Arriba">▲</button><button class="l" data-a="-1,0" aria-label="Izquierda">◀</button><button class="d" data-a="0,1" aria-label="Abajo">▼</button><button class="r" data-a="1,0" aria-label="Derecha">▶</button></div>`
+      : `<div class="pad keys"><button class="u" data-a="rot" aria-label="Girar">⟳</button><button class="x" data-a="drop" aria-label="Soltar">⤓</button><button class="l" data-a="l" aria-label="Izquierda">◀</button><button class="d" data-a="down" aria-label="Bajar">▼</button><button class="r" data-a="r" aria-label="Derecha">▶</button></div>`;
   c.innerHTML = `<a class="btn" href="#salon">← Salón</a><button class="btn gold" id="cIns">Meter ficha</button><button class="btn" id="cEmp"></button><button class="btn" id="cPau">Pausa</button>${pad}`;
   $('cIns').onclick = () => {
     v === 'serpiente' ? sInsert() : kAct('start');

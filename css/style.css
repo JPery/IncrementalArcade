@@ -710,3 +710,28 @@ h2 {
   opacity: 1;
   transform: none;
 }
+
+/* flechas en pantalla con la misma forma que en el teclado: ▲ arriba y ◀ ▼ ▶ debajo */
+.pad.keys {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-areas:
+    '. u x'
+    'l d r';
+  gap: 6px;
+}
+.pad.keys .u {
+  grid-area: u;
+}
+.pad.keys .l {
+  grid-area: l;
+}
+.pad.keys .d {
+  grid-area: d;
+}
+.pad.keys .r {
+  grid-area: r;
+}
+.pad.keys .x {
+  grid-area: x;
+}
