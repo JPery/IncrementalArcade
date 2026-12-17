@@ -98,7 +98,7 @@ SCENES.push(
           const b = bub;
           T.push(
             w.time.addEvent({
-              delay: 32,
+              delay: Math.min(32, 1600 / txt.length),
               repeat: txt.length - 1,
               callback: () => {
                 i++;
@@ -133,7 +133,7 @@ SCENES.push(
           ),
         );
         // 2. la charla
-        at(4300, () => say(P, 'CUARENTA AÑOS DETRÁS DE ESE MOSTRADOR...', 2700));
+        at(4300, () => say(P, retireLine(), 2700));
         at(7200, () => say(P, '...Y ME HE GANADO UNAS VACACIONES.', 2400));
         at(9800, () => say(P, 'TOMA. AHORA EL SALÓN ES TUYO.', 2200));
         // 3. las llaves
