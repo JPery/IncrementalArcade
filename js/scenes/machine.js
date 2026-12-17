@@ -97,9 +97,69 @@ SCENES.push(
           const [px, py] = mPx();
           s.pe.setParticleTint(0xc08a50);
           s.pe.explode(perf ? 16 : 8, px, py);
-          if (fl) {
+          if (fl >= 3) {
+            // Triple mortal (o más): rótulo enorme que cambia de color, onda expansiva, confeti y sacudida.
+            const name =
+              fl === 3 ? '¡TRIPLE\nMORTAL!' : fl === 4 ? '¡CUÁDRUPLE\nMORTAL!' : `¡${fl}\nMORTALES!`;
+            const cols = ['#f2c14e', '#ff6f91', '#4fd6e8', '#6fd46a', '#b36ad9'];
             const t = s.add
-              .text(240, 100, fl > 1 ? `¡${fl === 2 ? 'DOBLE' : fl + '×'} MORTAL!` : '¡MORTAL!', {
+              .text(240, 100, name, {
+                ...F16,
+                fontSize: '22px',
+                color: cols[0],
+                align: 'center',
+                lineSpacing: -2,
+              })
+              .setOrigin(0.5)
+              .setDepth(13)
+              .setShadow(0, 0, '#ffffff', 12, false, true)
+              .setScale(0.2)
+              .setAngle(-8);
+            s.tweens.add({ targets: t, scale: 1.15, angle: 0, duration: 420, ease: 'Back.out' });
+            s.tweens.add({
+              targets: t,
+              scale: { from: 1.15, to: 1.03 },
+              duration: 160,
+              delay: 420,
+              yoyo: true,
+              repeat: 3,
+            });
+            let k = 0;
+            const blink = s.time.addEvent({
+              delay: 90,
+              repeat: 14,
+              callback: () => t.setColor(cols[++k % cols.length]),
+            });
+            s.time.delayedCall(1500, () =>
+              s.tweens.add({
+                targets: t,
+                alpha: 0,
+                scale: 1.6,
+                duration: 350,
+                onComplete: () => (blink.remove(), t.destroy()),
+              }),
+            );
+            const ring = s.add
+              .circle(px, py - 10, 8)
+              .setStrokeStyle(4, 0xffffff)
+              .setDepth(12);
+            s.tweens.add({
+              targets: ring,
+              scale: 9,
+              alpha: 0,
+              duration: 650,
+              ease: 'Cubic.out',
+              onComplete: () => ring.destroy(),
+            });
+            for (let j = 0; j < 30; j++) {
+              s.pe.setParticleTint(RCOL[j % RCOL.length]);
+              s.pe.explode(3, 150 + Math.random() * 180, 50 + Math.random() * 120);
+            }
+            s.cameras.main.flash(350, 255, 255, 255);
+            s.cameras.main.shake(320, 0.014);
+          } else if (fl) {
+            const t = s.add
+              .text(240, 100, fl === 2 ? '¡DOBLE MORTAL!' : '¡MORTAL!', {
                 ...F16,
                 color: '#f2c14e',
               })

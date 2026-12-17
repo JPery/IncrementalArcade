@@ -925,7 +925,11 @@ bus.on('mcrash', () => {
 });
 bus.on('mland', (v, fl, perf) => {
   if (!here('moto')) return;
-  play(fl ? 'gold' : perf ? 'coin' : 'move');
+  if (fl >= 3) {
+    play('big');
+    setTimeout(() => play('gold'), 250);
+    setTimeout(() => play('gift'), 600);
+  } else play(fl ? 'gold' : perf ? 'coin' : 'move');
 });
 bus.on('mstreak', () => {
   if (here('moto')) setTimeout(() => play('free'), 120);
