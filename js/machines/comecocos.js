@@ -111,7 +111,7 @@ const CU = [
     d: l =>
       `Marta corre un ${10 * l} % más y se despista el ${cErr[l]} % (siguiente: +${10 * (l + 1)} % y ${cErr[l + 1]} %)`,
     b: 20000,
-    g: 12.29,
+    g: 7,
     max: 5,
   },
 ];
