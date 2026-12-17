@@ -88,9 +88,11 @@ async function sha256(text) {
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+// Devuelve null si todo va bien, o la lista de códigos de error de Cloudflare (por ejemplo
+// 'missing-input-response' si no llega el justificante, o 'invalid-input-secret' si el secreto está mal puesto).
 async function verifyTurnstile(env, token, ip) {
-  if (!env.TURNSTILE_SECRET) return true;
-  if (!token) return false;
+  if (!env.TURNSTILE_SECRET) return null;
+  if (!token) return ['missing-input-response'];
   const body = new FormData();
   body.append('secret', env.TURNSTILE_SECRET);
   body.append('response', token);
@@ -100,7 +102,7 @@ async function verifyTurnstile(env, token, ip) {
     body,
   });
   const out = await r.json().catch(() => ({}));
-  return !!out.success;
+  return out.success ? null : out['error-codes'] || ['unknown'];
 }
 
 async function readCurrent(env) {
@@ -133,8 +135,13 @@ export default {
       if (checked.error) return json({ ok: false, error: checked.error }, 400, cors);
 
       const ip = request.headers.get('cf-connecting-ip') || '';
-      if (!(await verifyTurnstile(env, body.token, ip)))
-        return json({ ok: false, error: 'No se ha podido comprobar que eres una persona' }, 403, cors);
+      const tsErr = await verifyTurnstile(env, body.token, ip);
+      if (tsErr)
+        return json(
+          { ok: false, error: `No se ha podido comprobar que eres una persona (${tsErr.join(', ')})` },
+          403,
+          cors,
+        );
 
       const now = Date.now();
       const holdMs = Number(env.HOLD_MINUTES || 60) * 60000;
