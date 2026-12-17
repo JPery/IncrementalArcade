@@ -25,7 +25,7 @@ const BAL = {
   presCap: 30,
   hire: { serpiente: 80, bloques: 4000, invasores: 400000, come: 6e6, carretera: 1e8, moto: 1e9 },
   unlock: { bloques: 500, invasores: 40000, come: 4e6, carretera: 4e7, moto: 2e8 },
-  final: 5e9,
+  final: 2.5e9,
   prize: {
     oso: [60, 1.9],
     hucha: [50, 1.9],
