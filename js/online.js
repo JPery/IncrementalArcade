@@ -4,7 +4,7 @@ const ONLINE = {
   // Dirección del Worker de Cloudflare, por ejemplo 'https://pacos-arcade.tu-usuario.workers.dev'
   url: 'https://pacos-arcade.j-pery95.workers.dev',
   // Clave pública de Cloudflare Turnstile (opcional, para comprobar que quien pone el nombre es una persona)
-  turnstileSiteKey: '',
+  turnstileSiteKey: '0x4AAAAAAG0GMh__EAOZlrwv',
 };
 
 const SHARED_KEY = 'salon-nombre-compartido';

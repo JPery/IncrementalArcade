@@ -15,16 +15,17 @@ function askName(done) {
   const inp = box.querySelector('input');
   inp.value = A.name || '';
   setTimeout(() => inp.focus(), 50);
-  let widget = null;
-  if (ONLINE.url)
-    loadTurnstile().then(ts => {
-      if (ts)
-        widget = ts.render(box.querySelector('.ts'), { sitekey: ONLINE.turnstileSiteKey, theme: 'dark' });
-    });
-  box.querySelector('form').onsubmit = e => {
-    e.preventDefault();
-    A.name = inp.value.trim().slice(0, 20);
-    const token = widget != null && window.turnstile ? window.turnstile.getResponse(widget) : undefined;
+  // Turnstile (si está configurado) comprueba en segundo plano que eres una persona mientras escribes.
+  // Si pulsas el botón antes de que termine, el diálogo espera a la comprobación y luego envía el nombre.
+  let widget = null,
+    token,
+    waiting = false,
+    finished = false;
+  const useTs = !!(ONLINE.url && ONLINE.turnstileSiteKey);
+  const btn = box.querySelector('button');
+  const finish = () => {
+    if (finished) return;
+    finished = true;
     box.remove();
     save();
     ui(true);
@@ -35,6 +36,38 @@ function askName(done) {
         else if (!r.skipped)
           toast(`Tu salón se llama «${A.name}», pero no se ha compartido: ${r.error || 'error'}`);
       });
+  };
+  if (useTs)
+    loadTurnstile().then(ts => {
+      if (!ts) {
+        if (waiting) finish();
+        return;
+      }
+      widget = ts.render(box.querySelector('.ts'), {
+        sitekey: ONLINE.turnstileSiteKey,
+        theme: 'dark',
+        callback: t => {
+          token = t;
+          if (waiting) finish();
+        },
+        'error-callback': () => {
+          if (waiting) finish();
+        },
+      });
+    });
+  box.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    if (waiting) return;
+    A.name = inp.value.trim().slice(0, 20);
+    if (useTs && A.name && !token) {
+      // Aún no ha terminado la comprobación: esperamos (como mucho 8 s) y seguimos solos.
+      waiting = true;
+      btn.disabled = true;
+      btn.textContent = 'Comprobando que eres una persona…';
+      setTimeout(finish, 8000);
+      return;
+    }
+    finish();
   };
 }
 // Siguiente objetivo: el primero sin cumplir de esta lista, ordenada como avanza una partida normal.
