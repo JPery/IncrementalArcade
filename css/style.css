@@ -762,3 +762,9 @@ h2 {
     height: 100%;
   }
 }
+
+/* la explicación del nombre usa la letra normal, no la del rótulo */
+h1 .tip {
+  font-family: Rubik, system-ui, sans-serif;
+  letter-spacing: 0;
+}

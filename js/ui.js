@@ -627,8 +627,15 @@ function ctlFor(v) {
 let shownF = -1;
 function ui(full) {
   const f = Math.floor(A.fichas);
-  const tn = arcadeName();
+  // Cabecera: tu nombre si el salón es tuyo; si no, el que le puso el último jugador que lo compró.
+  const tn = A.own ? arcadeName() : sharedName || "Paco's Arcade";
   if ($('title').textContent !== tn) $('title').textContent = tn;
+  const tt = A.own
+    ? 'Este salón es tuyo y lleva el nombre que le pusiste. Toca el letrero de neón para cambiarlo.'
+    : sharedName
+      ? `Así lo bautizó el último jugador que llegó al final del juego${sharedSince > 0 ? `, hace ${fmtDur(Date.now() - sharedSince).toLowerCase()}` : ''}. ¿Serás tú el próximo?`
+      : 'Don Paco lleva cuarenta años al frente de este salón.';
+  if ($('titleTip').textContent !== tt) $('titleTip').textContent = tt;
   $('hF').textContent = fmt(f);
   $('hT').textContent = fmt(A.tiques);
   const r = rateOf();
