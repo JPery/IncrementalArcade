@@ -77,6 +77,7 @@ function makeTextures(sc) {
     'maleta',
     'llave',
     'gull',
+    'upArrow',
     'toni',
     'bikeS',
   ])

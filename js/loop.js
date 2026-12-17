@@ -17,3 +17,22 @@ function tickAll(dt) {
   if (A.owned.carretera) rUpd(dt);
   if (A.owned.moto) moUpd(dt);
 }
+
+// ¿Tiene el jugador dinero de esta máquina para alguna mejora que ya pueda comprar?
+// Para cada máquina: lista de mejoras, nivel actual, dinero disponible y qué mejoras están bloqueadas.
+const UPGRADES = {
+  serpiente: () => [UP, sl, S.coins, u => (u.need && !A.hired.serpiente) || (u.after && !sl(u.after))],
+  bloques: () => [KU, kl, K.pts, u => u.need && !kHired()],
+  invasores: () => [IU, il, I.pts, u => u.need && !A.hired.invasores],
+  come: () => [CU, cl_, C.pts, u => u.need && !A.hired.come],
+  carretera: () => [RU, rl_, RD.pts, u => u.need && !A.hired.carretera],
+  moto: () => [MU, ml_, MO.pts, u => u.need && !A.hired.moto],
+};
+function canUpgrade(id) {
+  if (!A.owned[id] || !UPGRADES[id]) return false;
+  const [defs, lv, money, blocked] = UPGRADES[id]();
+  return defs.some(u => {
+    const l = lv(u.id);
+    return l < u.max && !blocked(u) && ucost(u, l) <= money;
+  });
+}

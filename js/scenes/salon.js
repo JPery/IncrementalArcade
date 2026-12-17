@@ -126,6 +126,19 @@ SCENES.push(
             .text(x + 24, y + 36, '', { ...FONT, color: '#f2c14e', align: 'center' })
             .setOrigin(0.5);
           o.fi = s.add.text(x + 24, y + 36, 'FICHA', { ...FONT, color: '#f2c14e' }).setOrigin(0.5);
+          o.up = s.add
+            .image(x + 42, y + 2, 'upArrow')
+            .setScale(2)
+            .setDepth(6)
+            .setVisible(false);
+          s.tweens.add({
+            targets: o.up,
+            y: y - 3,
+            duration: 420,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.inOut',
+          });
           o.emp = s.add
             .image(x + 44, y + 138, m.spr)
             .setOrigin(0.5, 1)
@@ -252,6 +265,7 @@ SCENES.push(
               .setColor(A.tiques >= o.m.unlock ? '#f2c14e' : '#8f7a72');
             o.emp.setVisible(false);
             o.q.setVisible(false);
+            o.up.setVisible(false);
             continue;
           }
           o.tag.setVisible(false);
@@ -281,6 +295,7 @@ SCENES.push(
           const h = !!A.hired[o.m.id];
           o.emp.setVisible(h || !!s.cine);
           o.q.setVisible(!s.cine && h && !play && A.fichas < price(o.m.id));
+          o.up.setVisible(!s.cine && canUpgrade(o.m.id));
         }
         for (const p of PR) {
           const im = s.prz[p.id];

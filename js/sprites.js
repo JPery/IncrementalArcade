@@ -3,6 +3,11 @@
 const L8 = { '#': '#22300f', o: '#6d8136' };
 const WH = { '#': '#ffffff', o: '#1a1010' };
 const SPR = {
+  // flecha verde que bota sobre una cabina cuando hay dinero para alguna mejora de esa máquina
+  upArrow: {
+    p: { k: '#0b2a12', g: '#6fd46a', G: '#b6f2a8' },
+    r: ['...k...', '..kGk..', '.kgGgk.', 'kgggggk', 'kkgggkk', '..kgk..', '..kkk..'],
+  },
   oso: {
     p: { b: '#a0642c', B: '#d39b5a', e: '#1a1010', n: '#3a1d0c' },
     r: [
