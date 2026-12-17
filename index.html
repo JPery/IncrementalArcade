@@ -20,7 +20,7 @@
       <div class="wrap">
         <h1 id="title">Paco's Arcade</h1>
         <div class="hud">
-          <div class="chip" id="cF" title="Fichas">
+          <div class="chip tipwrap" id="cF" tabindex="0" aria-describedby="cajaTip">
             <svg viewBox="0 0 7 7" shape-rendering="crispEdges">
               <path fill="#b8862a" d="M2 0h3v1h1v1h1v3h-1v1h-1v1h-3v-1h-1v-1h-1v-3h1v-1h1z" />
               <path fill="#f2c14e" d="M2 1h3v1h1v3h-1v1h-3v-1h-1v-3h1z" />
@@ -29,6 +29,7 @@
             <span
               ><b id="hF">10</b><small class="lb"> fichas</small><span class="cj"><i id="hC"></i></span
             ></span>
+            <span class="tip" id="cajaTip" role="tooltip">La caja te da una ficha cada 20 s.</span>
           </div>
           <div class="chip" id="cT" title="Tiques">
             <svg viewBox="0 0 9 5" shape-rendering="crispEdges">
@@ -71,15 +72,15 @@
     <div class="wrap ctl" id="ctl"></div>
 
     <section class="panel wrap" id="p-salon">
-      <div class="cols">
+      <div id="finalBox" hidden class="pres" style="margin-top: 22px; border-color: var(--pink)">
+        <h3 style="margin: 0; color: var(--pink)">Una oferta de Don Paco</h3>
+        <p id="finalTxt">
+          «Chaval, llevo cuarenta años detrás de este mostrador. Me quiero jubilar. ¿Me compras el salón?»
+        </p>
+        <div class="row"><button class="pb" id="finalBuy"></button></div>
+      </div>
+      <div class="cols3">
         <div>
-          <div id="finalBox" hidden class="pres" style="margin-top: 22px; border-color: var(--pink)">
-            <h3 style="margin: 0; color: var(--pink)">Una oferta de Don Paco</h3>
-            <p id="finalTxt">
-              «Chaval, llevo cuarenta años detrás de este mostrador. Me quiero jubilar. ¿Me compras el salón?»
-            </p>
-            <div class="row"><button class="pb" id="finalBuy"></button></div>
-          </div>
           <h2 id="premios">Mostrador de premios</h2>
           <p class="sub">
             Don Paco cambia tiques por premios que mejoran todo el salón. Los mejores aparecen al ir ganando
@@ -88,13 +89,13 @@
           <div class="shop" id="prizes"></div>
         </div>
         <div>
-          <h2>Fichas</h2>
-          <p class="sub" id="cajaTxt">La caja te da una ficha cada 20 s.</p>
           <h2>Personal</h2>
           <p class="sub">
             Un empleado juega por ti en su máquina y mete fichas él solo cuando acaba una partida.
           </p>
           <div class="shop" id="staff"></div>
+        </div>
+        <div>
           <h2>Máquinas</h2>
           <p class="sub">
             Cada máquina cobra fichas por partida y escupe tiques al puntuar. Cuanto más nivel tiene la

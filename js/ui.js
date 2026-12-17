@@ -611,7 +611,7 @@ function ui(full) {
       ? `Don Paco te regala ${giftAmt()} fichas`
       : `Don Paco te ayuda en ${Math.ceil((A.giftAt - Date.now()) / 1000)} s`;
   }
-  $('cajaTxt').textContent =
+  $('cajaTip').textContent =
     `La caja te da una ficha cada ${(cajaMs() / 1000).toFixed(1).replace('.', ',')} s, y si te quedas sin ninguna Don Paco te regala unas cuantas.`;
   if (view === 'salon') {
     upPrize(full);
