@@ -14,14 +14,16 @@ Abre `index.html` en un navegador. No hace falta compilar nada, y también funci
 
 ## Máquinas
 
-| # | Máquina | Tiques | Empleado | Moneda | Logro |
-|---|---|---|---|---|---|
-| 1 | Serpiente | ×1 | Lucía | monedas | escamas |
-| 2 | Bloques | ×3 | Dani | puntos | cristales |
-| 3 | Invasores | ×10 | Nuria | estrellas | medallas |
-| 4 | Comecocos | ×30 | Marta | cocos | coronas |
-| 5 | Carretera | ×100 | Óscar | pesetas | copas |
-| 6 | Motocross | ×300 | Toni | puntos | trofeos |
+| # | Máquina | Subtítulo | Tiques | Empleado | Moneda | Logro |
+|---|---|---|---|---|---|---|
+| 1 | Uróboros | ¿Principio o final? | ×1 | Lucía | monedas | escamas |
+| 2 | Sagrada Familia | La obra que nunca acaba | ×3 | Dani | puntos | cristales |
+| 3 | Invaders | Possibly from space | ×10 | Nuria | estrellas | medallas |
+| 4 | Comecocos | Legalmente distinto | ×30 | Marta | cocos | coronas |
+| 5 | 33 Racing | Todo según el plan | ×100 | Óscar | pesetas | copas |
+| 6 | 199 Freestyle | A por el triple mortal | ×300 | Toni | puntos | trofeos |
+
+En el código cada máquina conserva un identificador corto que no cambia (`serpiente`, `bloques`, `invasores`, `come`, `carretera`, `moto`). El nombre visible está en `MA`, en `js/state.js`.
 
 - **Mejoras:** cada máquina tiene las suyas, todas con nivel máximo. Las de cada empleado solo aparecen cuando lo contratas.
 - **Máquinas ocultas:** las que aún no puedes pagar aparecen como `???`.
@@ -38,7 +40,7 @@ js/
   sprites.js            sprites en pixel art escritos como texto
   state.js              equilibrio (BAL), máquinas (MA), premios (PR) y estado global (A)
   machines/             lógica de cada máquina, sin nada de dibujo
-    serpiente.js  bloques.js  invasores.js  comecocos.js  carretera.js  motocross.js
+    serpiente.js  bloques.js  invasores.js  comecocos.js  carretera.js  motocross.js  (por su identificador)
   loop.js               bucle que hace avanzar todas las máquinas
   render/
     textures.js         texturas de Phaser generadas a partir de los sprites

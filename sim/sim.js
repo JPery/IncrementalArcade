@@ -54,7 +54,6 @@ function fichas(){
  if(A.fichas>=Math.max(price('serpiente'),A.owned.bloques?price('bloques'):0,A.owned.invasores?price('invasores'):0,A.owned.come?price('come'):0,A.owned.carretera?price('carretera'):0,A.owned.moto?price('moto'):0))return;
  if(giftReady())return claim();
  const need=(A.hired.serpiente&&!G.playing)||(A.hired.bloques&&boards.some(b=>!b.playing))||(A.hired.invasores&&!V.playing)||(A.hired.come&&!Z.playing)||(A.hired.carretera&&!WG.playing)||(A.hired.moto&&!MX.playing);
- if(need&&A.tiques>=10*BAL.fichaT&&Date.now()+8000<A.giftAt){A.tiques-=10*BAL.fichaT;A.fichas+=10;stats.boughtF+=10;stats.spentT_F+=10*BAL.fichaT}
 }
 function prestige(){}
 for(T=0;T<END;T+=DT){
