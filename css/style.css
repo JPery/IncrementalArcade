@@ -645,3 +645,26 @@ h2 {
 .namebox .ts:empty {
   display: none;
 }
+
+/* volumen general */
+.vol {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+}
+.vol input {
+  width: 90px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .vol input {
+    width: 64px;
+  }
+}
+@media (max-width: 420px) {
+  .vol {
+    display: none;
+  }
+}

@@ -1,10 +1,13 @@
 // Sonido: efectos y música chiptune generados con Web Audio, una pista por escena.
 // ================= sonido (chiptune generado en el navegador) =================
-const SND = { on: true, mus: true, c: null, last: {} };
+// vol: volumen general de 0 a 1 (el control deslizante de la cabecera). MAX_GAIN es el volumen con el control al máximo.
+const MAX_GAIN = 0.6;
+const SND = { on: true, mus: true, vol: 0.55, c: null, last: {} };
 try {
   const o = JSON.parse(localStorage.getItem('salon-audio') || '{}');
   if (o.on === false) SND.on = false;
   if (o.mus === false) SND.mus = false;
+  if (typeof o.vol === 'number' && o.v2) SND.vol = Math.max(0, Math.min(1, o.vol));
 } catch (e) {}
 function actx() {
   try {
@@ -14,8 +17,16 @@ function actx() {
       const c = new C();
       SND.c = c;
       SND.m = c.createGain();
-      SND.m.gain.value = 0.32;
-      SND.m.connect(c.destination);
+      SND.m.gain.value = MAX_GAIN * SND.vol;
+      // El compresor evita que se sature cuando suenan muchas cosas a la vez con el volumen alto.
+      const comp = c.createDynamicsCompressor();
+      comp.threshold.value = -12;
+      comp.knee.value = 12;
+      comp.ratio.value = 6;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.2;
+      SND.m.connect(comp);
+      comp.connect(c.destination);
       SND.fx = c.createGain();
       SND.fx.connect(SND.m);
       SND.mg = c.createGain();
@@ -844,7 +855,7 @@ function sndUI() {
   ])
     $(id).setAttribute('aria-pressed', on);
   try {
-    localStorage.setItem('salon-audio', JSON.stringify({ on: SND.on, mus: SND.mus }));
+    localStorage.setItem('salon-audio', JSON.stringify({ on: SND.on, mus: SND.mus, vol: SND.vol, v2: 1 }));
   } catch (e) {}
 }
 $('bSnd').onclick = () => {
@@ -859,6 +870,14 @@ $('bMus').onclick = () => {
   if (SND.mg) SND.mg.gain.setTargetAtTime(SND.mus ? 0.13 : 0, SND.c.currentTime, 0.1);
   sndUI();
 };
+$('vol').value = Math.round(SND.vol * 100);
+$('vol').oninput = e => {
+  actx();
+  SND.vol = e.target.value / 100;
+  if (SND.m) SND.m.gain.setTargetAtTime(MAX_GAIN * SND.vol, SND.c.currentTime, 0.03);
+  sndUI();
+};
+$('vol').onchange = () => play('buy');
 sndUI();
 ['pointerdown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, actx, { passive: true }));
 // qué suena con cada cosa que pasa en el salón
