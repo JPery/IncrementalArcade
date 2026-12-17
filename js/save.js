@@ -66,6 +66,7 @@ function start(data) {
   }
   initUI();
   route();
+  loadSharedName();
   setInterval(() => ui(), 200);
   setInterval(save, 5000);
   addEventListener('visibilitychange', () => {

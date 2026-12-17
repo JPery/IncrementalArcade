@@ -2,23 +2,39 @@
 // ================= interfaz HTML =================
 // Nombre que el jugador le pone al salón al comprarlo (se guarda en A.name).
 const arcadeName = () => (A.own && A.name) || (A.own ? 'TU SALÓN RECREATIVO' : "Paco's Arcade");
+// Si hay servidor (js/online.js), el nombre también se comparte con los demás jugadores.
 function askName(done) {
   const box = document.createElement('div');
   box.className = 'namebox';
   box.innerHTML = `<form><h3>¿Cómo se va a llamar tu salón?</h3>
     <input maxlength="20" placeholder="Por ejemplo: Lola's Arcade" aria-label="Nombre del salón">
+    ${ONLINE.url ? '<small>Los jugadores que empiecen después verán este nombre en su salón.</small>' : ''}
+    <div class="ts"></div>
     <button class="btn gold">¡Así se llama!</button></form>`;
   document.body.appendChild(box);
   const inp = box.querySelector('input');
   inp.value = A.name || '';
   setTimeout(() => inp.focus(), 50);
+  let widget = null;
+  if (ONLINE.url)
+    loadTurnstile().then(ts => {
+      if (ts)
+        widget = ts.render(box.querySelector('.ts'), { sitekey: ONLINE.turnstileSiteKey, theme: 'dark' });
+    });
   box.querySelector('form').onsubmit = e => {
     e.preventDefault();
     A.name = inp.value.trim().slice(0, 20);
+    const token = widget != null && window.turnstile ? window.turnstile.getResponse(widget) : undefined;
     box.remove();
     save();
     ui(true);
     if (done) done(A.name);
+    if (A.name && ONLINE.url)
+      sendSharedName(A.name, token).then(r => {
+        if (r.ok) toast(`¡«${A.name}» brilla ahora en el salón de todos los jugadores nuevos!`);
+        else if (!r.skipped)
+          toast(`Tu salón se llama «${A.name}», pero no se ha compartido: ${r.error || 'error'}`);
+      });
   };
 }
 // Siguiente objetivo: el primero sin cumplir de esta lista, ordenada como avanza una partida normal.

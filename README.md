@@ -45,12 +45,14 @@ js/
     draw.js             dibujo de las pantallas de cada máquina
   scenes/               escenas de Phaser
     common.js  boot.js  salon.js  machine.js  cine.js (el final)
+  online.js             nombre compartido del salón (opcional, ver worker/)
   ui.js                 interfaz HTML: tiendas, premios, objetivos, paneles
   input.js              navegación entre vistas y teclado
   audio.js              efectos y música chiptune con Web Audio
   save.js               guardado y arranque
   main.js               punto de entrada
 sim/sim.js              simulador de balance en Node
+worker/                 servidor opcional (Cloudflare Worker) para el nombre compartido
 ```
 
 **Cómo están conectados los ficheros**
@@ -88,6 +90,14 @@ Cada mejora se define con:
 - `g`: cuánto se multiplica el precio en cada nivel.
 - `max`: el nivel máximo.
 - `d(l)`: el texto que se muestra en el nivel `l`.
+
+## Nombre compartido (opcional)
+
+Cuando alguien compra el salón y le pone nombre, los jugadores que empiecen después ven ese nombre en el neón.
+
+- **Cómo funciona:** necesita un pequeño servidor gratuito en Cloudflare, que está en `worker/`. Su `README.md` explica cómo ponerlo en marcha y qué protecciones tiene contra abusos.
+- **Activarlo:** basta con poner la dirección del servidor en `js/online.js`.
+- **Sin servidor:** si `url` está vacío, el juego funciona igual, sin conexión, y el neón muestra «Paco's Arcade».
 
 ## Formato
 

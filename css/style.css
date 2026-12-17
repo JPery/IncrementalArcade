@@ -639,3 +639,9 @@ h2 {
   background: #120809;
   color: #f6ead8;
 }
+.namebox small {
+  color: #c9b3a6;
+}
+.namebox .ts:empty {
+  display: none;
+}

@@ -1,0 +1,18 @@
+# Configuración del Worker de Paco's Arcade (ver worker/README.md)
+name = "pacos-arcade"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Web desde la que se juega (separa varias con comas). "*" permite cualquiera.
+ALLOWED_ORIGIN = "https://jpery.github.io"
+# Minutos que un nombre se queda puesto antes de que otro lo pueda cambiar
+HOLD_MINUTES = "60"
+# Horas que tiene que esperar la misma persona para volver a cambiarlo
+IP_HOURS = "24"
+# Palabras prohibidas extra, separadas por comas (además de la lista básica del código)
+BANNED = ""
+
+[[kv_namespaces]]
+binding = "ARCADE"
+id = "PON_AQUI_EL_ID_DEL_KV"

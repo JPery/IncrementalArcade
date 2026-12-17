@@ -1,0 +1,7 @@
+# Wrangler (Cloudflare): caché local y secretos para pruebas en local. Nunca se suben.
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+node_modules/

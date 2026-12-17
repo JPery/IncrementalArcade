@@ -21,7 +21,7 @@ SCENES.push(
         });
         s.tweens.add({ targets: lg, alpha: { from: 0.8, to: 1 }, duration: 1600, yoyo: true, repeat: -1 });
         const ne = s.add
-          .text(175, 16, "PACO'S ARCADE", { ...F16, color: '#ffc2d4' })
+          .text(175, 16, neonName(), { ...F16, color: '#ffc2d4' })
           .setOrigin(0.5, 0)
           .setShadow(0, 0, '#ff3d7f', 10, false, true);
         s.time.addEvent({
@@ -56,6 +56,12 @@ SCENES.push(
         });
         s.paco = s.add.image(452, 152, 'paco').setOrigin(0.5, 1).setScale(3).setVisible(!A.own);
         s.ne = ne;
+        // Cuando llega del servidor el nombre que puso el último comprador, el neón lo muestra.
+        const onShared = () => {
+          if (!A.own && !s.cine) ne.setText(neonName());
+        };
+        bus.on('sharedName', onShared);
+        s.events.once('shutdown', () => bus.off('sharedName', onShared));
         if (A.own) {
           ne.setText(arcadeName().toUpperCase())
             .setColor('#ffe9b0')
