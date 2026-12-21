@@ -143,7 +143,7 @@ function rPilot(dt) {
       d = WG.d,
       v = WG.v,
       side = 2.6 * (1 + 0.1 * ex), // carriles por segundo
-      margin = 1 + 0.8 * ex; // metros de colchón al cambiar de carril
+      margin = 1 + 0.4 * ex; // metros de colchón al cambiar de carril
     if (Math.random() * 100 < rErr[Math.min(5, ex)] * 2.5) {
       WG.eT += 250;
     } else {
@@ -195,10 +195,26 @@ function rPilot(dt) {
             break;
           }
         }
-        let sc = Math.min(clr, 6) - Math.abs(lc - x) * 0.35 + (ok ? 0 : -20);
-        for (const it of WG.items)
-          if (Math.abs(it.x - lc) < 0.5 && it.y > d && it.y < d + 55)
-            sc += it.k === 'can' ? (WG.fuel < 70 ? 3 : 0.4) : 1.2;
+        // Cuanto más tiempo libre por delante, mejor carril (hasta 6 s, y con experiencia le basta con menos para ir a por los premios).
+        let sc =
+          Math.min(clr, 6 - 0.4 * ex) -
+          Math.abs(lc - x) * 0.3 +
+          (Math.abs(lc - x) < 0.5 ? 0.2 : 0) +
+          (ok ? 0 : -20);
+        // Bidones y sacos: solo cuentan si le da tiempo a llegar a ese carril antes de pasarlos.
+        const reach = Math.abs(lc - x) / side + 0.1;
+        for (const it of WG.items) {
+          if (Math.abs(it.x - lc) > 0.5 || it.y < d + 2 || it.y > d + 70) continue;
+          if ((it.y - d - PL * 0.5) / Math.max(1, v) < reach || !ok) continue;
+          // Cuánto se arriesga (segundos libres que pide en ese carril): por una bolsa de dinero, bastante;
+          // por un bidón, poco… salvo que vaya justo de gasolina.
+          const f = WG.fuel,
+            can = it.k === 'can',
+            need = can ? (f < 30 ? 0.8 : f < 55 ? 1.5 : 2.5) : 1;
+          if (clr < need) continue;
+          const want = can ? (f < 30 ? 8 : f < 55 ? 4 : f < 80 ? 2 : 1) : 3.5;
+          sc += want * (0.5 + 0.2 * ex); // con experiencia aprende a ir a por ellos
+        }
         if (Math.abs(lc - x) < 0.5) {
           cur = clr;
           ahead = lead;
@@ -210,7 +226,9 @@ function rPilot(dt) {
       }
       WG.tx = best;
       // Encerrado: en vez de frenar en seco, va a la velocidad del de delante (los demás no le embisten).
-      WG.follow = ahead && cur < 0.45 + 0.17 * ex ? Math.max(6, ahead.v - 1) : 0;
+      // Solo levanta el pie si no tiene escapatoria: se queda en su carril, o el cambio no le da tiempo.
+      const esc = Math.abs(best - x) >= 0.5 ? Math.max(0, 0.7 - Math.abs(best - x) + 0.5) / side + 0.1 : 1e9;
+      WG.follow = ahead && cur < 0.45 + 0.08 * ex && cur < esc + 0.3 ? Math.max(6, ahead.v - 1) : 0;
     }
   }
   return Math.abs(WG.tx - WG.x) < 0.06 ? 0 : Math.sign(WG.tx - WG.x);
@@ -227,15 +245,13 @@ function rStep(dt) {
   const auto = rAuto();
   if (!auto && WG.paused) return;
   const s = dt / 1000;
-  let mv;
-  if (auto) mv = rPilot(dt);
-  else if (WG.txT != null) mv = Math.abs(WG.txT - WG.x) < 0.06 ? 0 : Math.sign(WG.txT - WG.x);
-  else mv = rKeys.r - rKeys.l;
+  // Volante: con Óscar o arrastrando el dedo hay un carril objetivo y el coche va hacia él sin pasarse
+  // (si en un paso se pasara del centro, se queda justo en él y no tiembla); con teclas, se mueve sin más.
+  const sp = (auto ? 2.6 * (1 + 0.1 * rl_('exp')) * boost() : 2.6) * s;
+  const goal = auto ? (rPilot(dt), WG.tx) : WG.txT;
+  const dx = goal != null ? Math.max(-sp, Math.min(sp, goal - WG.x)) : (rKeys.r - rKeys.l) * sp;
+  WG.x = Math.max(0.35, Math.min(3.65, WG.x + dx));
   const brake = auto ? 0 : rKeys.b;
-  WG.x = Math.max(
-    0.35,
-    Math.min(3.65, WG.x + mv * (auto ? 2.6 * (1 + 0.1 * rl_('exp')) * boost() : 2.6) * s),
-  );
   let vt = WG.crashT > 0 ? 6 : rVmax(rl_('turbo')) * (brake ? 0.45 : 1) * (auto ? boost() : 1);
   if (auto && WG.follow) vt = Math.min(vt, WG.follow);
   // Reflejos de Óscar (mejoran con la experiencia): si se le echa encima el de delante, levanta el pie ya.
@@ -245,10 +261,19 @@ function rStep(dt) {
       if (Math.abs(c.x - WG.x) > 0.7 || c.y < WG.d) continue;
       const gap = c.y - (WG.d + PL),
         rel = WG.v - c.v;
-      if (rel > 0 && gap < 0.1 * ex * rel + 0.25 * ex) vt = Math.min(vt, c.v - 1);
+      if (rel <= 0) continue;
+      // Si ya se está apartando de ese coche y le da tiempo a salir de su carril, no frena.
+      const away = Math.abs(WG.tx - WG.x) > 0.1 && Math.sign(WG.tx - WG.x) === Math.sign(WG.x - c.x || 1);
+      const out = (0.7 - Math.abs(c.x - WG.x)) / (2.6 * (1 + 0.1 * ex) * boost());
+      if (away && out < gap / rel - 0.05) continue;
+      // Frena justo a tiempo: lo que tarda en reaccionar (menos cuanta más experiencia) más lo que necesita
+      // para ponerse a la velocidad del de delante. Sin experiencia no tiene estos reflejos.
+      if (ex && gap < rel * (0.34 + 0.3 - 0.05 * ex) + 0.4) vt = Math.min(vt, c.v - 1);
     }
   }
-  WG.v += (vt - WG.v) * Math.min(1, s * (vt < WG.v ? 3 : 0.9));
+  // Óscar con experiencia también pisa antes el acelerador al salir de detrás de un coche.
+  const acc = auto ? 0.9 + 0.15 * rl_('exp') : 0.9;
+  WG.v += (vt - WG.v) * Math.min(1, s * (vt < WG.v ? 3 : acc));
   if (WG.crashT > 0) WG.crashT -= dt;
   WG.d += WG.v * s;
   RD.dist = (RD.dist || 0) + WG.v * s;
