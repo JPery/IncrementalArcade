@@ -650,9 +650,10 @@ const SPR = {
     p: { r: '#e8504a', R: '#a8302a', w: '#f6ead8', k: '#3a1010' },
     r: ['.kk...', 'rrrrr.', 'rwwwrR', 'rwrrrR', 'rwwrrR', 'rwrrrR', 'rrrrrR'],
   },
+  // Saco de pesetas: arpillera marrón atada con cuerda y una P verde, para no confundirlo con una ficha.
   bagS: {
-    p: { y: '#f2c14e', Y: '#b8862a', k: '#5a3a10' },
-    r: ['..kk..', '.yyyy.', 'yyyyyY', 'yykkyY', 'yykyyY', 'yykkyY', '.yyyY.'],
+    p: { b: '#b5824a', B: '#7d5528', k: '#3a2410', g: '#6fd46a' },
+    r: ['..kkk..', '...B...', '..bbbB.', '.bgggbB', 'bbgbbgB', 'bbgggbB', 'bbgbbbB', '.bgbbB.', '..bbB..'],
   },
   susp: {
     p: L8,

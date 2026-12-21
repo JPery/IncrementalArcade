@@ -249,7 +249,7 @@ SCENES.push(
         });
         const onRB = v => {
           if (id !== 'carretera') return;
-          s.floatT(140 + 20 + WG.x * 40, 180, '+' + fmt(v), '#f2c14e');
+          s.floatT(140 + 20 + WG.x * 40, 180, `+${fmt(v)} PTAS`, '#6fd46a');
         };
         const onRC = () => {
           if (id !== 'carretera') return;
