@@ -297,19 +297,6 @@ $('goalBox').onclick = () => {
     setTimeout(() => openMenu('mejoras'), 450);
   } else openMenu(g.tab);
 };
-{
-  const fs = $('bFull'),
-    de = document.documentElement;
-  if (!de.requestFullscreen) fs.hidden = true;
-  fs.onclick = () => {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else
-      de.requestFullscreen().catch(() => toast('Este navegador no deja poner el juego a pantalla completa'));
-  };
-  document.addEventListener('fullscreenchange', () =>
-    fs.setAttribute('aria-pressed', !!document.fullscreenElement),
-  );
-}
 $('bRename').onclick = () => {
   closeMenu();
   askName(() => {

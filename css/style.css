@@ -613,11 +613,7 @@ table.keys .gp {
   width: 16px;
   height: 16px;
 }
-.tg.plain[aria-pressed='false'] {
-  color: var(--ink);
-  text-decoration: none;
-}
-.tg[aria-pressed='false']:not(.plain) {
+.tg[aria-pressed='false'] {
   color: #7d6a64;
   text-decoration: line-through;
 }

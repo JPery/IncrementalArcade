@@ -11,7 +11,7 @@ Abre `index.html` en un navegador. No hace falta compilar nada, y también funci
 
 - **Conexión:** hace falta internet, porque el motor (Phaser 3.80.1, licencia MIT) se carga desde cdnjs.
 - **Guardado:** la partida se guarda en el `localStorage` del navegador, con la clave `salon-recreativo-v2`.
-- **Pantalla:** el juego ocupa toda la ventana y los menús (premios, personal, máquinas, mejoras y ajustes) se abren en un panel lateral.
+- **Pantalla:** el juego ocupa toda la ventana (F11 en el navegador para quitar también las barras) y los menús (premios, personal, máquinas, mejoras y ajustes) se abren en un panel lateral.
 - **Controles:** ratón o pantalla táctil, teclado y mando (Xbox, PlayStation o Steam Deck). La lista completa está en Ajustes → Controles.
 
 ## Máquinas

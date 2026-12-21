@@ -251,19 +251,24 @@ function makeShop(el, defs, o) {
 }
 let upPrize, upStaff, upMach, upS, upK, upI, upC, upR, upM;
 function initUI() {
-  upPrize = makeShop($('prizes'), PR, {
-    big: 1,
-    lv: pl,
-    cost: ucost,
-    cur: () => A.tiques,
-    pay: c => (A.tiques -= c),
-    unit: ' tiques',
-    lock: u => (A.totalT < u.req ? `Aparece cuando hayas ganado ${fmt(u.req)} tiques en total` : ''),
-    buy: u => {
-      A.prize[u.id] = pl(u.id) + 1;
-      toast(`Don Paco te da: ${u.n}`);
+  // Los premios salen ordenados por su precio inicial, del más barato al más caro (el orden no cambia al comprar).
+  upPrize = makeShop(
+    $('prizes'),
+    [...PR].sort((a, b) => a.b - b.b),
+    {
+      big: 1,
+      lv: pl,
+      cost: ucost,
+      cur: () => A.tiques,
+      pay: c => (A.tiques -= c),
+      unit: ' tiques',
+      lock: u => (A.totalT < u.req ? `Aparece cuando hayas ganado ${fmt(u.req)} tiques en total` : ''),
+      buy: u => {
+        A.prize[u.id] = pl(u.id) + 1;
+        toast(`Don Paco te da: ${u.n}`);
+      },
     },
-  });
+  );
   const SD = MA.filter(m => !m.soon).map(m => ({
     id: m.id,
     n: `${m.who}, para ${m.n}`,
