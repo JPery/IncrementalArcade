@@ -258,7 +258,9 @@ function cPilot(errL) {
   const dmap = rad => {
     const dg = new Uint8Array(n);
     for (const b of Z.bs) {
-      if (b.scared || b.wait > 0) continue;
+      // Peligro: los bichos que persiguen, los asustados a los que les queda poco susto
+      // y los que están a punto de salir de casa (vuelven sin asustar).
+      if ((b.scared && Z.scaredT > 1200) || b.wait > 700) continue;
       const Q = [[b.x, b.y, 0]],
         seen = new Set([b.y * MW + b.x]);
       while (Q.length) {
@@ -289,7 +291,9 @@ function cPilot(errL) {
     (!huntable && Z.dots[k]) ||
     (Z.fruit && Z.fruit.x === nx && Z.fruit.y === ny);
   const st = p.y * MW + p.x;
-  for (const rad of [2, 1, 0]) {
+  // Busca un camino a lo que quiere comer sin acercarse a los bichos (primero con más margen, luego con menos).
+  // Sin experiencia, si no lo encuentra, va igualmente y se la juega; con experiencia, huye (abajo).
+  for (const rad of errL >= 2 ? [3, 2, 1] : [2, 1, 0]) {
     const danger = rad ? dmap(rad) : new Uint8Array(n);
     const prev = new Int16Array(n).fill(-1),
       first = new Int8Array(n).fill(-1),
@@ -319,7 +323,8 @@ function cPilot(errL) {
     const nx = p.x + DX[d],
       ny = p.y + DY[d];
     let md = 99;
-    for (const b of Z.bs) if (!b.scared) md = Math.min(md, Math.abs(b.x - nx) + Math.abs(b.y - ny));
+    for (const b of Z.bs)
+      if (!b.scared || Z.scaredT <= 1200) md = Math.min(md, Math.abs(b.x - nx) + Math.abs(b.y - ny));
     if (md > bd) {
       bd = md;
       best = d;
