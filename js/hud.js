@@ -321,3 +321,40 @@ $('bReplay').onclick = () => {
     setTimeout(go, 700);
   }
 };
+
+// ================= bienvenida (cómo se juega) =================
+// Sale la primera vez que alguien entra (o después de borrar la partida) y se puede volver a ver en Ajustes.
+function showIntro() {
+  if (document.querySelector('.namebox')) return;
+  closeMenu(false);
+  const box = document.createElement('div');
+  box.className = 'namebox intro';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-labelledby', 'introT');
+  box.innerHTML = `<form>
+    <div class="ihead">${svgIco('paco', '#2a1219')}<div><h3 id="introT">¡Pasa, pasa!</h3>
+    <p>Soy Don Paco y este es mi salón. Te cuento cómo va esto:</p></div></div>
+    <ol>
+      <li><b>Juega en las máquinas.</b> Cada partida cuesta fichas y, según lo bien que lo hagas, la máquina suelta <b>tiques</b>.</li>
+      <li><b>Cuida tus fichas.</b> La caja suelta alguna de vez en cuando, pero no las malgastes.</li>
+      <li><b>Mejora cada máquina</b> con lo que ganas en ella: monedas, puntos, estrellas… Busca el botón <i>Mejoras</i>.</li>
+      <li><b>Gasta los tiques en el salón:</b> premios de mi mostrador que lo mejoran todo (<i>Premios</i>), empleados que juegan por ti aunque estés en otra máquina (<i>Personal</i>) y máquinas nuevas que dan muchos más tiques (<i>Máquinas</i>).</li>
+    </ol>
+    <p class="tip2">Si no sabes qué hacer, mira el <b>objetivo</b> de arriba.</p>
+    <button class="btn gold"><i class="gp a">A</i>¡A jugar!</button></form>`;
+  document.body.appendChild(box);
+  const btn = box.querySelector('button');
+  const close = e => {
+    if (e) e.preventDefault();
+    box.remove();
+    A.intro = 1;
+    save();
+  };
+  box.querySelector('form').onsubmit = close;
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Escape') close(e);
+  });
+  setTimeout(() => btn.focus(), 50);
+}
+$('bIntro').onclick = showIntro;

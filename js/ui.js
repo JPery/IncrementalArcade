@@ -449,6 +449,7 @@ function initUI() {
     save();
     location.hash = '#salon';
     ui(true);
+    showIntro();
   };
 }
 // Botones de la cabina (meter fichas, empleado y pausa) y, en pantallas táctiles, los mandos de cada máquina.

@@ -49,6 +49,9 @@ function start(data) {
   // Con la web cerrada no se gana nada: ni tiques ni fichas. El salón solo funciona mientras juegas.
   initUI();
   route();
+  // A quien entra por primera vez, Don Paco le explica cómo se juega (quien ya tenía partida no lo ve).
+  if (d && d.A && A.intro == null) A.intro = 1;
+  if (!A.intro) setTimeout(showIntro, 700);
   loadSharedName();
   setInterval(() => ui(), 200);
   setInterval(save, 5000);
