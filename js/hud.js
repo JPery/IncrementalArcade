@@ -179,19 +179,13 @@ function hudKey(e) {
   if (document.querySelector('.namebox') || document.body.classList.contains('cine')) return false;
   const k = e.key;
   if (MENU.open) {
+    HUD.keys = true;
+    // Tab abre el menú y también lo cierra (para moverse dentro están las flechas).
     if (k === 'Tab') {
-      // El foco da la vuelta dentro del panel en lugar de irse al juego que hay detrás.
-      const f = [...$('menu').querySelectorAll('button:not([disabled]), input')].filter(
-        el => el.offsetParent,
-      );
-      const i = f.indexOf(document.activeElement);
-      if (f.length && (i < 0 || (e.shiftKey ? i === 0 : i === f.length - 1))) {
-        e.preventDefault();
-        f[e.shiftKey ? f.length - 1 : 0].focus();
-      }
+      e.preventDefault();
+      if (!e.repeat) closeMenu();
       return true;
     }
-    HUD.keys = true;
     if (k === 'Escape') closeMenu();
     else if (k === 'q' || k === 'Q') switchTab(-1);
     else if (k === 'r' || k === 'R') switchTab(1);
@@ -228,7 +222,8 @@ function hudKey(e) {
   if (k === 'Tab') {
     HUD.keys = true;
     e.preventDefault();
-    openMenu(view === 'salon' ? MENU.tab.salon || 'premios' : 'mejoras');
+    // Mantener Tab pulsado no abre y cierra el menú una y otra vez.
+    if (!e.repeat) openMenu(view === 'salon' ? MENU.tab.salon || 'premios' : 'mejoras');
     return true;
   }
   if (view === 'salon') {
