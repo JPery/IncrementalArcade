@@ -49,8 +49,8 @@ LANGS.en = {
   'up.s.gold.d': '{p}% of fruit comes out golden and is worth ×{x} (next: {p2}% and ×{x2})',
   'up.s.gold.d0': 'Golden fruit worth ×5 starts appearing',
   'up.s.fruits.d': p =>
-    `${p.f} fruits on screen and up to ${p.n} loose ${p.n > 1 ? 'tokens' : 'token'} per game (next: ${p.f + 1} and ${p.n + 1})`,
-  'up.s.fruits.d0': 'One more fruit on screen and, now and then, a loose token to eat',
+    `${p.f} fruits on screen and up to ${p.n} ticket ${p.n > 1 ? 'bundles' : 'bundle'} per game (next: ${p.f + 1} and ${p.n + 1})`,
+  'up.s.fruits.d0': 'One more fruit on screen and, now and then, a ticket bundle to eat',
   'up.s.lizard.d': p =>
     `Saves you ${p.n > 1 ? p.n + ' times' : 'once'} per game: biting yourself costs your tail, not the game`,
   'up.s.lizard.d0': 'Biting yourself costs your tail instead of the game (once per game)',
@@ -511,4 +511,6 @@ LANGS.en = {
   'keys.13': 'Settings',
   'keys.14': 'Esc in the arcade',
   'set.lang': 'Language',
+  'mc.plusTiq': '+{v} TICKETS',
+  'hud.backHas': 'Back to the arcade: there is something to buy',
 };

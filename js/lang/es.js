@@ -51,8 +51,8 @@ LANGS.es = {
   'up.s.gold.d': 'El {p} % de las frutas salen doradas y valen ×{x} (siguiente: {p2} % y ×{x2})',
   'up.s.gold.d0': 'Empiezan a salir frutas doradas que valen ×5',
   'up.s.fruits.d': p =>
-    `${p.f} frutas en pantalla y hasta ${p.n} ${p.n > 1 ? 'fichas sueltas' : 'ficha suelta'} por partida (siguiente: ${p.f + 1} y ${p.n + 1})`,
-  'up.s.fruits.d0': 'Una fruta más en pantalla y, de vez en cuando, una ficha suelta para comerte',
+    `${p.f} frutas en pantalla y hasta ${p.n} ${p.n > 1 ? 'paquetes' : 'paquete'} de tiques por partida (siguiente: ${p.f + 1} y ${p.n + 1})`,
+  'up.s.fruits.d0': 'Una fruta más en pantalla y, de vez en cuando, un paquete de tiques para comerte',
   'up.s.lizard.d': p =>
     `Te salva ${p.n} ${p.n > 1 ? 'veces' : 'vez'} por partida: al morderte pierdes la cola, no la partida`,
   'up.s.lizard.d0': 'Al morderte pierdes la cola en vez de la partida (una vez por partida)',
@@ -514,4 +514,6 @@ LANGS.es = {
   'keys.13': 'Ajustes',
   'keys.14': 'Esc en el salón',
   'set.lang': 'Idioma',
+  'mc.plusTiq': '+{v} TIQUES',
+  'hud.backHas': 'Volver al salón: hay algo que comprar',
 };

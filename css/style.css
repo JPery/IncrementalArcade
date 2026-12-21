@@ -345,6 +345,49 @@ body.cine .pad-area {
   right: 1em;
   bottom: 0.7em;
 }
+/* Mejoras con algo que comprar: el botón se vuelve dorado, late y brilla para que no pase desapercibido. */
+#bUp.has {
+  background: var(--gold);
+  border-color: #fff1b8;
+  color: #2a1e00;
+  animation: upGlow 1.1s ease-in-out infinite;
+}
+@keyframes upGlow {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    box-shadow:
+      inset 0 -0.3em 0 #0004,
+      0 0.25em 0 #0008,
+      0 0 0.4em 0.05em #f2c14e88;
+  }
+  50% {
+    transform: translateY(-0.15em) scale(1.06);
+    box-shadow:
+      inset 0 -0.3em 0 #0004,
+      0 0.4em 0 #0008,
+      0 0 1.6em 0.45em #f2c14ecc;
+  }
+}
+/* En una máquina, el botón «Salón» avisa (punto rosa y brillo) si en el salón hay algo que comprar. */
+#bBack.has {
+  border-color: var(--pink);
+  animation: backGlow 1.4s ease-in-out infinite;
+}
+@keyframes backGlow {
+  50% {
+    box-shadow:
+      inset 0 -0.3em 0 #0007,
+      0 0.25em 0 #0008,
+      0 0 1em 0.2em #ff6f91aa;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #bUp.has,
+  #bBack.has {
+    animation: none;
+  }
+}
 #ctl {
   gap: 0.5em;
   font-size: 0.95em;

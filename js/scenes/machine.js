@@ -553,6 +553,13 @@ SCENES.push(
           if (mid !== id || (mid === 'bloques' ? bi !== kSel : bi)) return;
           s.floatT(240, 90, tr('mc.plusToken'), '#f2c14e');
         };
+        // Paquete de tiques del tablero de Uróboros: la cifra sale flotando y estalla en confeti rosa.
+        const onTiq = (mid, v) => {
+          if (mid !== id) return;
+          s.floatT(240, 90, tr('mc.plusTiq', { v: fmt(v) }), '#ff6f91');
+          s.pe.setParticleTint(0xff6f91);
+          s.pe.explode(14, 240, 100);
+        };
         const onJack = jt => {
           if (id !== 'serpiente') return;
           s.cameras.main.flash(500, 255, 220, 120);
@@ -700,6 +707,7 @@ SCENES.push(
         bus.on('cut', onCut);
         bus.on('badge', onBadge);
         bus.on('fichaPick', onPick);
+        bus.on('tiqPick', onTiq);
         bus.on('jackpot', onJack);
         bus.on('lines', onLines);
         bus.on('tq', onTq);
@@ -711,6 +719,7 @@ SCENES.push(
           bus.off('cut', onCut);
           bus.off('badge', onBadge);
           bus.off('fichaPick', onPick);
+          bus.off('tiqPick', onTiq);
           bus.off('jackpot', onJack);
           bus.off('lines', onLines);
           bus.off('tq', onTq);

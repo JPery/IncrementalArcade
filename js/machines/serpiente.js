@@ -255,9 +255,9 @@ function sTick() {
     G.lastEat = G.tk;
     const v = fruitVal(f.g) * (1 + 0.1 * sl('streak') * Math.min(G.streak, 10));
     if (f.c) {
-      A.fichas++;
+      // Paquete de tiques: vale como BAL.sTiq frutas. (Antes era una ficha, pero con el monedero lleno se perdía.)
       G.coins = (G.coins || 0) + 1;
-      bus.emit('fichaPick', 'serpiente');
+      bus.emit('tiqPick', 'serpiente', earnT('serpiente', tq(BAL.sRatio, v) * BAL.sTiq, sAuto()));
     }
     S.coins += v;
     S.run += v;

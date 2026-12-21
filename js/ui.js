@@ -645,13 +645,13 @@ function ui(full) {
     if (gb.dataset.h !== h) gb.innerHTML = gb.dataset.h = h;
   }
   $('cajaTip').textContent = tr('caja.tip', { s: dec(cajaMs() / 1000), cap });
+  // Las tiendas del salón se actualizan también dentro de una máquina: así el botón «Salón» avisa si allí hay algo
+  // que comprar.
+  upPrize(full);
+  upStaff(full);
+  upMach(full);
   hudUI();
-  if (view === 'salon') {
-    upPrize(full);
-    upStaff(full);
-    upMach(full);
-    goalUI();
-  }
+  if (view === 'salon') goalUI();
   if (view === 'serpiente') {
     $('sCoins').textContent = fmt(S.coins);
     $('sTr').textContent = fmtR(rateOf('serpiente'));

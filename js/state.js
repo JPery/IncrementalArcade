@@ -13,6 +13,8 @@ const BAL = {
   giftMs: 90000,
   giftF: 0.9,
   sRatio: 0.34,
+  // Paquete de tiques suelto en el tablero de Uróboros: vale lo que esta cantidad de frutas.
+  sTiq: 25,
   kRatio: 1.65,
   iRatio: 0.54,
   cRatio: 0.93,
@@ -272,6 +274,7 @@ function earnT(id, v, emp) {
     tAcc[id] -= n;
     bus.emit('tq', id, n);
   }
+  return v;
 }
 const price = id =>
   id === 'serpiente'

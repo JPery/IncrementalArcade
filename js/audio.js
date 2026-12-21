@@ -1021,6 +1021,9 @@ bus.on('jackpot', () => {
 bus.on('cut', () => {
   if (here('serpiente')) play('rot');
 });
+bus.on('tiqPick', id => {
+  if (here(id)) play('ticket');
+});
 bus.on('fichaPick', (id, bi) => {
   if (here(id) && !(id === 'bloques' ? bi !== kSel : bi)) play('coin');
 });

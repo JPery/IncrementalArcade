@@ -264,13 +264,20 @@ function hudUI() {
   const cine = !!(game && game.scene.isActive('Cine'));
   document.body.classList.toggle('cine', cine);
   if (cine) closeMenu();
-  if (view === 'salon') {
-    for (const b of document.querySelectorAll('.salon-only [data-open]')) {
-      const t = b.dataset.open;
-      const has = !!$(SHOPS[t]).querySelector('.it:not([disabled]):not([hidden])');
-      b.classList.toggle('has', has);
+  // ¿Hay algo que comprar en cada menú del salón? (premios, personal, máquinas)
+  let salonHas = false;
+  for (const b of document.querySelectorAll('.salon-only [data-open]')) {
+    const has = !!$(SHOPS[b.dataset.open]).querySelector('.it:not([disabled]):not([hidden])');
+    b.classList.toggle('has', has);
+    salonHas ||= has;
+  }
+  if (view !== 'salon') {
+    // Dentro de una máquina, el botón «Salón» brilla si en el salón hay algo que comprar.
+    const bb = $('bBack');
+    if (bb.classList.contains('has') !== salonHas) {
+      bb.classList.toggle('has', salonHas);
+      bb.title = tr(salonHas ? 'hud.backHas' : 'hud.backTitle');
     }
-  } else {
     $('bUp').classList.toggle('has', canUpgrade(view));
     const [v, n] = BANK[view]();
     $('hB').textContent = fmt(v);

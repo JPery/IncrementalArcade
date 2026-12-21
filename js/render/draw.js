@@ -15,9 +15,21 @@ function drawSnake(g, x, y, w, h, t, mini) {
     const fx = ox + f.x * c,
       fy = oy + f.y * c;
     if (f.c) {
-      g.fillStyle(0xb8862a).fillCircle(fx + c / 2, fy + c / 2, c * 0.42);
-      g.fillStyle(0xf2c14e).fillCircle(fx + c / 2, fy + c / 2, c * 0.32);
-      g.fillStyle(0xb8862a).fillRect(fx + c * 0.45, fy + c * 0.3, c * 0.1, c * 0.4);
+      // Paquete de tiques: un tique rosa con muescas a los lados, que parpadea un poco para que se vea.
+      const on = ((t / 180) | 0) % 2;
+      if (mini) {
+        g.fillStyle(0xff6f91).fillRect(fx, fy, Math.max(1, c), Math.max(1, c));
+      } else {
+        const x0 = fx + c * 0.04,
+          y0 = fy + c * 0.22,
+          w = c * 0.92,
+          h = c * 0.56;
+        g.fillStyle(on ? 0xff6f91 : 0xff8fab).fillRect(x0, y0, w, h);
+        g.fillStyle(on ? 0xffd1dc : 0xffffff).fillRect(x0 + w * 0.2, y0 + h * 0.22, w * 0.6, h * 0.56);
+        g.fillStyle(0x0b1610)
+          .fillRect(x0, y0 + h * 0.35, w * 0.1, h * 0.3)
+          .fillRect(x0 + w * 0.9, y0 + h * 0.35, w * 0.1, h * 0.3);
+      }
     } else if (f.g) {
       if (!mini || ((t / 200) | 0) % 2) {
         g.fillStyle(((t / 150) | 0) % 2 ? 0xf2c14e : 0xffe9a0);
