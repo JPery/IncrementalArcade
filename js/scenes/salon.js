@@ -21,7 +21,7 @@ SCENES.push(
         });
         s.tweens.add({ targets: lg, alpha: { from: 0.8, to: 1 }, duration: 1600, yoyo: true, repeat: -1 });
         const ne = s.add
-          .text(175, 16, neonName(), { ...F16, color: '#ffc2d4' })
+          .text(175, 24, neonName(), { ...F16, color: '#ffc2d4' })
           .setOrigin(0.5, 0)
           .setShadow(0, 0, '#ff3d7f', 10, false, true);
         s.time.addEvent({
@@ -99,10 +99,12 @@ SCENES.push(
         ]);
         s.tweens.add({ targets: s.bub, y: 80, duration: 400, yoyo: true, repeat: -1 });
         const counter = s.add.zone(350, 30, 130, 170).setOrigin(0).setInteractive({ useHandCursor: true });
-        counter.on('pointerdown', () => {
+        // Tocar el mostrador: recoger el regalo de Don Paco o abrir los premios.
+        s.counterAct = () => {
           if (giftReady()) claimGift();
-          else $('premios').scrollIntoView({ behavior: 'smooth' });
-        });
+          else openMenu('premios');
+        };
+        counter.on('pointerdown', s.counterAct);
         // máquinas
         s.cabs = MA.map((m, i) => {
           const x = 10 + i * 56,
@@ -169,7 +171,8 @@ SCENES.push(
             .setInteractive({ useHandCursor: true });
           z.on('pointerover', () => s.tweens.add({ targets: [o.img, o.off], y: y - 2, duration: 90 }));
           z.on('pointerout', () => s.tweens.add({ targets: [o.img, o.off], y, duration: 90 }));
-          z.on('pointerdown', () => {
+          // Entrar en la máquina o, si aún está cerrada, abrirla con tiques (también con teclado o mando).
+          o.act = () => {
             if (A.owned[m.id]) return enter(s, o);
             if (A.tiques >= m.unlock) {
               A.tiques -= m.unlock;
@@ -187,7 +190,8 @@ SCENES.push(
                 `Te faltan ${fmt(m.unlock - A.tiques)} tiques para abrir ${known(m.id) ? m.n : 'esta máquina'}`,
               );
             }
-          });
+          };
+          z.on('pointerdown', o.act);
           return o;
         });
         s.mg = s.add.graphics().setDepth(2);
@@ -314,6 +318,13 @@ SCENES.push(
           }
         }
         s.bub.setVisible(!s.cine && giftReady());
+        // Marco parpadeante en la máquina (o el mostrador) elegida con teclado o mando.
+        if (SAL.show && SAL.sel >= 0 && !s.cine && !s.busy && !MENU.open) {
+          g.lineStyle(2, 0xf2c14e, 0.55 + 0.45 * Math.sin(t / 110));
+          const o = s.cabs[SAL.sel];
+          if (o) g.strokeRect(o.x - 3, o.y - 14, 54, 150);
+          else g.strokeRect(351, 34, 126, 152);
+        }
       }
     },
 );

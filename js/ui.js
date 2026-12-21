@@ -79,9 +79,11 @@ function goal() {
       h: A.tiques,
       n: BAL.unlock[id],
       u: 'tiques',
+      tab: 'maquinas',
     };
-  const hire = (id, t) => !A.hired[id] && { t, h: A.tiques, n: BAL.hire[id], u: 'tiques' };
-  const prize = (id, t) => A.totalT < BAL.req[id] && { t, h: A.totalT, n: BAL.req[id], u: 'tiques ganados' };
+  const hire = (id, t) => !A.hired[id] && { t, h: A.tiques, n: BAL.hire[id], u: 'tiques', tab: 'personal' };
+  const prize = (id, t) =>
+    A.totalT < BAL.req[id] && { t, h: A.totalT, n: BAL.req[id], u: 'tiques ganados', tab: 'premios' };
   const G = [
     () => hire('serpiente', 'contrata a Lucía para que juegue sola a Uróboros'),
     () => prize('gorra', 'gana tiques para que Don Paco saque la Gorra del encargado'),
@@ -95,6 +97,7 @@ function goal() {
         h: K.pts,
         n: ucost(kb, 0),
         u: 'puntos de Sagrada Familia',
+        tab: 'bloques',
       },
     () => prize('lata', 'desbloquea la Lata energética en el mostrador'),
     () => open('invasores', 'Invaders'),
@@ -112,6 +115,7 @@ function goal() {
         h: A.tiques,
         n: BAL.prize.gigante[0],
         u: 'tiques',
+        tab: 'premios',
       },
     () =>
       !A.own && {
@@ -119,6 +123,7 @@ function goal() {
         h: A.tiques,
         n: BAL.final,
         u: 'tiques',
+        tab: 'premios',
       },
   ];
   for (const f of G) {
@@ -138,6 +143,7 @@ function goalUI() {
     return;
   }
   t.textContent = g.t;
+  $('goalBox').title = `Objetivo: ${g.t}`;
   $('gB').style.width = Math.min(100, (g.h / g.n) * 100).toFixed(1) + '%';
   $('gN').textContent = `${fmt(Math.min(g.h, g.n))} / ${fmt(g.n)} ${g.u}`;
 }
@@ -154,7 +160,7 @@ function buyArcade() {
   if (A.own || !pl('gigante') || A.tiques < BAL.final) return;
   A.tiques -= BAL.final;
   A.own = 1;
-  scrollTo({ top: 0, behavior: 'smooth' });
+  closeMenu(false);
   setTimeout(() => bus.emit('retire', false), 400);
   play('big');
   ui(true);
@@ -245,11 +251,6 @@ function makeShop(el, defs, o) {
 }
 let upPrize, upStaff, upMach, upS, upK, upI, upC, upR, upM;
 function initUI() {
-  for (const id of ['p-serpiente', 'p-bloques', 'p-invasores', 'p-come', 'p-carretera', 'p-moto'])
-    $(id).addEventListener('pointerdown', () => {
-      pauseManual();
-      ui();
-    });
   upPrize = makeShop($('prizes'), PR, {
     big: 1,
     lv: pl,
@@ -450,192 +451,165 @@ function initUI() {
     ui(true);
   };
 }
-function ctlFor(v) {
-  const c = $('ctl');
-  if (v === 'salon') {
-    c.innerHTML =
-      '<div class="goal"><span><b>Siguiente objetivo:</b> <span id="gT"></span></span><span class="gb"><i id="gB"></i></span><small id="gN"></small></div><p class="hint">Toca una máquina para entrar · toca el mostrador para ver los premios · Don Paco te regala fichas si te quedas sin ninguna</p>';
-    return;
-  }
-  if (v === 'moto') {
-    c.innerHTML = `<a class="btn" href="#salon">← Salón</a><button class="btn gold" id="cIns">Meter fichas</button><button class="btn" id="cEmp"></button><button class="btn" id="cPau">Pausa</button><div class="pad"><button data-h="l" aria-label="Echarse atrás">↺</button><button data-h="r" aria-label="Echarse adelante">↻</button></div>`;
-    $('cIns').onclick = () => {
-      mInsert();
-      ui();
-    };
-    $('cEmp').onclick = () => {
-      if (!A.hired.moto) return;
-      MO.autoOn = !MO.autoOn;
-      if (!MO.autoOn) MX.paused = true;
-      ui();
-    };
-    $('cPau').onclick = () => {
-      if (!mAuto() && MX.playing) MX.paused = !MX.paused;
-      ui();
-    };
-    c.querySelectorAll('[data-h]').forEach(b => {
-      const k = b.dataset.h,
-        on = e => {
-          e.preventDefault();
-          if (!MX.playing) mInsert();
-          if (mAuto()) MO.autoOn = false;
-          MX.paused = false;
-          mKeys[k] = 1;
-          ui();
-        },
-        off = () => {
-          mKeys[k] = 0;
-        };
-      b.addEventListener('pointerdown', on);
-      b.addEventListener('pointerup', off);
-      b.addEventListener('pointerleave', off);
-      b.addEventListener('pointercancel', off);
-    });
-    return;
-  }
-  if (v === 'carretera') {
-    c.innerHTML = `<a class="btn" href="#salon">← Salón</a><button class="btn gold" id="cIns">Meter fichas</button><button class="btn" id="cEmp"></button><button class="btn" id="cPau">Pausa</button><div class="pad"><button data-h="l" aria-label="Izquierda">◀</button><button data-h="b" aria-label="Frenar">▼</button><button data-h="r" aria-label="Derecha">▶</button></div>`;
-    $('cIns').onclick = () => {
-      rInsert();
-      ui();
-    };
-    $('cEmp').onclick = () => {
-      if (!A.hired.carretera) return;
-      RD.autoOn = !RD.autoOn;
-      if (!RD.autoOn) WG.paused = true;
-      ui();
-    };
-    $('cPau').onclick = () => {
-      if (!rAuto() && WG.playing) WG.paused = !WG.paused;
-      ui();
-    };
-    c.querySelectorAll('[data-h]').forEach(b => {
-      const k = b.dataset.h,
-        on = e => {
-          e.preventDefault();
-          if (!WG.playing) rInsert();
-          if (rAuto()) RD.autoOn = false;
-          WG.paused = false;
-          rKeys[k] = 1;
-          ui();
-        },
-        off = () => {
-          rKeys[k] = 0;
-        };
-      b.addEventListener('pointerdown', on);
-      b.addEventListener('pointerup', off);
-      b.addEventListener('pointerleave', off);
-      b.addEventListener('pointercancel', off);
-    });
-    return;
-  }
-  if (v === 'come') {
-    c.innerHTML = `<a class="btn" href="#salon">← Salón</a><button class="btn gold" id="cIns">Meter fichas</button><button class="btn" id="cEmp"></button><button class="btn" id="cPau">Pausa</button><div class="pad keys"><button class="u" data-d="3" aria-label="Arriba">▲</button><button class="l" data-d="2" aria-label="Izquierda">◀</button><button class="d" data-d="1" aria-label="Abajo">▼</button><button class="r" data-d="0" aria-label="Derecha">▶</button></div>`;
-    $('cIns').onclick = () => {
-      cInsert();
-      ui();
-    };
-    $('cEmp').onclick = () => {
-      if (!A.hired.come) return;
-      C.autoOn = !C.autoOn;
-      if (!C.autoOn) Z.paused = true;
-      ui();
-    };
-    $('cPau').onclick = () => {
-      if (!cAuto() && Z.playing) Z.paused = !Z.paused;
-      ui();
-    };
-    c.querySelector('.pad').addEventListener('click', e => {
-      const b = e.target.closest('button');
-      if (b) cTurn(+b.dataset.d);
-      ui();
-    });
-    return;
-  }
-  if (v === 'invasores') {
-    c.innerHTML = `<a class="btn" href="#salon">← Salón</a><button class="btn gold" id="cIns">Meter fichas</button><button class="btn" id="cEmp"></button><button class="btn" id="cPau">Pausa</button><div class="pad"><button data-h="l" aria-label="Izquierda">◀</button><button data-h="r" aria-label="Derecha">▶</button></div>`;
-    $('cIns').onclick = () => {
-      iInsert();
-      ui();
-    };
-    $('cEmp').onclick = () => {
-      if (!A.hired.invasores) return;
-      I.autoOn = !I.autoOn;
-      if (!I.autoOn) V.paused = true;
-      ui();
-    };
-    $('cPau').onclick = () => {
-      if (!iAuto() && V.playing) V.paused = !V.paused;
-      ui();
-    };
-    c.querySelectorAll('[data-h]').forEach(b => {
-      const k = b.dataset.h,
-        on = e => {
-          e.preventDefault();
-          if (!V.playing) iInsert();
-          if (iAuto()) I.autoOn = false;
-          V.paused = false;
-          iKeys[k] = 1;
-          ui();
-        },
-        off = () => {
-          iKeys[k] = 0;
-        };
-      b.addEventListener('pointerdown', on);
-      b.addEventListener('pointerup', off);
-      b.addEventListener('pointerleave', off);
-      b.addEventListener('pointercancel', off);
-    });
-    return;
-  }
-  const pad =
-    v === 'serpiente'
-      ? `<div class="pad keys"><button class="u" data-a="0,-1" aria-label="Arriba">▲</button><button class="l" data-a="-1,0" aria-label="Izquierda">◀</button><button class="d" data-a="0,1" aria-label="Abajo">▼</button><button class="r" data-a="1,0" aria-label="Derecha">▶</button></div>`
-      : `<div class="pad keys"><button class="u" data-a="rot" aria-label="Girar">⟳</button><button class="x" data-a="drop" aria-label="Soltar">⤓</button><button class="l" data-a="l" aria-label="Izquierda">◀</button><button class="d" data-a="down" aria-label="Bajar">▼</button><button class="r" data-a="r" aria-label="Derecha">▶</button></div>`;
-  c.innerHTML = `<a class="btn" href="#salon">← Salón</a><button class="btn gold" id="cIns">Meter ficha</button><button class="btn" id="cEmp"></button><button class="btn" id="cPau">Pausa</button>${pad}`;
-  $('cIns').onclick = () => {
-    v === 'serpiente' ? sInsert() : kAct('start');
-    ui();
-  };
-  $('cEmp').onclick = () => {
-    if (v === 'serpiente') {
-      if (!A.hired.serpiente) return;
+// Botones de la cabina (meter fichas, empleado y pausa) y, en pantallas táctiles, los mandos de cada máquina.
+const CTL = {
+  serpiente: {
+    ins: () => sInsert(),
+    hired: () => A.hired.serpiente,
+    emp: () => {
       S.autoOn = !S.autoOn;
       if (!S.autoOn) G.paused = true;
-    } else {
-      if (!kHired()) return;
+    },
+    pause: () => {
+      if (!sAuto() && G.playing) G.paused = !G.paused;
+    },
+    pad: `<div class="pad keys"><button class="u" data-a="0,-1" aria-label="Arriba">▲</button><button class="l" data-a="-1,0" aria-label="Izquierda">◀</button><button class="d" data-a="0,1" aria-label="Abajo">▼</button><button class="r" data-a="1,0" aria-label="Derecha">▶</button></div>`,
+    tap: a => sTurn(...a.split(',').map(Number)),
+  },
+  bloques: {
+    ins: () => kAct('start'),
+    hired: () => kHired(),
+    emp: () => {
       K.autoOn = !K.autoOn;
       boards[0].plan = null;
       if (!K.autoOn) kpaused = true;
-    }
+    },
+    pause: () => {
+      if (!isAI(boards[0])) kpaused = !kpaused;
+    },
+    pad: `<div class="pad keys"><button class="u" data-a="rot" aria-label="Girar">⟳</button><button class="x" data-a="drop" aria-label="Soltar">⤓</button><button class="l" data-a="l" aria-label="Izquierda">◀</button><button class="d" data-a="down" aria-label="Bajar">▼</button><button class="r" data-a="r" aria-label="Derecha">▶</button></div>`,
+    tap: a => kAct(a),
+  },
+  come: {
+    ins: () => cInsert(),
+    hired: () => A.hired.come,
+    emp: () => {
+      C.autoOn = !C.autoOn;
+      if (!C.autoOn) Z.paused = true;
+    },
+    pause: () => {
+      if (!cAuto() && Z.playing) Z.paused = !Z.paused;
+    },
+    pad: `<div class="pad keys"><button class="u" data-a="3" aria-label="Arriba">▲</button><button class="l" data-a="2" aria-label="Izquierda">◀</button><button class="d" data-a="1" aria-label="Abajo">▼</button><button class="r" data-a="0" aria-label="Derecha">▶</button></div>`,
+    tap: a => cTurn(+a),
+  },
+  invasores: {
+    ins: () => iInsert(),
+    hired: () => A.hired.invasores,
+    emp: () => {
+      I.autoOn = !I.autoOn;
+      if (!I.autoOn) V.paused = true;
+    },
+    pause: () => {
+      if (!iAuto() && V.playing) V.paused = !V.paused;
+    },
+    pad: `<div class="pad"><button data-h="l" aria-label="Izquierda">◀</button><button data-h="r" aria-label="Derecha">▶</button></div>`,
+    hold: () => ({
+      keys: iKeys,
+      playing: V.playing,
+      go: () => {
+        if (iAuto()) I.autoOn = false;
+        V.paused = false;
+      },
+    }),
+  },
+  carretera: {
+    ins: () => rInsert(),
+    hired: () => A.hired.carretera,
+    emp: () => {
+      RD.autoOn = !RD.autoOn;
+      if (!RD.autoOn) WG.paused = true;
+    },
+    pause: () => {
+      if (!rAuto() && WG.playing) WG.paused = !WG.paused;
+    },
+    pad: `<div class="pad"><button data-h="l" aria-label="Izquierda">◀</button><button data-h="b" aria-label="Frenar">▼</button><button data-h="r" aria-label="Derecha">▶</button></div>`,
+    hold: () => ({
+      keys: rKeys,
+      playing: WG.playing,
+      go: () => {
+        if (rAuto()) RD.autoOn = false;
+        WG.paused = false;
+      },
+    }),
+  },
+  moto: {
+    ins: () => mInsert(),
+    hired: () => A.hired.moto,
+    emp: () => {
+      MO.autoOn = !MO.autoOn;
+      if (!MO.autoOn) MX.paused = true;
+    },
+    pause: () => {
+      if (!mAuto() && MX.playing) MX.paused = !MX.paused;
+    },
+    pad: `<div class="pad"><button data-h="l" aria-label="Echarse atrás">↺</button><button data-h="r" aria-label="Echarse adelante">↻</button></div>`,
+    hold: () => ({
+      keys: mKeys,
+      playing: MX.playing,
+      go: () => {
+        if (mAuto()) MO.autoOn = false;
+        MX.paused = false;
+      },
+    }),
+  },
+};
+function ctlFor(v) {
+  const c = $('ctl'),
+    p = $('pad');
+  if (v === 'salon') {
+    c.innerHTML = p.innerHTML = '';
+    return;
+  }
+  const m = CTL[v];
+  c.innerHTML =
+    '<button class="hb gold" id="cIns"><i class="gp a">A</i><span></span></button>' +
+    '<button class="hb" id="cEmp"><i class="gp x">X</i><span></span></button>' +
+    '<button class="hb" id="cPau"><span>Pausa</span></button>';
+  p.innerHTML = m.pad;
+  $('cIns').onclick = () => {
+    m.ins();
+    ui();
+  };
+  $('cEmp').onclick = () => {
+    if (!m.hired()) return;
+    m.emp();
     ui();
   };
   $('cPau').onclick = () => {
-    if (v === 'serpiente') {
-      if (!sAuto() && G.playing) G.paused = !G.paused;
-    } else if (!isAI(boards[0])) kpaused = !kpaused;
+    m.pause();
     ui();
   };
-  c.querySelector('.pad').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if (v === 'serpiente') sTurn(...b.dataset.a.split(',').map(Number));
-    else kAct(b.dataset.a);
-    ui();
+  if (m.tap)
+    p.querySelector('.pad').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      m.tap(b.dataset.a);
+      ui();
+    });
+  // Moverse: mientras mantienes el botón; si no había partida, la empieza.
+  p.querySelectorAll('[data-h]').forEach(b => {
+    const k = b.dataset.h,
+      on = e => {
+        e.preventDefault();
+        const h = m.hold();
+        if (!h.playing) m.ins();
+        h.go();
+        h.keys[k] = 1;
+        ui();
+      },
+      off = () => {
+        m.hold().keys[k] = 0;
+      };
+    b.addEventListener('pointerdown', on);
+    b.addEventListener('pointerup', off);
+    b.addEventListener('pointerleave', off);
+    b.addEventListener('pointercancel', off);
   });
 }
 let shownF = -1;
 function ui(full) {
   const f = Math.floor(A.fichas);
-  // Cabecera: tu nombre si el salón es tuyo; si no, el que le puso el último jugador que lo compró.
-  const tn = A.own ? arcadeName() : sharedName || "Paco's Arcade";
-  if ($('title').textContent !== tn) $('title').textContent = tn;
-  const tt = A.own
-    ? 'Este salón es tuyo y lleva el nombre que le pusiste. Toca el letrero de neón para cambiarlo.'
-    : sharedName
-      ? `Así lo bautizó el último jugador que llegó al final del juego${sharedSince > 0 ? `, hace ${fmtDur(Date.now() - sharedSince).toLowerCase()}` : ''}. ¿Serás tú el próximo?`
-      : 'Don Paco lleva cuarenta años al frente de este salón.';
-  if ($('titleTip').textContent !== tt) $('titleTip').textContent = tt;
   $('hF').textContent = fmt(f);
   $('hT').textContent = fmt(A.tiques);
   const r = rateOf();
@@ -647,12 +621,14 @@ function ui(full) {
   if (A.fichas < 1) {
     const ready = giftReady();
     gb.disabled = !ready;
-    gb.textContent = ready
-      ? `Don Paco te regala ${giftAmt()} fichas`
+    const h = ready
+      ? `<i class="gp x">X</i>¡Don Paco te regala ${giftAmt()} fichas!`
       : `Don Paco te ayuda en ${Math.ceil((A.giftAt - Date.now()) / 1000)} s`;
+    if (gb.dataset.h !== h) gb.innerHTML = gb.dataset.h = h;
   }
   $('cajaTip').textContent =
     `La caja te da una ficha cada ${(cajaMs() / 1000).toFixed(1).replace('.', ',')} s, y si te quedas sin ninguna Don Paco te regala unas cuantas.`;
+  hudUI();
   if (view === 'salon') {
     upPrize(full);
     upStaff(full);
@@ -823,7 +799,7 @@ function ui(full) {
     const e = $('cEmp');
     e.disabled = !h;
     e.classList.toggle('on', !!on);
-    e.textContent = !h ? `Sin empleado` : on ? `Juega ${who}` : `Juegas tú`;
+    e.lastChild.textContent = !h ? `Sin empleado` : on ? `Juega ${who}` : `Juegas tú`;
     const playing = sn
       ? G.playing
       : iv
@@ -837,10 +813,10 @@ function ui(full) {
               : boards[0].playing;
     const pr = price(view);
     $('cIns').disabled = !!playing || on || A.fichas < pr;
-    $('cIns').textContent =
+    $('cIns').lastChild.textContent =
       A.fichas < pr ? `Faltan fichas (${pr})` : `Meter ${pr > 1 ? pr + ' fichas' : 'ficha'}`;
     $('cPau').disabled = !!on || !playing;
-    $('cPau').textContent = (
+    $('cPau').lastChild.textContent = (
       sn ? G.paused : iv ? V.paused : cv ? Z.paused : rv ? WG.paused : mo ? MX.paused : kpaused
     )
       ? 'Seguir'

@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Paco's Arcade</title>
     <meta
       name="claude:search"
@@ -15,16 +15,19 @@
     />
     <link rel="stylesheet" href="css/style.css" />
   </head>
-  <body>
-    <header class="top">
-      <div class="wrap">
-        <h1 class="tipwrap" tabindex="0" aria-describedby="titleTip">
-          <span id="title">Paco's Arcade</span
-          ><span class="tip" id="titleTip" role="tooltip"
-            >Don Paco lleva cuarenta años al frente de este salón.</span
-          >
-        </h1>
-        <div class="hud">
+  <body data-view="salon">
+    <main id="app">
+      <div id="screen">
+        <div id="game"></div>
+        <div id="load">Abriendo el salón…</div>
+      </div>
+
+      <!-- HUD de arriba: fichas y tiques a la izquierda, objetivo en el centro, ajustes a la derecha -->
+      <div class="hud top" id="hudTop">
+        <div class="hgrp left">
+          <button class="hb back mach-only" id="bBack" title="Volver al salón">
+            <i class="gp b">B</i><span aria-hidden="true">◀</span> Salón
+          </button>
           <div class="chip tipwrap" id="cF" tabindex="0" aria-describedby="cajaTip">
             <svg viewBox="0 0 7 7" shape-rendering="crispEdges">
               <path fill="#b8862a" d="M2 0h3v1h1v1h1v3h-1v1h-1v1h-3v-1h-1v-1h-1v-3h1v-1h1z" />
@@ -45,312 +48,409 @@
               ><b id="hT">0</b><small><span class="lb"> tiques ·</span> <span id="hR">0/s</span></small></span
             >
           </div>
-          <button id="gift" hidden></button>
-          <button
-            class="snd"
-            id="bSnd"
-            aria-pressed="true"
-            title="Efectos de sonido"
-            aria-label="Efectos de sonido"
-          >
-            <svg viewBox="0 0 8 8" shape-rendering="crispEdges">
-              <path fill="currentColor" d="M0 3h2v2h-2zM2 2h1v4h-1zM3 1h1v6h-1z" />
-              <path class="w" fill="currentColor" d="M5 3h1v2h-1zM6 2h1v1h-1zM6 5h1v1h-1zM7 3h1v2h-1z" /></svg
-            ><span>Efectos</span>
+          <button id="gift" class="hb gold" hidden></button>
+        </div>
+        <button class="hgoal salon-only" id="goalBox" type="button">
+          <span class="gt"><b>Objetivo:</b> <span id="gT"></span></span>
+          <span class="gb"><i id="gB"></i></span>
+          <small id="gN"></small>
+        </button>
+        <div class="hgrp right">
+          <div class="chip bankc mach-only" id="cB" title="Lo que tienes para mejorar esta máquina">
+            <b id="hB">0</b><small id="hBn"></small>
+          </div>
+          <button class="hb icon" id="bSet" aria-label="Ajustes" title="Ajustes">
+            <svg viewBox="0 0 11 11" shape-rendering="crispEdges">
+              <path
+                fill="currentColor"
+                fill-rule="evenodd"
+                d="M4 0h3v2h-3zM4 9h3v2h-3zM0 4h2v3h-2zM9 4h2v3h-2zM1 1h2v2h-2zM8 1h2v2h-2zM1 8h2v2h-2zM8 8h2v2h-2zM3 2h5v1h1v5h-1v1h-5v-1h-1v-5h1zM4 4h3v3h-3z"
+              />
+            </svg>
+            <i class="gp st">≡</i>
           </button>
-          <button class="snd" id="bMus" aria-pressed="true" title="Música" aria-label="Música">
-            <svg viewBox="0 0 8 8" shape-rendering="crispEdges">
-              <path fill="currentColor" d="M3 0h5v2h-4v4h-1zM7 2h1v4h-1zM1 5h3v3h-3zM5 4h3v3h-3z" /></svg
-            ><span>Música</span>
-          </button>
-          <label class="vol" title="Volumen">
-            <input type="range" id="vol" min="0" max="100" step="5" value="55" aria-label="Volumen" />
-          </label>
         </div>
       </div>
-    </header>
 
-    <div class="stage">
-      <div id="game"></div>
-      <div id="load">Abriendo el salón…</div>
-    </div>
-    <div class="wrap ctl" id="ctl"></div>
+      <!-- HUD de abajo: en el salón, los tres menús; en una máquina, volver, los botones de la cabina y las mejoras -->
+      <div class="hud bot" id="hudBot">
+        <div class="hgrp mid salon-only">
+          <button class="hb big" data-open="premios"><i class="gp y">Y</i>Premios<i class="dot"></i></button>
+          <button class="hb big" data-open="personal">Personal<i class="dot"></i></button>
+          <button class="hb big" data-open="maquinas">Máquinas<i class="dot"></i></button>
+        </div>
+        <div class="hgrp mid mach-only" id="ctl"></div>
+        <button class="hb big mach-only" id="bUp" data-open="mejoras">
+          <i class="gp y">Y</i>Mejoras<i class="dot"></i>
+        </button>
+      </div>
+      <div class="pad-area mach-only" id="pad"></div>
+    </main>
 
-    <section class="panel wrap" id="p-salon">
-      <div id="finalBox" hidden class="pres" style="margin-top: 22px; border-color: var(--pink)">
-        <h3 style="margin: 0; color: var(--pink)">Una oferta de Don Paco</h3>
-        <p id="finalTxt">
-          «Chaval, llevo cuarenta años detrás de este mostrador. Me quiero jubilar. ¿Me compras el salón?»
-        </p>
-        <div class="row"><button class="pb" id="finalBuy"></button></div>
-      </div>
-      <div class="cols3">
-        <div>
-          <h2 id="premios">Mostrador de premios</h2>
-          <p class="sub">
-            Don Paco cambia tiques por premios que mejoran todo el salón. Los mejores aparecen al ir ganando
-            tiques.
-          </p>
-          <div class="shop" id="prizes"></div>
-        </div>
-        <div>
-          <h2>Personal</h2>
-          <p class="sub">
-            Un empleado juega por ti en su máquina y mete fichas él solo cuando acaba una partida.
-          </p>
-          <div class="shop" id="staff"></div>
-        </div>
-        <div>
-          <h2>Máquinas</h2>
-          <p class="sub">
-            Cada máquina cobra fichas por partida y escupe tiques al puntuar. Cuanto más nivel tiene la
-            máquina, más valen sus tiques.
-          </p>
-          <div class="shop" id="machines"></div>
-        </div>
-      </div>
-      <div class="pres" style="max-width: 520px; margin-top: 28px">
-        <div class="row">
-          <span>¿Empezar todo el salón desde cero?</span
-          ><button class="pb ghost" id="wipe">Borrar partida</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel wrap" id="p-serpiente" hidden>
-      <div class="cols">
-        <div>
-          <div class="bank">
-            <div>
-              <small>Monedas de Uróboros</small>
-              <div class="big" id="sCoins">0</div>
+    <!-- Panel lateral: premios, personal y máquinas en el salón; mejoras, progreso y ayuda en cada máquina; ajustes -->
+    <div id="scrim" hidden></div>
+    <aside id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="menuT">
+      <header class="mhead">
+        <h2 id="menuT"></h2>
+        <button class="hb icon" id="menuX" aria-label="Cerrar" title="Cerrar"><i class="gp b">B</i>✕</button>
+      </header>
+      <nav class="tabs" id="tabs" role="tablist"></nav>
+      <div class="mbody" id="mbody">
+        <section class="msec" id="p-salon" hidden>
+          <div class="tab" data-tab="premios" data-label="Premios">
+            <div id="finalBox" hidden class="pres">
+              <h3>Una oferta de Don Paco</h3>
+              <p id="finalTxt">
+                «Chaval, llevo cuarenta años detrás de este mostrador. Me quiero jubilar. ¿Me compras el
+                salón?»
+              </p>
+              <div class="row"><button class="pb" id="finalBuy"></button></div>
             </div>
-            <div class="r"><small>tiques/s aquí (×1)</small><b id="sTr">0</b></div>
-            <small id="sPer" style="grid-column: 1/-1"></small>
-          </div>
-          <h2>Mejoras de la máquina</h2>
-          <p class="sub">Se pagan con monedas de esta máquina. Cuanto más vale cada fruta, más tiques da.</p>
-          <div class="shop" id="sShop"></div>
-        </div>
-        <div>
-          <div class="pres">
-            <h3 style="margin: 0; color: var(--gold)">Escamas: <span id="sScl">0/30</span></h3>
-            <p>
-              Cada vez que la serpiente llena la pantalla entera, juegues tú o Lucía, gana una escama. Cada
-              escama da, para siempre, <b>+50&nbsp;% de monedas</b> y <b>+10&nbsp;% de tiques</b> en esta
-              máquina.
+            <p class="sub">
+              Don Paco cambia tiques por premios que mejoran todo el salón. Los mejores aparecen al ir ganando
+              tiques.
             </p>
-            <div class="goal" style="width: 100%; background: #0003">
-              <small id="sNext"></small><span class="gb"><i id="sBar"></i></span>
-            </div>
+            <div class="shop" id="prizes"></div>
           </div>
-          <h2>Cómo se juega</h2>
-          <p class="sub">
-            Flechas o WASD, o desliza sobre la pantalla. Las paredes te llevan al otro lado; solo pierdes si
-            te muerdes. Intro mete una ficha y espacio pausa.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel wrap" id="p-carretera" hidden>
-      <div class="cols">
-        <div>
-          <div class="bank">
-            <div>
-              <small>Pesetas de 33 Racing</small>
-              <div class="big" id="rPts">0</div>
-            </div>
-            <div class="r"><small>tiques/s aquí (×100)</small><b id="rTr">0</b></div>
-            <small id="rPer" style="grid-column: 1/-1"></small>
-          </div>
-          <h2>Mejoras de la máquina</h2>
-          <p class="sub">
-            Se pagan con pesetas de esta máquina. 33 Racing es una máquina de nivel 5: sus tiques valen ×100.
-          </p>
-          <div class="shop" id="rShop"></div>
-        </div>
-        <div>
-          <div class="pres">
-            <h3 style="margin: 0; color: var(--gold)">Copas: <span id="rCp">0/30</span></h3>
-            <p>
-              Los kilómetros recorridos dan copas, conduzcas tú u Óscar. Cada copa pide más que la anterior y
-              da, para siempre, <b>+50&nbsp;% de pesetas</b> y <b>+10&nbsp;% de tiques</b> en esta máquina.
+          <div class="tab" data-tab="personal" data-label="Personal">
+            <p class="sub">
+              Un empleado juega por ti en su máquina y mete fichas él solo cuando acaba una partida.
             </p>
-            <div class="goal" style="width: 100%; background: #0003">
-              <small id="rNext"></small><span class="gb"><i id="rBar"></i></span>
-            </div>
+            <div class="shop" id="staff"></div>
           </div>
-          <h2>Cómo se juega</h2>
-          <p class="sub">
-            El coche acelera solo: muévelo con ← → (o A y D), con los botones o arrastrando el dedo, y mantén
-            ↓ para frenar. Esquiva el tráfico y coge bidones: la partida acaba cuando te quedas sin gasolina,
-            y cada choque te quita un poco. Cada kilómetro es un tramo nuevo con más tráfico y mejores
-            premios; si haces un tramo sin chocar, súper premio. Intro mete fichas y P pausa.
-          </p>
-        </div>
-      </div>
-    </section>
-    <section class="panel wrap" id="p-moto" hidden>
-      <div class="cols">
-        <div>
-          <div class="bank">
-            <div>
-              <small>Puntos de 199 Freestyle</small>
-              <div class="big" id="mPts">0</div>
-            </div>
-            <div class="r"><small>tiques/s aquí (×300)</small><b id="mTr">0</b></div>
-            <small id="mPer" style="grid-column: 1/-1"></small>
-          </div>
-          <h2>Mejoras de la máquina</h2>
-          <p class="sub">
-            Se pagan con puntos de esta máquina. 199 Freestyle es una máquina de nivel 6: sus tiques valen
-            ×300.
-          </p>
-          <div class="shop" id="mShop"></div>
-        </div>
-        <div>
-          <div class="pres">
-            <h3 style="margin: 0; color: var(--gold)">Trofeos: <span id="mTp">0/30</span></h3>
-            <p>
-              Los saltos bien aterrizados dan trofeos, saltes tú o Toni; un mortal cuenta por seis. Cada
-              trofeo pide más que el anterior y da, para siempre, <b>+50&nbsp;% de puntos</b> y
-              <b>+10&nbsp;% de tiques</b> en esta máquina.
+          <div class="tab" data-tab="maquinas" data-label="Máquinas">
+            <p class="sub">
+              Cada máquina cobra fichas por partida y escupe tiques al puntuar. Cuanto más nivel tiene la
+              máquina, más valen sus tiques.
             </p>
-            <div class="goal" style="width: 100%; background: #0003">
-              <small id="mNext"></small><span class="gb"><i id="mBar"></i></span>
-            </div>
+            <div class="shop" id="machines"></div>
           </div>
-          <h2>Cómo se juega</h2>
-          <p class="sub">
-            La moto va siempre a tope y cada salto cae en la rampa de aterrizaje. Tú controlas la inclinación
-            en el aire con ← → (o A y D, o tocando la mitad izquierda o derecha de la pantalla): ← levanta el
-            morro y → lo baja. Aterriza paralelo a la cuesta (la marca verde te avisa) o te caerás y perderás
-            un casco. Una vuelta entera en el aire es un mortal y vale muchos puntos. Cada kilómetro es una
-            vuelta nueva con saltos más largos; si la haces sin caerte, súper premio. Intro mete fichas y P
-            pausa.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel wrap" id="p-come" hidden>
-      <div class="cols">
-        <div>
-          <div class="bank">
-            <div>
-              <small>Cocos de Comecocos</small>
-              <div class="big" id="cPts">0</div>
+        </section>
+        <section class="msec" id="p-serpiente" hidden>
+          <div class="tab" data-tab="mejoras" data-label="Mejoras">
+            <div class="bank">
+              <div>
+                <small>Monedas de Uróboros</small>
+                <div class="big" id="sCoins">0</div>
+              </div>
+              <div class="r"><small>tiques/s aquí (×1)</small><b id="sTr">0</b></div>
+              <small id="sPer" style="grid-column: 1/-1"></small>
             </div>
-            <div class="r"><small>tiques/s aquí (×30)</small><b id="cTr">0</b></div>
-            <small id="cPer" style="grid-column: 1/-1"></small>
-          </div>
-          <h2>Mejoras de la máquina</h2>
-          <p class="sub">
-            Se pagan con cocos de esta máquina. Comecocos es una máquina de nivel 4: sus tiques valen ×30.
-          </p>
-          <div class="shop" id="cShop"></div>
-        </div>
-        <div>
-          <div class="pres">
-            <h3 style="margin: 0; color: var(--gold)">Coronas: <span id="cCr">0/30</span></h3>
-            <p>
-              Comer cocos da coronas, juegues tú o Marta; un bicho o una fruta cuentan por cinco. Cada corona
-              da, para siempre, <b>+50&nbsp;% de cocos</b> y <b>+10&nbsp;% de tiques</b> en esta máquina.
+            <p class="sub">
+              Se pagan con monedas de esta máquina. Cuanto más vale cada fruta, más tiques da.
             </p>
-            <div class="goal" style="width: 100%; background: #0003">
-              <small id="cNext"></small><span class="gb"><i id="cBar"></i></span>
+            <div class="shop" id="sShop"></div>
+          </div>
+          <div class="tab" data-tab="progreso" data-label="Progreso">
+            <div class="pres">
+              <h3 style="margin: 0; color: var(--gold)">Escamas: <span id="sScl">0/30</span></h3>
+              <p>
+                Cada vez que la serpiente llena la pantalla entera, juegues tú o Lucía, gana una escama. Cada
+                escama da, para siempre, <b>+50&nbsp;% de monedas</b> y <b>+10&nbsp;% de tiques</b> en esta
+                máquina.
+              </p>
+              <div class="goal" style="width: 100%; background: #0003">
+                <small id="sNext"></small><span class="gb"><i id="sBar"></i></span>
+              </div>
             </div>
           </div>
-          <h2>Cómo se juega</h2>
-          <p class="sub">
-            Muévete con las flechas o WASD, con los botones o deslizando el dedo. Cómete todos los cocos del
-            laberinto sin que te pillen los bichos: el primero empieza con uno solo y cada dos laberintos se
-            suma otro, hasta cuatro. Los supercocos de las esquinas los asustan: mientras parpadean en azul,
-            te los puedes comer. Si limpias un laberinto sin perder vidas, súper premio. Intro mete fichas y P
-            pausa.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel wrap" id="p-invasores" hidden>
-      <div class="cols">
-        <div>
-          <div class="bank">
-            <div>
-              <small>Estrellas de Invaders</small>
-              <div class="big" id="iPts">0</div>
-            </div>
-            <div class="r"><small>tiques/s aquí (×10)</small><b id="iTr">0</b></div>
-            <small id="iPer" style="grid-column: 1/-1"></small>
-          </div>
-          <h2>Mejoras de la máquina</h2>
-          <p class="sub">
-            Se pagan con estrellas de esta máquina. Invaders es una máquina de nivel 3: sus tiques valen ×10.
-          </p>
-          <div class="shop" id="iShop"></div>
-        </div>
-        <div>
-          <div class="pres">
-            <h3 style="margin: 0; color: var(--gold)">Medallas: <span id="iMed">0/30</span></h3>
-            <p>
-              Derribar invasores da medallas, juegues tú o Nuria; la nave nodriza cuenta por diez. Cada
-              medalla pide más que la anterior. Cada medalla da, para siempre,
-              <b>+50&nbsp;% de estrellas</b> y <b>+10&nbsp;% de tiques</b> en esta máquina.
+          <div class="tab" data-tab="ayuda" data-label="Cómo se juega">
+            <p class="how">
+              Flechas o WASD, o desliza sobre la pantalla. Las paredes te llevan al otro lado; solo pierdes si
+              te muerdes. Intro mete una ficha y P pausa.
             </p>
-            <div class="goal" style="width: 100%; background: #0003">
-              <small id="iNext"></small><span class="gb"><i id="iBar"></i></span>
-            </div>
-          </div>
-          <h2>Cómo se juega</h2>
-          <p class="sub">
-            La nave dispara sola: tú solo la mueves con ← → (o A y D), con los botones o arrastrando el dedo
-            por la pantalla. Esquiva las balas, limpia la oleada y dispara a la nave nodriza cuando cruce. Si
-            los invasores llegan abajo, se acaba la partida. Intro mete fichas y P pausa.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel wrap" id="p-bloques" hidden>
-      <div class="cols">
-        <div>
-          <div class="bank">
-            <div>
-              <small>Puntos de Sagrada Familia</small>
-              <div class="big" id="kPts">0</div>
-            </div>
-            <div class="r"><small>tiques/s aquí (×3)</small><b id="kTr">0</b></div>
-            <small id="kPer" style="grid-column: 1/-1"></small>
-          </div>
-          <h2>Mejoras de la máquina</h2>
-          <p class="sub">
-            Se pagan con puntos de esta máquina. Sagrada Familia es una máquina de nivel 2: cada línea da el
-            triple de tiques que una fruta de igual valor.
-          </p>
-          <div class="shop" id="kShop"></div>
-        </div>
-        <div>
-          <div class="pres">
-            <h3 style="margin: 0; color: var(--gold)">Cristales: <span id="kGem">0/30</span></h3>
-            <p>
-              Las líneas que haces en cualquier tablero se van convirtiendo en cristales; las de 4 a la vez
-              cuentan diez veces. Cada cristal da, para siempre, <b>+50&nbsp;% de puntos</b> y
-              <b>+10&nbsp;% de tiques</b> en esta máquina.
+            <p class="how">
+              Con mando: cruceta o stick para girar, <i class="gp a">A</i> mete una ficha y Select pausa.
             </p>
-            <div class="goal" style="width: 100%; background: #0003">
-              <small id="kNext"></small><span class="gb"><i id="kBar"></i></span>
+          </div>
+        </section>
+        <section class="msec" id="p-bloques" hidden>
+          <div class="tab" data-tab="mejoras" data-label="Mejoras">
+            <div class="bank">
+              <div>
+                <small>Puntos de Sagrada Familia</small>
+                <div class="big" id="kPts">0</div>
+              </div>
+              <div class="r"><small>tiques/s aquí (×3)</small><b id="kTr">0</b></div>
+              <small id="kPer" style="grid-column: 1/-1"></small>
+            </div>
+            <p class="sub">
+              Se pagan con puntos de esta máquina. Sagrada Familia es una máquina de nivel 2: cada línea da el
+              triple de tiques que una fruta de igual valor.
+            </p>
+            <div class="shop" id="kShop"></div>
+          </div>
+          <div class="tab" data-tab="progreso" data-label="Progreso">
+            <div class="pres">
+              <h3 style="margin: 0; color: var(--gold)">Cristales: <span id="kGem">0/30</span></h3>
+              <p>
+                Las líneas que haces en cualquier tablero se van convirtiendo en cristales; las de 4 a la vez
+                cuentan diez veces. Cada cristal da, para siempre, <b>+50&nbsp;% de puntos</b> y
+                <b>+10&nbsp;% de tiques</b> en esta máquina.
+              </p>
+              <div class="goal" style="width: 100%; background: #0003">
+                <small id="kNext"></small><span class="gb"><i id="kBar"></i></span>
+              </div>
             </div>
           </div>
-          <h2>Cómo se juega</h2>
-          <p class="sub">
-            ← → mover, ↑ girar, ↓ bajar, espacio soltar, P pausa, Intro mete ficha. En el móvil: desliza a los
-            lados, toca para girar, desliza abajo para soltar. Cada tablero extra gasta sus propias fichas.
-          </p>
-        </div>
+          <div class="tab" data-tab="ayuda" data-label="Cómo se juega">
+            <p class="how">
+              ← → mover, ↑ girar, ↓ bajar, espacio soltar, P pausa, Intro mete ficha. En el móvil: desliza a
+              los lados, toca para girar, desliza abajo para soltar. Cada tablero extra gasta sus propias
+              fichas.
+            </p>
+            <p class="how">
+              Con mando: cruceta o stick a los lados para mover, <i class="gp a">A</i> gira, arriba suelta la
+              pieza, abajo la baja y Select pausa.
+            </p>
+          </div>
+        </section>
+        <section class="msec" id="p-invasores" hidden>
+          <div class="tab" data-tab="mejoras" data-label="Mejoras">
+            <div class="bank">
+              <div>
+                <small>Estrellas de Invaders</small>
+                <div class="big" id="iPts">0</div>
+              </div>
+              <div class="r"><small>tiques/s aquí (×10)</small><b id="iTr">0</b></div>
+              <small id="iPer" style="grid-column: 1/-1"></small>
+            </div>
+            <p class="sub">
+              Se pagan con estrellas de esta máquina. Invaders es una máquina de nivel 3: sus tiques valen
+              ×10.
+            </p>
+            <div class="shop" id="iShop"></div>
+          </div>
+          <div class="tab" data-tab="progreso" data-label="Progreso">
+            <div class="pres">
+              <h3 style="margin: 0; color: var(--gold)">Medallas: <span id="iMed">0/30</span></h3>
+              <p>
+                Derribar invasores da medallas, juegues tú o Nuria; la nave nodriza cuenta por diez. Cada
+                medalla pide más que la anterior. Cada medalla da, para siempre,
+                <b>+50&nbsp;% de estrellas</b> y <b>+10&nbsp;% de tiques</b> en esta máquina.
+              </p>
+              <div class="goal" style="width: 100%; background: #0003">
+                <small id="iNext"></small><span class="gb"><i id="iBar"></i></span>
+              </div>
+            </div>
+          </div>
+          <div class="tab" data-tab="ayuda" data-label="Cómo se juega">
+            <p class="how">
+              La nave dispara sola: tú solo la mueves con ← → (o A y D), con los botones o arrastrando el dedo
+              por la pantalla. Esquiva las balas, limpia la oleada y dispara a la nave nodriza cuando cruce.
+              Si los invasores llegan abajo, se acaba la partida. Intro mete fichas y P pausa.
+            </p>
+            <p class="how">
+              Con mando: cruceta o stick para moverte, <i class="gp a">A</i> mete fichas y Select pausa.
+            </p>
+          </div>
+        </section>
+        <section class="msec" id="p-come" hidden>
+          <div class="tab" data-tab="mejoras" data-label="Mejoras">
+            <div class="bank">
+              <div>
+                <small>Cocos de Comecocos</small>
+                <div class="big" id="cPts">0</div>
+              </div>
+              <div class="r"><small>tiques/s aquí (×30)</small><b id="cTr">0</b></div>
+              <small id="cPer" style="grid-column: 1/-1"></small>
+            </div>
+            <p class="sub">
+              Se pagan con cocos de esta máquina. Comecocos es una máquina de nivel 4: sus tiques valen ×30.
+            </p>
+            <div class="shop" id="cShop"></div>
+          </div>
+          <div class="tab" data-tab="progreso" data-label="Progreso">
+            <div class="pres">
+              <h3 style="margin: 0; color: var(--gold)">Coronas: <span id="cCr">0/30</span></h3>
+              <p>
+                Comer cocos da coronas, juegues tú o Marta; un bicho o una fruta cuentan por cinco. Cada
+                corona da, para siempre, <b>+50&nbsp;% de cocos</b> y <b>+10&nbsp;% de tiques</b> en esta
+                máquina.
+              </p>
+              <div class="goal" style="width: 100%; background: #0003">
+                <small id="cNext"></small><span class="gb"><i id="cBar"></i></span>
+              </div>
+            </div>
+          </div>
+          <div class="tab" data-tab="ayuda" data-label="Cómo se juega">
+            <p class="how">
+              Muévete con las flechas o WASD, con los botones o deslizando el dedo. Cómete todos los cocos del
+              laberinto sin que te pillen los bichos: el primero empieza con uno solo y cada dos laberintos se
+              suma otro, hasta cuatro. Los supercocos de las esquinas los asustan: mientras parpadean en azul,
+              te los puedes comer. Si limpias un laberinto sin perder vidas, súper premio. Intro mete fichas y
+              P pausa.
+            </p>
+            <p class="how">
+              Con mando: cruceta o stick para moverte, <i class="gp a">A</i> mete fichas y Select pausa.
+            </p>
+          </div>
+        </section>
+        <section class="msec" id="p-carretera" hidden>
+          <div class="tab" data-tab="mejoras" data-label="Mejoras">
+            <div class="bank">
+              <div>
+                <small>Pesetas de 33 Racing</small>
+                <div class="big" id="rPts">0</div>
+              </div>
+              <div class="r"><small>tiques/s aquí (×100)</small><b id="rTr">0</b></div>
+              <small id="rPer" style="grid-column: 1/-1"></small>
+            </div>
+            <p class="sub">
+              Se pagan con pesetas de esta máquina. 33 Racing es una máquina de nivel 5: sus tiques valen
+              ×100.
+            </p>
+            <div class="shop" id="rShop"></div>
+          </div>
+          <div class="tab" data-tab="progreso" data-label="Progreso">
+            <div class="pres">
+              <h3 style="margin: 0; color: var(--gold)">Copas: <span id="rCp">0/30</span></h3>
+              <p>
+                Los kilómetros recorridos dan copas, conduzcas tú u Óscar. Cada copa pide más que la anterior
+                y da, para siempre, <b>+50&nbsp;% de pesetas</b> y <b>+10&nbsp;% de tiques</b> en esta
+                máquina.
+              </p>
+              <div class="goal" style="width: 100%; background: #0003">
+                <small id="rNext"></small><span class="gb"><i id="rBar"></i></span>
+              </div>
+            </div>
+          </div>
+          <div class="tab" data-tab="ayuda" data-label="Cómo se juega">
+            <p class="how">
+              El coche acelera solo: muévelo con ← → (o A y D), con los botones o arrastrando el dedo, y
+              mantén ↓ para frenar. Esquiva el tráfico y coge bidones: la partida acaba cuando te quedas sin
+              gasolina, y cada choque te quita un poco. Cada kilómetro es un tramo nuevo con más tráfico y
+              mejores premios; si haces un tramo sin chocar, súper premio. Intro mete fichas y P pausa.
+            </p>
+            <p class="how">
+              Con mando: cruceta o stick a los lados para moverte, abajo para frenar,
+              <i class="gp a">A</i> mete fichas y Select pausa.
+            </p>
+          </div>
+        </section>
+        <section class="msec" id="p-moto" hidden>
+          <div class="tab" data-tab="mejoras" data-label="Mejoras">
+            <div class="bank">
+              <div>
+                <small>Puntos de 199 Freestyle</small>
+                <div class="big" id="mPts">0</div>
+              </div>
+              <div class="r"><small>tiques/s aquí (×300)</small><b id="mTr">0</b></div>
+              <small id="mPer" style="grid-column: 1/-1"></small>
+            </div>
+            <p class="sub">
+              Se pagan con puntos de esta máquina. 199 Freestyle es una máquina de nivel 6: sus tiques valen
+              ×300.
+            </p>
+            <div class="shop" id="mShop"></div>
+          </div>
+          <div class="tab" data-tab="progreso" data-label="Progreso">
+            <div class="pres">
+              <h3 style="margin: 0; color: var(--gold)">Trofeos: <span id="mTp">0/30</span></h3>
+              <p>
+                Los saltos bien aterrizados dan trofeos, saltes tú o Toni; un mortal cuenta por seis. Cada
+                trofeo pide más que el anterior y da, para siempre, <b>+50&nbsp;% de puntos</b> y
+                <b>+10&nbsp;% de tiques</b> en esta máquina.
+              </p>
+              <div class="goal" style="width: 100%; background: #0003">
+                <small id="mNext"></small><span class="gb"><i id="mBar"></i></span>
+              </div>
+            </div>
+          </div>
+          <div class="tab" data-tab="ayuda" data-label="Cómo se juega">
+            <p class="how">
+              La moto va siempre a tope y cada salto cae en la rampa de aterrizaje. Tú controlas la
+              inclinación en el aire con ← → (o A y D, o tocando la mitad izquierda o derecha de la pantalla):
+              ← levanta el morro y → lo baja. Aterriza paralelo a la cuesta (la marca verde te avisa) o te
+              caerás y perderás un casco. Una vuelta entera en el aire es un mortal y vale muchos puntos. Cada
+              kilómetro es una vuelta nueva con saltos más largos; si la haces sin caerte, súper premio. Intro
+              mete fichas y P pausa.
+            </p>
+            <p class="how">
+              Con mando: izquierda y derecha (cruceta o stick) para inclinarte, <i class="gp a">A</i> mete
+              fichas y Select pausa.
+            </p>
+          </div>
+        </section>
+        <section class="msec" id="p-ajustes" hidden>
+          <div class="tab" data-tab="ajustes" data-label="Ajustes">
+            <h3>Sonido</h3>
+            <label class="set vol">
+              <span>Música</span>
+              <input type="range" id="volMus" min="0" max="100" step="5" value="55" />
+              <output id="volMusN">55 %</output>
+            </label>
+            <label class="set vol">
+              <span>Efectos</span>
+              <input type="range" id="volFx" min="0" max="100" step="5" value="55" />
+              <output id="volFxN">55 %</output>
+            </label>
+            <h3>Pantalla</h3>
+            <div class="set">
+              <button class="tg plain" id="bFull" aria-pressed="false"><span>Pantalla completa</span></button>
+            </div>
+            <h3 id="nameH">El salón</h3>
+            <p class="how" id="nameInfo"></p>
+            <div class="set" id="ownBtns" hidden>
+              <button class="tg" id="bRename"><span>Cambiar el nombre</span></button>
+              <button class="tg" id="bReplay"><span>Ver el final otra vez</span></button>
+            </div>
+            <h3>Controles</h3>
+            <table class="keys">
+              <tr>
+                <th></th>
+                <th>Teclado</th>
+                <th>Mando</th>
+              </tr>
+              <tr>
+                <td>Moverte y elegir</td>
+                <td>Flechas o WASD</td>
+                <td>Cruceta o stick</td>
+              </tr>
+              <tr>
+                <td>Entrar · meter ficha</td>
+                <td>Intro</td>
+                <td><i class="gp a">A</i></td>
+              </tr>
+              <tr>
+                <td>Volver · cerrar</td>
+                <td>Esc</td>
+                <td><i class="gp b">B</i></td>
+              </tr>
+              <tr>
+                <td>Empleado sí o no</td>
+                <td>E</td>
+                <td><i class="gp x">X</i></td>
+              </tr>
+              <tr>
+                <td>Premios · mejoras</td>
+                <td>Tab</td>
+                <td><i class="gp y">Y</i></td>
+              </tr>
+              <tr>
+                <td>Cambiar de pestaña</td>
+                <td>Q · R</td>
+                <td>LB · RB</td>
+              </tr>
+              <tr>
+                <td>Pausa</td>
+                <td>P</td>
+                <td>Select</td>
+              </tr>
+              <tr>
+                <td>Ajustes</td>
+                <td>Esc en el salón</td>
+                <td>Start</td>
+              </tr>
+            </table>
+            <h3>Partida</h3>
+            <div class="set">
+              <button class="tg danger" id="wipe"><span>Borrar partida</span></button>
+            </div>
+          </div>
+        </section>
       </div>
-    </section>
+    </aside>
     <div class="toast" id="toast" role="status"></div>
 
     <script src="js/util.js"></script>
@@ -373,6 +473,8 @@
     <script src="js/online.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/input.js"></script>
+    <script src="js/hud.js"></script>
+    <script src="js/gamepad.js"></script>
     <script src="js/audio.js"></script>
     <script src="js/save.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>

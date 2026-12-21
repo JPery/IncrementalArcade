@@ -16,8 +16,11 @@ function route() {
   if (view === 'moto' && v !== 'moto' && MX.playing && !mAuto()) MX.paused = true;
   mKeys.l = mKeys.r = mKeys.g = 0;
   view = v;
-  for (const p of ['salon', 'serpiente', 'bloques', 'invasores', 'come', 'carretera', 'moto'])
-    $('p-' + p).hidden = p !== v;
+  // Al volver al salón, la selección (teclado o mando) se queda en la máquina de la que vienes.
+  if (v === 'salon' && view !== 'salon') SAL.sel = MA.findIndex(m => m.id === view);
+  closeMenu(false);
+  if (typeof gpRelease === 'function') gpRelease();
+  document.body.dataset.view = v;
   setTrack(v);
   ctlFor(v);
   ui(true);
@@ -35,16 +38,10 @@ function route() {
   }
 }
 addEventListener('hashchange', route);
-let egg = '';
 addEventListener('keydown', e => {
-  if (e.target.closest && e.target.closest('input,textarea')) return;
-  if (view === 'salon' && e.key.length === 1) {
-    egg = (egg + e.key.toLowerCase()).slice(-4);
-    if (egg === 'paco') {
-      egg = '';
-      bus.emit('retire', true);
-    }
-  }
+  if (e.target.closest && e.target.closest('textarea,input:not([type=range])')) return;
+  // Primero los menús y el salón (js/hud.js); si la tecla era para ellos, la máquina no la recibe.
+  if (hudKey(e)) return;
   if (view === 'serpiente') {
     const k = {
       ArrowUp: [0, -1],
@@ -63,7 +60,7 @@ addEventListener('keydown', e => {
     if (k) {
       e.preventDefault();
       sTurn(...k);
-    } else if (e.key === ' ') {
+    } else if (e.key === 'p' || e.key === 'P') {
       e.preventDefault();
       if (!sAuto() && G.playing) G.paused = !G.paused;
     } else if (e.key === 'Enter') {
@@ -105,7 +102,7 @@ addEventListener('keydown', e => {
       rKeys[k] = 1;
     } else if (e.key === 'Enter') {
       rInsert();
-    } else if (e.key === 'p' || e.key === 'P' || e.key === ' ') {
+    } else if (e.key === 'p' || e.key === 'P') {
       e.preventDefault();
       if (!rAuto() && WG.playing) WG.paused = !WG.paused;
     } else return;
@@ -130,7 +127,7 @@ addEventListener('keydown', e => {
       cTurn(d);
     } else if (e.key === 'Enter') {
       cInsert();
-    } else if (e.key === 'p' || e.key === 'P' || e.key === ' ') {
+    } else if (e.key === 'p' || e.key === 'P') {
       e.preventDefault();
       if (!cAuto() && Z.playing) Z.paused = !Z.paused;
     } else return;
@@ -145,7 +142,7 @@ addEventListener('keydown', e => {
       iKeys[k] = 1;
     } else if (e.key === 'Enter') {
       iInsert();
-    } else if (e.key === 'p' || e.key === 'P' || e.key === ' ') {
+    } else if (e.key === 'p' || e.key === 'P') {
       e.preventDefault();
       if (!iAuto() && V.playing) V.paused = !V.paused;
     } else return;

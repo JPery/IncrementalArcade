@@ -11,6 +11,8 @@ Abre `index.html` en un navegador. No hace falta compilar nada, y también funci
 
 - **Conexión:** hace falta internet, porque el motor (Phaser 3.80.1, licencia MIT) se carga desde cdnjs.
 - **Guardado:** la partida se guarda en el `localStorage` del navegador, con la clave `salon-recreativo-v2`.
+- **Pantalla:** el juego ocupa toda la ventana y los menús (premios, personal, máquinas, mejoras y ajustes) se abren en un panel lateral.
+- **Controles:** ratón o pantalla táctil, teclado y mando (Xbox, PlayStation o Steam Deck). La lista completa está en Ajustes → Controles.
 
 ## Máquinas
 
@@ -48,8 +50,10 @@ js/
   scenes/               escenas de Phaser
     common.js  boot.js  salon.js  machine.js  cine.js (el final)
   online.js             nombre compartido del salón (opcional, ver worker/)
-  ui.js                 interfaz HTML: tiendas, premios, objetivos, paneles
-  input.js              navegación entre vistas y teclado
+  ui.js                 interfaz HTML: tiendas, premios, objetivos y botones de cada máquina
+  input.js              navegación entre vistas y teclado de las máquinas
+  hud.js                HUD, panel lateral con pestañas, ajustes y selección de máquinas en el salón
+  gamepad.js            mando: traduce sus botones a las mismas acciones que el teclado
   audio.js              efectos y música chiptune con Web Audio
   save.js               guardado y arranque
   main.js               punto de entrada
@@ -131,6 +135,5 @@ var __dump=()=>console.log(JSON.stringify(MO)); // qué imprimir al final
 
 ## Atajos
 
-- **Ver el final sin tocar la partida:** escribe `paco` en el salón.
 - **Volver a ver el final:** cuando el salón ya es tuyo, toca la postal de la pared.
 - **Cambiar el nombre del salón:** toca el neón.

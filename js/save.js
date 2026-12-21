@@ -70,6 +70,8 @@ function start(data) {
       pixelArt: true,
       backgroundColor: '#120809',
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+      // Solo cuenta lo que se toca en el propio juego: el HUD y los menús van encima del lienzo.
+      input: { windowEvents: false },
       scene: makeScenes(),
       banner: false,
     });
