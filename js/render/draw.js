@@ -113,7 +113,7 @@ function drawRoad(g, x, y, w, h, t, mini) {
       if (sy < y - 8 || sy > y + h) continue;
       g.fillStyle(RCOL[c.col]).fillRect(rx + (c.x - 0.3) * lw, sy, lw * 0.6, Math.max(1, c.len * sc));
     }
-    g.fillStyle(0xe8504a).fillRect(rx + (WG.x - 0.3) * lw, pyB - PL * sc, lw * 0.6, PL * sc);
+    g.fillStyle(0x00665e).fillRect(rx + (WG.x - 0.3) * lw, pyB - PL * sc, lw * 0.6, PL * sc);
   }
   return { rx, lw, pyB, sc };
 }
