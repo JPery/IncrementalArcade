@@ -69,7 +69,9 @@ function gpLoop(now) {
   // Diálogo del nombre o cinemática: A acepta.
   const nb = document.querySelector('.namebox button');
   if (nb) {
+    // A pulsa el botón principal; B cierra si el cartel tiene «Ahora no».
     if (down('A')) nb.click();
+    else if (down('B')) document.querySelector('.namebox [data-close]')?.click();
     return;
   }
   if (document.body.classList.contains('cine')) return;

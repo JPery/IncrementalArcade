@@ -123,7 +123,7 @@ function goal() {
         h: A.tiques,
         n: BAL.final,
         u: 'tiques',
-        tab: 'premios',
+        tab: 'oferta',
       },
   ];
   for (const f of G) {
@@ -422,7 +422,6 @@ function initUI() {
     },
   });
   $('gift').onclick = claimGift;
-  $('finalBuy').onclick = buyArcade;
   let w = 0;
   $('wipe').onclick = () => {
     if (!w) {
@@ -644,19 +643,6 @@ function ui(full) {
     upStaff(full);
     upMach(full);
     goalUI();
-    const fb = $('finalBox');
-    fb.hidden = !pl('gigante');
-    if (!fb.hidden) {
-      const b = $('finalBuy');
-      if (A.own) {
-        $('finalTxt').textContent =
-          'El salón es tuyo. Don Paco te manda una postal desde la playa: «¡Cuídamelo bien!» (Toca la postal de la pared para volver a ver el final, y el letrero para cambiarle el nombre.)';
-        b.hidden = true;
-      } else {
-        b.disabled = A.tiques < BAL.final;
-        b.textContent = `Comprar el salón · ${fmt(BAL.final)} tiques`;
-      }
-    }
   }
   if (view === 'serpiente') {
     $('sCoins').textContent = fmt(S.coins);

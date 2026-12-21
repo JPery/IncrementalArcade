@@ -98,10 +98,19 @@ SCENES.push(
           s.add.text(-12, -8, '¡TOMA!', { ...FONT, color: '#2a1e00' }),
         ]);
         s.tweens.add({ targets: s.bub, y: 80, duration: 400, yoyo: true, repeat: -1 });
+        // Bocadillo de la oferta: Don Paco quiere hablar contigo (te va a ofrecer el salón).
+        s.ofr = s.add.container(440, 84).setVisible(false).setDepth(7);
+        {
+          const bg2 = s.add.graphics();
+          bg2.fillStyle(0xf6ead8).fillRoundedRect(-30, -12, 52, 18, 5).fillTriangle(8, 6, 16, 6, 14, 12);
+          s.ofr.add([bg2, s.add.text(-4, -3, '¡CHAVAL!', { ...FONT, color: '#2a1e00' }).setOrigin(0.5)]);
+        }
+        s.tweens.add({ targets: s.ofr, y: 80, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
         const counter = s.add.zone(350, 30, 130, 170).setOrigin(0).setInteractive({ useHandCursor: true });
         // Tocar el mostrador: recoger el regalo de Don Paco o abrir los premios.
         s.counterAct = () => {
           if (giftReady()) claimGift();
+          else if (offerReady()) showOffer();
           else openMenu('premios');
         };
         counter.on('pointerdown', s.counterAct);
@@ -318,6 +327,7 @@ SCENES.push(
           }
         }
         s.bub.setVisible(!s.cine && giftReady());
+        s.ofr.setVisible(!s.cine && !giftReady() && offerReady());
         // Marco parpadeante en la máquina (o el mostrador) elegida con teclado o mando.
         if (SAL.show && SAL.sel >= 0 && !s.cine && !s.busy && !MENU.open) {
           g.lineStyle(2, 0xf2c14e, 0.55 + 0.45 * Math.sin(t / 110));

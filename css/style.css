@@ -1034,13 +1034,6 @@ table.keys td {
   margin: 0;
   color: var(--gold);
 }
-#finalBox {
-  border-color: var(--pink);
-  margin: 0 0 16px;
-}
-#finalBox h3 {
-  color: var(--pink);
-}
 
 /* En pantallas estrechas, el objetivo solo enseña el texto y la barra. */
 @container (max-width: 820px) {
@@ -1125,4 +1118,20 @@ body:not([data-view='salon']) #cT small {
 }
 #cF.full #hFc {
   color: var(--gold);
+}
+
+/* la oferta de Don Paco */
+.offer .row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.offer .price {
+  text-align: center;
+  font:
+    18px Silkscreen,
+    monospace;
+  color: var(--gold);
+  margin: 4px 0 0;
 }

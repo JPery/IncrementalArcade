@@ -268,8 +268,7 @@ function hudUI() {
   if (view === 'salon') {
     for (const b of document.querySelectorAll('.salon-only [data-open]')) {
       const t = b.dataset.open;
-      let has = !!$(SHOPS[t]).querySelector('.it:not([disabled]):not([hidden])');
-      if (t === 'premios' && !A.own && pl('gigante') && A.tiques >= BAL.final) has = true;
+      const has = !!$(SHOPS[t]).querySelector('.it:not([disabled]):not([hidden])');
       b.classList.toggle('has', has);
     }
   } else {
@@ -292,7 +291,8 @@ function hudUI() {
 $('goalBox').onclick = () => {
   const g = goal();
   if (!g || !g.tab) return;
-  if (g.tab === 'bloques') {
+  if (g.tab === 'oferta') showOffer();
+  else if (g.tab === 'bloques') {
     location.hash = '#bloques';
     setTimeout(() => openMenu('mejoras'), 450);
   } else openMenu(g.tab);
@@ -348,8 +348,56 @@ function showIntro() {
   };
   box.querySelector('form').onsubmit = close;
   box.addEventListener('keydown', e => {
-    if (e.key === 'Escape') close(e);
+    if (e.key === 'Escape') {
+      e.stopPropagation(); // que el mismo Esc no abra después los ajustes
+      close(e);
+    }
   });
   setTimeout(() => btn.focus(), 50);
 }
 $('bIntro').onclick = showIntro;
+
+// ================= la oferta de Don Paco =================
+// Cuando tienes el Peluche gigante, Don Paco te ofrece el salón (bocadillo sobre él en el salón).
+// Se abre tocándole a él o al mostrador, o desde el objetivo.
+const offerReady = () => !A.own && pl('gigante') > 0;
+function showOffer() {
+  if (!offerReady() || document.querySelector('.namebox')) return;
+  closeMenu(false);
+  const can = A.tiques >= BAL.final;
+  const box = document.createElement('div');
+  box.className = 'namebox intro offer';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-labelledby', 'offerT');
+  box.innerHTML = `<form>
+    <div class="ihead">${svgIco('paco', '#2a1219')}<div><h3 id="offerT">Oye, chaval…</h3>
+    <p>«Llevo cuarenta años detrás de este mostrador y ya me toca descansar. Me quiero jubilar. ¿Me compras el salón?»</p></div></div>
+    <p class="price">${fmt(BAL.final)} tiques</p>
+    <div class="row">
+      <button class="btn gold" data-buy ${can ? '' : 'disabled'}><i class="gp a">A</i>${can ? 'Comprar el salón' : `Te faltan ${fmt(BAL.final - A.tiques)} tiques`}</button>
+      <button class="btn" type="button" data-close><i class="gp b">B</i>Ahora no</button>
+    </div></form>`;
+  document.body.appendChild(box);
+  const ret = document.activeElement;
+  const close = () => {
+    box.remove();
+    if (ret && ret.offsetParent && ret.focus) ret.focus({ preventScroll: true });
+  };
+  box.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    if (A.tiques < BAL.final) return play('deny');
+    box.remove();
+    buyArcade();
+  };
+  box.querySelector('[data-close]').onclick = close;
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation(); // que el mismo Esc no abra después los ajustes
+      close();
+    }
+  });
+  play('talk');
+  setTimeout(() => box.querySelector(can ? '[data-buy]' : '[data-close]').focus(), 50);
+}
