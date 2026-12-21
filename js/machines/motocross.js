@@ -80,7 +80,7 @@ const MU = [
     need: 1,
     emp: 1,
     d: l =>
-      `Toni clava más los aterrizajes y se despista el ${mErr[l]} %. Al principio solo hace mortales cuando le sobra tiempo; con experiencia gira un ${10 * l} % más rápido y se arriesga a apurar el salto (siguiente: ${mErr[l + 1]} %)`,
+      `Toni clava más los aterrizajes y se despista el ${mErr[l]} %. Al principio solo hace mortales cuando le sobra tiempo; con experiencia gira un ${10 * l} % más rápido y se arriesga a apurar el salto (siguiente: se despista el ${mErr[l + 1]} % y gira un ${10 * (l + 1)} % más rápido)`,
     b: 50000,
     g: 5,
     max: 5,
