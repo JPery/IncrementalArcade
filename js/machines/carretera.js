@@ -6,74 +6,66 @@ const rVmax = l => 22 * (1 + 0.1 * l);
 const RU = [
   {
     id: 'spon',
-    n: 'Patrocinio',
+    n: tr('up.r.spon.n'),
     s: 'loot',
-    d: l => `+1 peseta base cada 100 metros (ahora ${1 + l})`,
+    d: l => tr('up.r.spon.d', { n: 1 + l }),
     b: 40,
     g: 1.9,
     max: 20,
   },
   {
     id: 'tank',
-    n: 'Depósito grande',
+    n: tr('up.r.tank.n'),
     s: 'rtank',
-    d: l =>
-      l
-        ? `Gastas un ${10 * l} % menos de gasolina (siguiente: ${10 * (l + 1)} %)`
-        : 'Gastas menos gasolina por segundo',
+    d: l => tr(l ? 'up.r.tank.d' : 'up.r.tank.d0', { n: 10 * l, n2: 10 * (l + 1) }),
     b: 150,
     g: 5,
     max: 5,
   },
   {
     id: 'cans',
-    n: 'Bidones',
+    n: tr('up.r.cans.n'),
     s: 'rcan',
-    d: l => `Salen más bidones y cada uno llena ${25 + 5 * l} de gasolina (siguiente: ${30 + 5 * l})`,
+    d: l => tr('up.r.cans.d', { n: 25 + 5 * l, n2: 30 + 5 * l }),
     b: 200,
     g: 6,
     max: 5,
   },
   {
     id: 'bump',
-    n: 'Parachoques',
+    n: tr('up.r.bump.n'),
     s: 'bunker',
     d: l =>
-      `Un choque te quita ${Math.round(18 * (1 - 0.15 * l))} de gasolina (siguiente: ${Math.round(18 * (1 - 0.15 * (l + 1)))})`,
+      tr('up.r.bump.d', { n: Math.round(18 * (1 - 0.15 * l)), n2: Math.round(18 * (1 - 0.15 * (l + 1))) }),
     b: 300,
     g: 7,
     max: 4,
   },
   {
     id: 'turbo',
-    n: 'Turbo',
+    n: tr('up.r.turbo.n'),
     s: 'speed',
-    d: l =>
-      `Velocidad máxima ${Math.round(rVmax(l) * 3.6)} km/h: más metros, más pesetas (siguiente: ${Math.round(rVmax(l + 1) * 3.6)} km/h)`,
+    d: l => tr('up.r.turbo.d', { v: Math.round(rVmax(l) * 3.6), v2: Math.round(rVmax(l + 1) * 3.6) }),
     b: 500,
     g: 6,
     max: 5,
   },
   {
     id: 'bags',
-    n: 'Bolsas de dinero',
+    n: tr('up.r.bags.n'),
     s: 'rbag',
-    d: l =>
-      l
-        ? `Salen bolsas de dinero que valen ×${20 * l} cien metros (siguiente: ×${20 * (l + 1)})`
-        : 'Aparecen bolsas de dinero en la carretera',
+    d: l => tr(l ? 'up.r.bags.d' : 'up.r.bags.d0', { x: 20 * l, x2: 20 * (l + 1) }),
     b: 800,
     g: 6,
     max: 5,
   },
   {
     id: 'exp',
-    n: 'Experiencia de Óscar',
+    n: tr('up.r.exp.n'),
     s: 'brain',
     need: 1,
     emp: 1,
-    d: l =>
-      `Óscar reacciona un ${20 * l} % más rápido y se despista el ${rErr[l]} % (siguiente: +${20 * (l + 1)} % y ${rErr[l + 1]} %)`,
+    d: l => tr('up.r.exp.d', { p: 20 * l, e: rErr[l], p2: 20 * (l + 1), e2: rErr[l + 1] }),
     b: 20000,
     g: 5,
     max: 5,
@@ -116,7 +108,7 @@ function rStart() {
 function rInsert() {
   if (WG.playing || WG.flash > 0) return;
   if (!spendFicha('carretera')) {
-    toast('No te quedan fichas suficientes para 33 Racing.');
+    toast(tr('noTokensFor', { m: tr('m.carretera.n') }));
     return;
   }
   rStart();
@@ -279,7 +271,7 @@ function rStep(dt) {
   RD.dist = (RD.dist || 0) + WG.v * s;
   while (RD.cups < BAL.presCap && RD.dist >= cupNeed(RD.cups + 1)) {
     RD.cups++;
-    bus.emit('badge', 'carretera', 'COPA');
+    bus.emit('badge', 'carretera', tr('badge.carretera'));
   }
   WG.fuel -= s * 1.6 * (1 - 0.1 * rl_('tank'));
   if (WG.fuel <= 0) {
@@ -304,7 +296,7 @@ function rStep(dt) {
     if (WG.tramo > RD.best) RD.best = WG.tramo;
     WG.clean = true;
   }
-  const tr = WG.tramo;
+  const trm = WG.tramo;
   while (WG.spawnAt < WG.d + 75) {
     const y0 = WG.spawnAt,
       busy = L =>
@@ -313,19 +305,19 @@ function rStep(dt) {
     if (free.length >= 2) {
       const lane = free[(Math.random() * free.length) | 0],
         truck = Math.random() < 0.2,
-        ch = tr >= 3 && Math.random() < 0.12;
+        ch = trm >= 3 && Math.random() < 0.12;
       WG.cars.push({
         x: lane + 0.5,
         tx: lane + 0.5,
         y: y0,
-        v: (11 + Math.random() * 9) * Math.min(1.5, 1 + 0.03 * (tr - 1)),
+        v: (11 + Math.random() * 9) * Math.min(1.5, 1 + 0.03 * (trm - 1)),
         len: truck ? 12 : 7,
         truck,
         ch,
         col: (Math.random() * 5) | 0,
       });
     }
-    WG.spawnAt += Math.max(20, 56 - 2.6 * Math.min(tr, 14)) * (0.6 + Math.random() * 0.8);
+    WG.spawnAt += Math.max(20, 56 - 2.6 * Math.min(trm, 14)) * (0.6 + Math.random() * 0.8);
   }
   while (WG.itemAt < WG.d + 75) {
     WG.items.push({ k: 'can', x: ((Math.random() * 4) | 0) + 0.5, y: WG.itemAt });

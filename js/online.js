@@ -57,7 +57,7 @@ async function sendSharedName(name, token) {
     }
     return d;
   } catch (e) {
-    return { ok: false, error: 'No se ha podido conectar con el servidor' };
+    return { ok: false, error: tr('net.fail') };
   }
 }
 
@@ -79,7 +79,8 @@ function loadTurnstile() {
 
 // Duración legible en mayúsculas para los bocadillos: «3 DÍAS Y 2 HORAS», «40 MINUTOS»…
 function fmtDur(ms) {
-  const u = (n, s, p) => `${n} ${n === 1 ? s : p}`;
+  const u = (n, k) => tr('dur.' + k, { n }),
+    and = tr('dur.and');
   const m = Math.floor(Math.max(0, ms) / 60000),
     d = Math.floor(m / 1440),
     h = Math.floor((m % 1440) / 60),
@@ -87,19 +88,17 @@ function fmtDur(ms) {
   if (d >= 365) {
     const y = Math.floor(d / 365),
       rd = d % 365;
-    return u(y, 'AÑO', 'AÑOS') + (rd ? ' Y ' + u(rd, 'DÍA', 'DÍAS') : '');
+    return u(y, 'y') + (rd ? and + u(rd, 'd') : '');
   }
-  if (d > 0) return u(d, 'DÍA', 'DÍAS') + (h ? ' Y ' + u(h, 'HORA', 'HORAS') : '');
-  if (h > 0) return u(h, 'HORA', 'HORAS') + (mi ? ' Y ' + u(mi, 'MINUTO', 'MINUTOS') : '');
-  if (mi > 0) return u(mi, 'MINUTO', 'MINUTOS');
-  return 'UNOS SEGUNDOS';
+  if (d > 0) return u(d, 'd') + (h ? and + u(h, 'h') : '');
+  if (h > 0) return u(h, 'h') + (mi ? and + u(mi, 'm') : '');
+  if (mi > 0) return u(mi, 'm');
+  return tr('dur.secs');
 }
 
 // Lo primero que dice Don Paco al jubilarse: si se sabe cuándo ganó el último jugador, cuenta el tiempo desde entonces.
 const retireLine = () =>
-  sharedSince > 0
-    ? `ME JUBILO DESPUÉS DE ${fmtDur(Date.now() - sharedSince)} DETRÁS DE ESE MOSTRADOR...`
-    : 'CUARENTA AÑOS DETRÁS DE ESE MOSTRADOR...';
+  sharedSince > 0 ? tr('cine.retire', { d: fmtDur(Date.now() - sharedSince) }) : tr('cine.retire0');
 
 // Texto del neón para quien todavía no es dueño del salón.
 const neonName = () => (sharedName ? sharedName : "Paco's Arcade").toUpperCase();

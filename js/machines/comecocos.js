@@ -27,89 +27,74 @@ const cErr = [8, 5, 3, 1, 0, 0];
 const CU = [
   {
     id: 'dot',
-    n: 'Coco gordo',
+    n: tr('up.c.dot.n'),
     s: 'cdot',
-    d: l => `+1 coco base por cada uno que comes (ahora ${1 + l})`,
+    d: l => tr('up.c.dot.d', { n: 1 + l }),
     b: 30,
     g: 2.2,
     max: 20,
   },
   {
     id: 'power',
-    n: 'Supercoco largo',
+    n: tr('up.c.power.n'),
     s: 'cpow',
-    d: l =>
-      `Los bichos se asustan ${(7 + 1.5 * l).toFixed(1).replace('.', ',')} s al comer un supercoco (siguiente: ${(8.5 + 1.5 * l).toFixed(1).replace('.', ',')} s)`,
+    d: l => tr('up.c.power.d', { s: dec(7 + 1.5 * l), s2: dec(8.5 + 1.5 * l) }),
     b: 120,
     g: 8.78,
     max: 6,
   },
   {
     id: 'chain',
-    n: 'Cadena de bichos',
+    n: tr('up.c.chain.n'),
     s: 'combo',
-    d: l =>
-      `Cada bicho comido en el mismo susto vale el doble que el anterior, hasta ×${2 ** (l + 1)} (siguiente: ×${2 ** (l + 2)})`,
+    d: l => tr('up.c.chain.d', { x: 2 ** (l + 1), x2: 2 ** (l + 2) }),
     b: 200,
     g: 14.04,
     max: 4,
   },
   {
     id: 'slow',
-    n: 'Bichos lentos',
+    n: tr('up.c.slow.n'),
     s: 'slow',
-    d: l =>
-      l
-        ? `Los bichos van un ${8 * l} % más despacio (siguiente: ${8 * (l + 1)} %)`
-        : 'Los bichos van un poco más despacio',
+    d: l => tr(l ? 'up.c.slow.d' : 'up.c.slow.d0', { n: 8 * l, n2: 8 * (l + 1) }),
     b: 300,
     g: 15.8,
     max: 4,
   },
   {
     id: 'fruit',
-    n: 'Fruta bonus',
+    n: tr('up.c.fruit.n'),
     s: 'fruits',
-    d: l =>
-      l
-        ? `Sale una fruta en cada laberinto que vale ×${30 * l} un coco`
-        : 'Aparece una fruta de premio en cada laberinto',
+    d: l => tr(l ? 'up.c.fruit.d' : 'up.c.fruit.d0', { x: 30 * l }),
     b: 500,
     g: 17.55,
     max: 5,
   },
   {
     id: 'mouth',
-    n: 'Boca grande',
+    n: tr('up.c.mouth.n'),
     s: 'cmouth',
-    d: l =>
-      l
-        ? 'Te comes también los cocos de las casillas de al lado'
-        : 'Te comes también los cocos de las casillas de al lado',
+    d: () => tr('up.c.mouth.d'),
     b: 5000,
     g: 1,
     max: 1,
   },
   {
     id: 'lives',
-    n: 'Vida extra',
+    n: tr('up.c.lives.n'),
     s: 'heart',
-    d: l =>
-      l
-        ? `Empiezas con ${3 + l} vidas y la partida cuesta ${4 + l} fichas (siguiente: ${4 + l} vidas)`
-        : 'Una vida más por partida, aunque la partida pasa a costar 5 fichas',
+    d: l => tr(l ? 'up.c.lives.d' : 'up.c.lives.d0', { n: 3 + l, c: 4 + l, n2: 4 + l }),
     b: 8000,
     g: 1755.0,
     max: 2,
   },
   {
     id: 'exp',
-    n: 'Experiencia de Marta',
+    n: tr('up.c.exp.n'),
     s: 'brain',
     need: 1,
     emp: 1,
-    d: l =>
-      `Marta corre un ${10 * l} % más y se despista el ${cErr[l]} % (siguiente: +${10 * (l + 1)} % y ${cErr[l + 1]} %)`,
+    d: l => tr('up.c.exp.d', { p: 10 * l, e: cErr[l], p2: 10 * (l + 1), e2: cErr[l + 1] }),
     b: 20000,
     g: 7,
     max: 5,
@@ -172,7 +157,7 @@ function cStart() {
 function cInsert() {
   if (Z.playing || Z.flash > 0) return;
   if (!spendFicha('come')) {
-    toast('No te quedan fichas suficientes para Comecocos.');
+    toast(tr('noTokensFor', { m: tr('m.come.n') }));
     return;
   }
   cStart();
@@ -191,7 +176,7 @@ function cCount(k) {
   C.eaten = (C.eaten || 0) + k;
   while (C.crowns < BAL.presCap && C.eaten >= crownNeed(C.crowns + 1)) {
     C.crowns++;
-    bus.emit('badge', 'come', 'CORONA');
+    bus.emit('badge', 'come', tr('badge.come'));
   }
 }
 function cEatTile(x, y) {

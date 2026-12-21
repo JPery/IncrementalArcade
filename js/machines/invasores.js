@@ -7,93 +7,83 @@ const iErr = [8, 5, 3, 1, 0, 0, 0];
 const IU = [
   {
     id: 'loot',
-    n: 'Botín',
+    n: tr('up.i.loot.n'),
     s: 'loot',
-    d: l => `+1 estrella base por invasor (ahora ${1 + l})`,
+    d: l => tr('up.i.loot.d', { n: 1 + l }),
     b: 20,
     g: 1.9,
     max: 25,
   },
   {
     id: 'rate',
-    n: 'Cadencia',
+    n: tr('up.i.rate.n'),
     s: 'speed',
-    d: l =>
-      `Disparas cada ${(fireMs(l) / 1000).toFixed(2).replace('.', ',')} s (siguiente: ${(fireMs(l + 1) / 1000).toFixed(2).replace('.', ',')} s)`,
+    d: l => tr('up.i.rate.d', { s: dec(fireMs(l) / 1000, 2), s2: dec(fireMs(l + 1) / 1000, 2) }),
     b: 60,
     g: 6,
     max: 8,
   },
   {
     id: 'dmg',
-    n: 'Rayo reforzado',
+    n: tr('up.i.dmg.n'),
     s: 'dmg',
-    d: l => `Cada disparo quita ${1 + l} de vida a los invasores (siguiente: ${2 + l})`,
+    d: l => tr('up.i.dmg.d', { n: 1 + l, n2: 2 + l }),
     b: 120,
     g: 12,
     max: 6,
   },
   {
     id: 'shield',
-    n: 'Búnkeres',
+    n: tr('up.i.shield.n'),
     s: 'bunker',
-    d: l =>
-      l
-        ? `${l} ${l > 1 ? 'búnkeres te cubren' : 'búnker te cubre'}; se reparan en cada oleada`
-        : 'Un búnker que para las balas enemigas',
+    d: l => tr(l ? 'up.i.shield.d' : 'up.i.shield.d0', { n: l }),
     b: 300,
     g: 120,
     max: 3,
   },
   {
     id: 'ufo',
-    n: 'Nave nodriza',
+    n: tr('up.i.ufo.n'),
     s: 'ufoI',
-    d: l =>
-      `Pasa cada ${ufoEvery(l)} s y vale ×${20 * (1 + l)} un invasor (siguiente: cada ${ufoEvery(l + 1)} s, ×${20 * (2 + l)})`,
+    d: l => tr('up.i.ufo.d', { s: ufoEvery(l), x: 20 * (1 + l), s2: ufoEvery(l + 1), x2: 20 * (2 + l) }),
     b: 400,
     g: 12,
     max: 5,
   },
   {
     id: 'multi',
-    n: 'Disparo múltiple',
+    n: tr('up.i.multi.n'),
     s: 'multi',
-    d: l => (l ? `Disparas ${l + 1} rayos a la vez (siguiente: ${l + 2})` : 'Dispara dos rayos a la vez'),
+    d: l => tr(l ? 'up.i.multi.d' : 'up.i.multi.d0', { n: l + 1, n2: l + 2 }),
     b: 2000,
     g: 3000,
     max: 2,
   },
   {
     id: 'drones',
-    n: 'Drones',
+    n: tr('up.i.drones.n'),
     s: 'drone',
-    d: l =>
-      l ? `${l} ${l > 1 ? 'drones disparan' : 'dron dispara'} a tu lado` : 'Un dron que dispara a tu lado',
+    d: l => tr(l ? 'up.i.drones.d' : 'up.i.drones.d0', { n: l }),
     b: 5000,
     g: 20,
     max: 4,
   },
   {
     id: 'lives',
-    n: 'Vida extra',
+    n: tr('up.i.lives.n'),
     s: 'heart',
-    d: l =>
-      l
-        ? `Empiezas con ${3 + l} vidas y la partida cuesta ${3 + l} fichas (siguiente: ${4 + l} vidas)`
-        : 'Una vida más por partida, aunque la partida pasa a costar 4 fichas',
+    d: l => tr(l ? 'up.i.lives.d' : 'up.i.lives.d0', { n: 3 + l, n2: 4 + l }),
     b: 5000,
     g: 1000,
     max: 2,
   },
   {
     id: 'exp',
-    n: 'Experiencia de Nuria',
+    n: tr('up.i.exp.n'),
     s: 'brain',
     need: 1,
     emp: 1,
-    d: l =>
-      `Nuria se mueve un ${25 * l} % más rápido y se despista el ${iErr[l]} % (siguiente: +${25 * (l + 1)} % y ${iErr[l + 1]} %)`,
+    d: l => tr('up.i.exp.d', { p: 25 * l, e: iErr[l], p2: 25 * (l + 1), e2: iErr[l + 1] }),
     b: 20000,
     g: 7,
     max: 5,
@@ -109,7 +99,7 @@ function iCount(k) {
   I.kills = (I.kills || 0) + k;
   while (I.medals < BAL.presCap && I.kills >= medalNeed(I.medals + 1)) {
     I.medals++;
-    bus.emit('badge', 'invasores', 'MEDALLA');
+    bus.emit('badge', 'invasores', tr('badge.invasores'));
   }
 }
 const waveM = w => 1 + 0.5 * (Math.min(w, 100) - 1);
@@ -157,7 +147,7 @@ function iStart() {
 function iInsert() {
   if (V.playing || V.flash > 0) return;
   if (!spendFicha('invasores')) {
-    toast('No te quedan fichas suficientes para Invaders.');
+    toast(tr('noTokensFor', { m: tr('m.invasores.n') }));
     return;
   }
   iStart();

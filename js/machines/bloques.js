@@ -45,62 +45,62 @@ const err = l => [8, 5, 3, 1, 0, 0][Math.min(5, l)];
 const KU = [
   {
     id: 'val',
-    n: 'Ladrillo macizo',
+    n: tr('up.k.val.n'),
     s: 'val',
-    d: l => `Cada línea vale ${1 + l} × ancho del tablero`,
+    d: l => tr('up.k.val.d', { n: 1 + l }),
     b: 15,
     g: 2.8,
     max: 15,
   },
   {
     id: 'width',
-    n: 'Tablero grande',
+    n: tr('up.k.width.n'),
     s: 'size',
-    d: l =>
-      `Tablero de ${7 + l}×${15 + l} desde la siguiente partida: líneas que valen más; la partida cuesta ${1 + ((l + 1) >> 1)} fichas`,
+    d: l => tr('up.k.width.d', { w: 7 + l, h: 15 + l, c: 1 + ((l + 1) >> 1) }),
     b: 150,
     g: 7,
     max: 6,
   },
   {
     id: 'combo',
-    n: 'Combo',
+    n: tr('up.k.combo.n'),
     s: 'combo',
-    d: l =>
-      l ? `+${50 * l} % por cada línea extra hecha a la vez` : 'Premio por hacer varias líneas a la vez',
+    d: l => tr(l ? 'up.k.combo.d' : 'up.k.combo.d0', { n: 50 * l }),
     b: 300,
     g: 4.5,
     max: 10,
   },
   {
     id: 'prize',
-    n: 'Líneas premiadas',
+    n: tr('up.k.prize.n'),
     s: 'ficha',
-    d: l =>
-      l
-        ? `Algunas líneas te devuelven una ficha: hasta ${l} por partida (siguiente: ${l + 1})`
-        : 'Algunas líneas te devuelven una ficha (1 por partida)',
+    d: l => tr(l ? 'up.k.prize.d' : 'up.k.prize.d0', { n: l, n2: l + 1 }),
     b: 150,
     g: 3,
     max: 3,
   },
   {
     id: 'exp',
-    n: 'Experiencia de Dani',
+    n: tr('up.k.exp.n'),
     s: 'brain',
     need: 1,
     emp: 1,
     d: l =>
-      `Dani coloca una pieza cada ${((2 * aiMs(l)) / 1000).toFixed(2).replace('.', ',')} s y se equivoca el ${err(l)} % (siguiente: ${((2 * aiMs(l + 1)) / 1000).toFixed(2).replace('.', ',')} s y ${err(l + 1)} %)`,
+      tr('up.k.exp.d', {
+        s: dec((2 * aiMs(l)) / 1000, 2),
+        e: err(l),
+        s2: dec((2 * aiMs(l + 1)) / 1000, 2),
+        e2: err(l + 1),
+      }),
     b: 2000,
     g: 6,
     max: 5,
   },
   {
     id: 'boards',
-    n: 'Más tableros',
+    n: tr('up.k.boards.n'),
     s: 'boards',
-    d: l => `Otro tablero con su propio empleado (tienes ${1 + l}). Cada uno gasta sus fichas`,
+    d: l => tr('up.k.boards.d', { n: 1 + l }),
     b: 50000,
     g: 2,
     max: 5,
@@ -245,7 +245,7 @@ function lock(b) {
     }
     while (K.gems < BAL.presCap && K.lp >= gemNeed(K.gems + 1)) {
       K.gems++;
-      bus.emit('badge', 'bloques', 'CRISTAL');
+      bus.emit('badge', 'bloques', tr('badge.bloques'));
     }
     for (let j = 0; j < k; j++)
       if ((b.fp || 0) < kl('prize') && Math.random() < 0.1) {
@@ -388,7 +388,7 @@ function kAct(a) {
   if (!b.playing) {
     if (b.flash > 0) return;
     if (!spendFicha('bloques')) {
-      toast('No te quedan fichas. Espera a la caja o a Don Paco.');
+      toast(tr('noTokens'));
       return;
     }
     b = fresh(b);

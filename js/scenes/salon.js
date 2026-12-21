@@ -39,7 +39,7 @@ SCENES.push(
           },
         });
         s.add
-          .text(414, 40, 'PREMIOS', { ...FONT, color: '#ffe08a' })
+          .text(414, 40, tr('sal.prizes'), { ...FONT, color: '#ffe08a' })
           .setOrigin(0.5, 0)
           .setShadow(0, 0, '#f2a12e', 8, false, true);
         // estanterías con premios
@@ -95,7 +95,7 @@ SCENES.push(
         s.bub.add([
           bg,
           s.add.image(-20, -3, 'ficha'),
-          s.add.text(-12, -8, '¡TOMA!', { ...FONT, color: '#2a1e00' }),
+          s.add.text(-12, -8, tr('sal.take'), { ...FONT, color: '#2a1e00' }),
         ]);
         s.tweens.add({ targets: s.bub, y: 80, duration: 400, yoyo: true, repeat: -1 });
         // Bocadillo de la oferta: Don Paco quiere hablar contigo (te va a ofrecer el salón).
@@ -103,7 +103,7 @@ SCENES.push(
         {
           const bg2 = s.add.graphics();
           bg2.fillStyle(0xf6ead8).fillRoundedRect(-30, -12, 52, 18, 5).fillTriangle(8, 6, 16, 6, 14, 12);
-          s.ofr.add([bg2, s.add.text(-4, -3, '¡CHAVAL!', { ...FONT, color: '#2a1e00' }).setOrigin(0.5)]);
+          s.ofr.add([bg2, s.add.text(-4, -3, tr('sal.kid'), { ...FONT, color: '#2a1e00' }).setOrigin(0.5)]);
         }
         s.tweens.add({ targets: s.ofr, y: 80, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
         const counter = s.add.zone(350, 30, 130, 170).setOrigin(0).setInteractive({ useHandCursor: true });
@@ -121,10 +121,10 @@ SCENES.push(
             o = { m, x, y };
           if (m.soon) {
             o.img = s.add.image(x - 2, y - 2, 'tarp').setOrigin(0);
-            s.add.text(x + 24, y + 40, 'PRONTO', { ...FONT, color: '#c9b3a6' }).setOrigin(0.5);
+            s.add.text(x + 24, y + 40, tr('sal.soon'), { ...FONT, color: '#c9b3a6' }).setOrigin(0.5);
             o.img
               .setInteractive({ useHandCursor: true })
-              .on('pointerdown', () => toast(`${m.n}: próximamente en el salón`));
+              .on('pointerdown', () => toast(tr('sal.soonToast', { m: m.n })));
             return o;
           }
           o.img = s.add.image(x, y, 'cab-' + m.id).setOrigin(0);
@@ -141,7 +141,7 @@ SCENES.push(
           o.tag = s.add
             .text(x + 24, y + 36, '', { ...FONT, color: '#f2c14e', align: 'center' })
             .setOrigin(0.5);
-          o.fi = s.add.text(x + 24, y + 36, 'FICHA', { ...FONT, color: '#f2c14e' }).setOrigin(0.5);
+          o.fi = s.add.text(x + 24, y + 36, tr('sal.coin'), { ...FONT, color: '#f2c14e' }).setOrigin(0.5);
           o.up = s.add
             .image(x + 42, y + 2, 'upArrow')
             .setScale(2)
@@ -188,7 +188,7 @@ SCENES.push(
               A.owned[m.id] = 1;
               if (m.id === 'bloques') build();
               play('big');
-              toast(`¡Has abierto ${m.n}! Pulsa la máquina para jugar.`);
+              toast(tr('sal.opened', { m: m.n }));
               s.cameras.main.flash(200, 255, 230, 160);
               ui(true);
               save();
@@ -196,7 +196,10 @@ SCENES.push(
               s.tweens.add({ targets: o.off, x: x + 2, duration: 40, yoyo: true, repeat: 3 });
               play('deny');
               toast(
-                `Te faltan ${fmt(m.unlock - A.tiques)} tiques para abrir ${known(m.id) ? m.n : 'esta máquina'}`,
+                tr('sal.short', {
+                  n: fmt(m.unlock - A.tiques),
+                  m: known(m.id) ? m.n : tr('sal.thisMachine'),
+                }),
               );
             }
           };
@@ -281,7 +284,7 @@ SCENES.push(
             o.fi.setVisible(false);
             o.tag
               .setVisible(true)
-              .setText(`ABRIR\n${fmt(o.m.unlock)}\nTIQUES`)
+              .setText(tr('sal.openTag', { n: fmt(o.m.unlock) }))
               .setColor(A.tiques >= o.m.unlock ? '#f2c14e' : '#8f7a72');
             o.emp.setVisible(false);
             o.q.setVisible(false);

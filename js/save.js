@@ -62,7 +62,7 @@ function start(data) {
   window.claude?.hot?.snapshot?.(() => ({ A, S, K, I, C, RD, MO }));
   const boot = () => {
     if (!window.Phaser) {
-      $('load').textContent = 'No se ha podido cargar el motor del juego. Recarga la página.';
+      $('load').textContent = tr('load.fail');
       return;
     }
     game = new Phaser.Game({

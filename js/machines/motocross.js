@@ -9,78 +9,74 @@ const mVmax = l => 19 * (1 + 0.08 * l),
 const MU = [
   {
     id: 'spon',
-    n: 'Dorsal',
+    n: tr('up.m.spon.n'),
     s: 'loot',
-    d: l => `+1 punto base cada 10 metros (ahora ${1 + l})`,
+    d: l => tr('up.m.spon.d', { n: 1 + l }),
     b: 60,
     g: 1.9,
     max: 20,
   },
   {
     id: 'motor',
-    n: 'Motor',
+    n: tr('up.m.motor.n'),
     s: 'speed',
-    d: l =>
-      `Velocidad ${Math.round(mVmax(l) * 3.6)} km/h: saltas más alto y pasas más tiempo en el aire (siguiente: ${Math.round(mVmax(l + 1) * 3.6)} km/h)`,
+    d: l => tr('up.m.motor.d', { v: Math.round(mVmax(l) * 3.6), v2: Math.round(mVmax(l + 1) * 3.6) }),
     b: 200,
     g: 5,
     max: 6,
   },
   {
     id: 'susp',
-    n: 'Suspensión',
+    n: tr('up.m.susp.n'),
     s: 'susp',
-    d: l =>
-      `Aguantas aterrizajes con ${mTol(l)}° de inclinación y caídas más duras (siguiente: ${mTol(l + 1)}°)`,
+    d: l => tr('up.m.susp.d', { a: mTol(l), a2: mTol(l + 1) }),
     b: 300,
     g: 5,
     max: 5,
   },
   {
     id: 'lean',
-    n: 'Agilidad',
+    n: tr('up.m.lean.n'),
     s: 'flip',
-    d: l =>
-      `Giras la moto en el aire a ${Math.round(mLean(l))}°/s (siguiente: ${Math.round(mLean(l + 1))}°/s). Una vuelta entera en el aire es un mortal`,
+    d: l => tr('up.m.lean.d', { a: Math.round(mLean(l)), a2: Math.round(mLean(l + 1)) }),
     b: 600,
     g: 3.8,
     max: 8,
   },
   {
     id: 'ramps',
-    n: 'Rampas altas',
+    n: tr('up.m.ramps.n'),
     s: 'ramp',
-    d: l => `Rampas un ${12 * l} % más altas: más tiempo en el aire (siguiente: ${12 * (l + 1)} %)`,
+    d: l => tr('up.m.ramps.d', { n: 12 * l, n2: 12 * (l + 1) }),
     b: 800,
     g: 5,
     max: 5,
   },
   {
     id: 'trick',
-    n: 'Acrobacias',
+    n: tr('up.m.trick.n'),
     s: 'trick',
-    d: l => `Cada mortal vale ×${30 * (1 + l)} diez metros (siguiente: ×${30 * (2 + l)})`,
+    d: l => tr('up.m.trick.d', { x: 30 * (1 + l), x2: 30 * (2 + l) }),
     b: 2000,
     g: 5,
     max: 5,
   },
   {
     id: 'helmet',
-    n: 'Cascos de repuesto',
+    n: tr('up.m.helmet.n'),
     s: 'helmet',
-    d: l => `Empiezas con ${3 + l} cascos y cada caída gasta uno (siguiente: ${4 + l})`,
+    d: l => tr('up.m.helmet.d', { n: 3 + l, n2: 4 + l }),
     b: 5000,
     g: 20,
     max: 2,
   },
   {
     id: 'exp',
-    n: 'Experiencia de Toni',
+    n: tr('up.m.exp.n'),
     s: 'brain',
     need: 1,
     emp: 1,
-    d: l =>
-      `Toni clava más los aterrizajes y se despista el ${mErr[l]} %. Al principio solo hace mortales cuando le sobra tiempo; con experiencia gira un ${10 * l} % más rápido y se arriesga a apurar el salto (siguiente: se despista el ${mErr[l + 1]} % y gira un ${10 * (l + 1)} % más rápido)`,
+    d: l => tr('up.m.exp.d', { e: mErr[l], p: 10 * l, e2: mErr[l + 1], p2: 10 * (l + 1) }),
     b: 50000,
     g: 5,
     max: 5,
@@ -205,7 +201,7 @@ function mStart() {
 function mInsert() {
   if (MX.playing || MX.flash > 0) return;
   if (!spendFicha('moto')) {
-    toast('No te quedan fichas suficientes para 199 Freestyle.');
+    toast(tr('noTokensFor', { m: tr('m.moto.n') }));
     return;
   }
   mStart();
@@ -257,8 +253,8 @@ function mPilot(dt) {
   }
   const rate = mTR() * D2R,
     r = MX.plan.tgt - MX.a,
-    tr = Math.max(0.06, mLanding().t - 0.08),
-    wd = Math.max(-rate, Math.min(rate, r / tr));
+    tRem = Math.max(0.06, mLanding().t - 0.08),
+    wd = Math.max(-rate, Math.min(rate, r / tRem));
   MX.tw = (MX.tw || 0) + (wd - (MX.tw || 0)) * Math.min(1, (dt / 1000) * 9);
   if (Math.abs(r) < 0.004) MX.tw *= 0.5;
   return MX.tw / rate;
@@ -297,7 +293,7 @@ function mLand() {
   MO.jumps = (MO.jumps || 0) + 1 + fl * 5;
   while (MO.tro < BAL.presCap && MO.jumps >= troNeed(MO.tro + 1)) {
     MO.tro++;
-    bus.emit('badge', 'moto', 'TROFEO');
+    bus.emit('badge', 'moto', tr('badge.moto'));
   }
   bus.emit('mland', v, fl, perf);
 }

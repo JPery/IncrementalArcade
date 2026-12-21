@@ -1,16 +1,18 @@
 // Interfaz HTML: cabecera, tiendas de mejoras, premios, empleados, objetivo actual y panel de cada máquina.
 // ================= interfaz HTML =================
+// Los textos fijos de la página (data-i18n…) se ponen en el idioma elegido antes de nada.
+applyI18n();
 // Nombre que el jugador le pone al salón al comprarlo (se guarda en A.name).
-const arcadeName = () => (A.own && A.name) || (A.own ? 'TU SALÓN RECREATIVO' : "Paco's Arcade");
+const arcadeName = () => (A.own && A.name) || (A.own ? tr('name.yours') : "Paco's Arcade");
 // Si hay servidor (js/online.js), el nombre también se comparte con los demás jugadores.
 function askName(done) {
   const box = document.createElement('div');
   box.className = 'namebox';
-  box.innerHTML = `<form><h3>¿Cómo se va a llamar tu salón?</h3>
-    <input maxlength="20" placeholder="Por ejemplo: Lola's Arcade" aria-label="Nombre del salón">
-    ${ONLINE.url ? '<small>Los jugadores que empiecen después verán este nombre en su salón.</small>' : ''}
+  box.innerHTML = `<form><h3>${tr('name.ask')}</h3>
+    <input maxlength="20" placeholder="${tr('name.ph')}" aria-label="${tr('name.label')}">
+    ${ONLINE.url ? `<small>${tr('name.shared')}</small>` : ''}
     <div class="ts"></div>
-    <button class="btn gold">¡Así se llama!</button></form>`;
+    <button class="btn gold">${tr('name.ok')}</button></form>`;
   document.body.appendChild(box);
   const inp = box.querySelector('input');
   inp.value = A.name || '';
@@ -32,9 +34,8 @@ function askName(done) {
     if (done) done(A.name);
     if (A.name && ONLINE.url)
       sendSharedName(A.name, token).then(r => {
-        if (r.ok) toast(`¡«${A.name}» brilla ahora en el salón de todos los jugadores nuevos!`);
-        else if (!r.skipped)
-          toast(`Tu salón se llama «${A.name}», pero no se ha compartido: ${r.error || 'error'}`);
+        if (r.ok) toast(tr('name.sharedOk', { name: A.name }));
+        else if (!r.skipped) toast(tr('name.sharedFail', { name: A.name, err: r.error || 'error' }));
       });
   };
   if (useTs)
@@ -63,7 +64,7 @@ function askName(done) {
       // Aún no ha terminado la comprobación: esperamos (como mucho 8 s) y seguimos solos.
       waiting = true;
       btn.disabled = true;
-      btn.textContent = 'Comprobando que eres una persona…';
+      btn.textContent = tr('name.checking');
       setTimeout(finish, 8000);
       return;
     }
@@ -75,54 +76,55 @@ function goal() {
   const kb = KU.find(u => u.id === 'boards');
   const open = (id, n) =>
     !A.owned[id] && {
-      t: known(id) ? `abre la máquina de ${n}` : 'gana tiques para descubrir la siguiente máquina',
+      t: known(id) ? tr('goal.open', { m: n }) : tr('goal.discover'),
       h: A.tiques,
       n: BAL.unlock[id],
-      u: 'tiques',
+      u: tr('u.tickets'),
       tab: 'maquinas',
     };
-  const hire = (id, t) => !A.hired[id] && { t, h: A.tiques, n: BAL.hire[id], u: 'tiques', tab: 'personal' };
+  const hire = (id, t) =>
+    !A.hired[id] && { t, h: A.tiques, n: BAL.hire[id], u: tr('u.tickets'), tab: 'personal' };
   const prize = (id, t) =>
-    A.totalT < BAL.req[id] && { t, h: A.totalT, n: BAL.req[id], u: 'tiques ganados', tab: 'premios' };
+    A.totalT < BAL.req[id] && { t, h: A.totalT, n: BAL.req[id], u: tr('u.ticketsWon'), tab: 'premios' };
   const G = [
-    () => hire('serpiente', 'contrata a Lucía para que juegue sola a Uróboros'),
-    () => prize('gorra', 'gana tiques para que Don Paco saque la Gorra del encargado'),
-    () => open('bloques', 'Sagrada Familia'),
-    () => prize('placa', 'desbloquea la Placa de empleado del mes en el mostrador'),
-    () => prize('trebol', 'desbloquea el Trébol de la suerte en el mostrador'),
-    () => hire('bloques', 'contrata a Dani para Sagrada Familia'),
+    () => hire('serpiente', tr('goal.hire.serpiente')),
+    () => prize('gorra', tr('goal.prize.gorra')),
+    () => open('bloques', tr('m.bloques.n')),
+    () => prize('placa', tr('goal.prize.placa')),
+    () => prize('trebol', tr('goal.prize.trebol')),
+    () => hire('bloques', tr('goal.hire.bloques')),
     () =>
       kl('boards') < 1 && {
-        t: 'compra un segundo tablero en Sagrada Familia',
+        t: tr('goal.boards'),
         h: K.pts,
         n: ucost(kb, 0),
-        u: 'puntos de Sagrada Familia',
+        u: tr('goal.boardsU'),
         tab: 'bloques',
       },
-    () => prize('lata', 'desbloquea la Lata energética en el mostrador'),
-    () => open('invasores', 'Invaders'),
-    () => hire('invasores', 'contrata a Nuria para que juegue sola a Invaders'),
-    () => open('come', 'Comecocos'),
-    () => hire('come', 'contrata a Marta para que juegue sola a Comecocos'),
-    () => open('carretera', '33 Racing'),
-    () => prize('gigante', 'haz que Don Paco saque el Peluche gigante'),
-    () => hire('carretera', 'contrata a Óscar para que conduzca solo en 33 Racing'),
-    () => open('moto', '199 Freestyle'),
-    () => hire('moto', 'contrata a Toni para que salte solo en 199 Freestyle'),
+    () => prize('lata', tr('goal.prize.lata')),
+    () => open('invasores', tr('m.invasores.n')),
+    () => hire('invasores', tr('goal.hire.invasores')),
+    () => open('come', tr('m.come.n')),
+    () => hire('come', tr('goal.hire.come')),
+    () => open('carretera', tr('m.carretera.n')),
+    () => prize('gigante', tr('goal.prize.gigante')),
+    () => hire('carretera', tr('goal.hire.carretera')),
+    () => open('moto', tr('m.moto.n')),
+    () => hire('moto', tr('goal.hire.moto')),
     () =>
       !pl('gigante') && {
-        t: 'consigue el Peluche gigante del mostrador',
+        t: tr('goal.gigante'),
         h: A.tiques,
         n: BAL.prize.gigante[0],
-        u: 'tiques',
+        u: tr('u.tickets'),
         tab: 'premios',
       },
     () =>
       !A.own && {
-        t: 'cómprale el salón a Don Paco para que se pueda jubilar',
+        t: tr('goal.final'),
         h: A.tiques,
         n: BAL.final,
-        u: 'tiques',
+        u: tr('u.tickets'),
         tab: 'oferta',
       },
   ];
@@ -137,13 +139,13 @@ function goalUI() {
     t = $('gT');
   if (!t) return;
   if (!g) {
-    t.textContent = '¡el salón es tuyo! Don Paco disfruta de su jubilación en la playa.';
+    t.textContent = tr('goal.done');
     $('gB').style.width = '100%';
     $('gN').textContent = '';
     return;
   }
   t.textContent = g.t;
-  $('goalBox').title = `Objetivo: ${g.t}`;
+  $('goalBox').title = tr('goal.title', { g: g.t });
   $('gB').style.width = Math.min(100, (g.h / g.n) * 100).toFixed(1) + '%';
   $('gN').textContent = `${fmt(Math.min(g.h, g.n))} / ${fmt(g.n)} ${g.u}`;
 }
@@ -154,7 +156,7 @@ function rateOf(id) {
   for (const e of tlog) if (!id || e[1] === id) s += e[2];
   return s / 20;
 }
-const fmtR = r => (r < 100 ? r.toFixed(1).replace('.', ',') : fmt(r));
+const fmtR = r => (r < 100 ? dec(r) : fmt(r));
 const giftReady = () => A.fichas < 1 && Date.now() >= A.giftAt;
 function buyArcade() {
   if (A.own || !pl('gigante') || A.tiques < BAL.final) return;
@@ -173,7 +175,7 @@ function claimGift() {
   A.fichas += n;
   A.giftAt = Date.now() + giftCd();
   bumpF();
-  toast(`Don Paco te regala ${n} fichas: «¡Venga, que hoy invita la casa!»`);
+  toast(tr('gift.toast', { n }));
   ui(true);
   save();
 }
@@ -229,7 +231,7 @@ function makeShop(el, defs, o) {
       const key = l + '|' + lk;
       if (full || b.dataset.k !== key) {
         b.dataset.k = key;
-        b.querySelector('em').textContent = u.max === 1 ? '' : `niv. ${l}/${u.max}`;
+        b.querySelector('em').textContent = u.max === 1 ? '' : tr('shop.lvl', { l, m: u.max });
         b.querySelector('.ds').textContent = lk || u.d(l);
       }
       if (o.nm) {
@@ -244,7 +246,9 @@ function makeShop(el, defs, o) {
           b.querySelector('svg').outerHTML = svgIco(k, o.bg);
         }
       }
-      b.querySelector('.co').textContent = mx ? (u.max === 1 ? 'Tuyo' : 'Máx.') : `${fmt(c)}${o.unit}`;
+      b.querySelector('.co').textContent = mx
+        ? tr(u.max === 1 ? 'shop.yours' : 'shop.max')
+        : `${fmt(c)}${o.unit}`;
     }
   }
   return upd;
@@ -261,25 +265,28 @@ function initUI() {
       cost: ucost,
       cur: () => A.tiques,
       pay: c => (A.tiques -= c),
-      unit: ' tiques',
-      lock: u => (A.totalT < u.req ? `Aparece cuando hayas ganado ${fmt(u.req)} tiques en total` : ''),
+      unit: tr('u.ticketsSp'),
+      lock: u => (A.totalT < u.req ? tr('pr.lock', { n: fmt(u.req) }) : ''),
       buy: u => {
         A.prize[u.id] = pl(u.id) + 1;
-        toast(`Don Paco te da: ${u.n}`);
+        toast(tr('pr.got', { p: u.n }));
       },
     },
   );
   const SD = MA.filter(m => !m.soon).map(m => ({
     id: m.id,
-    n: `${m.who}, para ${m.n}`,
+    n: tr('staff.n', { who: m.who, m: m.n }),
     s: m.spr,
     b: m.hire,
     g: 1,
     max: 1,
     d: () =>
-      A.hired[m.id]
-        ? `${m.who} juega a ${m.n} y mete fichas sola; se queda el ${Math.round(100 - share() * 100)} % de los tiques`
-        : `Juega a ${m.n} por ti, aunque estés en otra máquina. Se queda el ${Math.round(100 - share() * 100)} % de los tiques que gana`,
+      tr(A.hired[m.id] ? 'staff.hired' : 'staff.d', {
+        who: m.who,
+        m: m.n,
+        f: ['serpiente', 'invasores', 'come'].includes(m.id),
+        k: Math.round(100 - share() * 100),
+      }),
   }));
   upStaff = makeShop($('staff'), SD, {
     big: 1,
@@ -287,7 +294,7 @@ function initUI() {
     cost: u => u.b,
     cur: () => A.tiques,
     pay: c => (A.tiques -= c),
-    unit: ' tiques',
+    unit: tr('u.ticketsSp'),
     bg: '#3a1c24',
     nm: u => (known(u.id) ? u.n : '???'),
     ico: u => (known(u.id) ? u.s : 'tarp'),
@@ -304,7 +311,7 @@ function initUI() {
       }
       {
         const m = MA.find(z => z.id === u.id);
-        toast(`${m.who} se pone a jugar. ¡Hay mejoras nuevas en la máquina de ${m.n}!`);
+        toast(tr('staff.start', { who: m.who, m: m.n }));
       }
     },
   });
@@ -316,11 +323,13 @@ function initUI() {
     g: 1,
     max: 1,
     soon: m.soon,
-    d: () =>
-      !known(m.id)
-        ? `Una máquina misteriosa de nivel ${Object.keys(BAL.tier).indexOf(m.id) + 1}. Cuando tengas tiques para abrirla, sabrás cuál es`
-        : (m.soon ? 'En construcción, llegará pronto. ' : A.owned[m.id] ? 'Abierta. ' : '') +
-          `«${m.sub}». Máquina de nivel ${Object.keys(BAL.tier).indexOf(m.id) + 1}: sus tiques valen ×${BAL.tier[m.id]}`,
+    d: () => {
+      const lv = Object.keys(BAL.tier).indexOf(m.id) + 1;
+      return !known(m.id)
+        ? tr('mach.mystery', { lv })
+        : (m.soon ? tr('mach.soon') : A.owned[m.id] ? tr('mach.open') : '') +
+            tr('mach.d', { sub: m.sub, lv, x: BAL.tier[m.id] });
+    },
   }));
   upMach = makeShop($('machines'), MD, {
     big: 1,
@@ -330,12 +339,12 @@ function initUI() {
     cost: u => u.b,
     cur: () => A.tiques,
     pay: c => (A.tiques -= c),
-    unit: ' tiques',
-    lock: u => (u.soon ? `Próximamente. Se abrirá por ${fmt(u.b)} tiques` : ''),
+    unit: tr('u.ticketsSp'),
+    lock: u => (u.soon ? tr('mach.soonLock', { n: fmt(u.b) }) : ''),
     buy: u => {
       A.owned[u.id] = 1;
       if (u.id === 'bloques') build();
-      toast(`¡Has abierto ${u.n}!`);
+      toast(tr('mach.opened', { m: u.n }));
     },
   });
   upS = makeShop($('sShop'), UP, {
@@ -346,9 +355,9 @@ function initUI() {
     unit: '',
     lock: u =>
       u.need && !A.hired.serpiente
-        ? 'Necesita a Lucía'
+        ? tr('lock.needs', { who: 'Lucía' })
         : u.after && !sl(u.after)
-          ? 'Necesita Fruta dorada'
+          ? tr('lock.needsGold')
           : '',
     hide: u => (u.need && !A.hired.serpiente) || (u.after && !sl(u.after)),
     buy: u => {
@@ -366,7 +375,7 @@ function initUI() {
     cur: () => RD.pts,
     pay: c => (RD.pts -= c),
     unit: '',
-    lock: u => (u.need && !A.hired.carretera ? 'Necesita a Óscar' : ''),
+    lock: u => (u.need && !A.hired.carretera ? tr('lock.needs', { who: 'Óscar' }) : ''),
     hide: u => u.need && !A.hired.carretera,
     buy: u => {
       RD.up[u.id] = rl_(u.id) + 1;
@@ -378,7 +387,7 @@ function initUI() {
     cur: () => MO.pts,
     pay: c => (MO.pts -= c),
     unit: '',
-    lock: u => (u.need && !A.hired.moto ? 'Necesita a Toni' : ''),
+    lock: u => (u.need && !A.hired.moto ? tr('lock.needs', { who: 'Toni' }) : ''),
     hide: u => u.need && !A.hired.moto,
     buy: u => {
       MO.up[u.id] = ml_(u.id) + 1;
@@ -390,7 +399,7 @@ function initUI() {
     cur: () => C.pts,
     pay: c => (C.pts -= c),
     unit: '',
-    lock: u => (u.need && !A.hired.come ? 'Necesita a Marta' : ''),
+    lock: u => (u.need && !A.hired.come ? tr('lock.needs', { who: 'Marta' }) : ''),
     hide: u => u.need && !A.hired.come,
     buy: u => {
       C.up[u.id] = cl_(u.id) + 1;
@@ -402,7 +411,7 @@ function initUI() {
     cur: () => I.pts,
     pay: c => (I.pts -= c),
     unit: '',
-    lock: u => (u.need && !A.hired.invasores ? 'Necesita a Nuria' : ''),
+    lock: u => (u.need && !A.hired.invasores ? tr('lock.needs', { who: 'Nuria' }) : ''),
     hide: u => u.need && !A.hired.invasores,
     buy: u => {
       I.up[u.id] = il(u.id) + 1;
@@ -414,7 +423,7 @@ function initUI() {
     cur: () => K.pts,
     pay: c => (K.pts -= c),
     unit: '',
-    lock: u => (u.need && !kHired() ? 'Necesita a Dani' : ''),
+    lock: u => (u.need && !kHired() ? tr('lock.needs', { who: 'Dani' }) : ''),
     hide: u => u.need && !kHired(),
     buy: u => {
       K.up[u.id] = kl(u.id) + 1;
@@ -426,10 +435,10 @@ function initUI() {
   $('wipe').onclick = () => {
     if (!w) {
       w = 1;
-      $('wipe').textContent = '¿Seguro? Pulsa otra vez';
+      $('wipe').textContent = tr('wipe.sure');
       setTimeout(() => {
         w = 0;
-        $('wipe').textContent = 'Borrar partida';
+        $('wipe').textContent = tr('wipe.btn');
       }, 3000);
       return;
     }
@@ -449,7 +458,7 @@ function initUI() {
     boards = [];
     build();
     w = 0;
-    $('wipe').textContent = 'Borrar partida';
+    $('wipe').textContent = tr('wipe.btn');
     save();
     location.hash = '#salon';
     ui(true);
@@ -468,7 +477,7 @@ const CTL = {
     pause: () => {
       if (!sAuto() && G.playing) G.paused = !G.paused;
     },
-    pad: `<div class="pad keys"><button class="u" data-a="0,-1" aria-label="Arriba">▲</button><button class="l" data-a="-1,0" aria-label="Izquierda">◀</button><button class="d" data-a="0,1" aria-label="Abajo">▼</button><button class="r" data-a="1,0" aria-label="Derecha">▶</button></div>`,
+    pad: `<div class="pad keys"><button class="u" data-a="0,-1" aria-label="${tr('pad.up')}">▲</button><button class="l" data-a="-1,0" aria-label="${tr('pad.left')}">◀</button><button class="d" data-a="0,1" aria-label="${tr('pad.down')}">▼</button><button class="r" data-a="1,0" aria-label="${tr('pad.right')}">▶</button></div>`,
     tap: a => sTurn(...a.split(',').map(Number)),
   },
   bloques: {
@@ -482,7 +491,7 @@ const CTL = {
     pause: () => {
       if (!isAI(kMain())) kpaused = !kpaused;
     },
-    pad: `<div class="pad keys"><button class="u" data-a="rot" aria-label="Girar">⟳</button><button class="x" data-a="drop" aria-label="Soltar">⤓</button><button class="l" data-a="l" aria-label="Izquierda">◀</button><button class="d" data-a="down" aria-label="Bajar">▼</button><button class="r" data-a="r" aria-label="Derecha">▶</button></div>`,
+    pad: `<div class="pad keys"><button class="u" data-a="rot" aria-label="${tr('pad.rot')}">⟳</button><button class="x" data-a="drop" aria-label="${tr('pad.drop')}">⤓</button><button class="l" data-a="l" aria-label="${tr('pad.left')}">◀</button><button class="d" data-a="down" aria-label="${tr('pad.soft')}">▼</button><button class="r" data-a="r" aria-label="${tr('pad.right')}">▶</button></div>`,
     tap: a => kAct(a),
   },
   come: {
@@ -495,7 +504,7 @@ const CTL = {
     pause: () => {
       if (!cAuto() && Z.playing) Z.paused = !Z.paused;
     },
-    pad: `<div class="pad keys"><button class="u" data-a="3" aria-label="Arriba">▲</button><button class="l" data-a="2" aria-label="Izquierda">◀</button><button class="d" data-a="1" aria-label="Abajo">▼</button><button class="r" data-a="0" aria-label="Derecha">▶</button></div>`,
+    pad: `<div class="pad keys"><button class="u" data-a="3" aria-label="${tr('pad.up')}">▲</button><button class="l" data-a="2" aria-label="${tr('pad.left')}">◀</button><button class="d" data-a="1" aria-label="${tr('pad.down')}">▼</button><button class="r" data-a="0" aria-label="${tr('pad.right')}">▶</button></div>`,
     tap: a => cTurn(+a),
   },
   invasores: {
@@ -508,7 +517,7 @@ const CTL = {
     pause: () => {
       if (!iAuto() && V.playing) V.paused = !V.paused;
     },
-    pad: `<div class="pad"><button data-h="l" aria-label="Izquierda">◀</button><button data-h="r" aria-label="Derecha">▶</button></div>`,
+    pad: `<div class="pad"><button data-h="l" aria-label="${tr('pad.left')}">◀</button><button data-h="r" aria-label="${tr('pad.right')}">▶</button></div>`,
     hold: () => ({
       keys: iKeys,
       playing: V.playing,
@@ -528,7 +537,7 @@ const CTL = {
     pause: () => {
       if (!rAuto() && WG.playing) WG.paused = !WG.paused;
     },
-    pad: `<div class="pad"><button data-h="l" aria-label="Izquierda">◀</button><button data-h="b" aria-label="Frenar">▼</button><button data-h="r" aria-label="Derecha">▶</button></div>`,
+    pad: `<div class="pad"><button data-h="l" aria-label="${tr('pad.left')}">◀</button><button data-h="b" aria-label="${tr('pad.brake')}">▼</button><button data-h="r" aria-label="${tr('pad.right')}">▶</button></div>`,
     hold: () => ({
       keys: rKeys,
       playing: WG.playing,
@@ -548,7 +557,7 @@ const CTL = {
     pause: () => {
       if (!mAuto() && MX.playing) MX.paused = !MX.paused;
     },
-    pad: `<div class="pad"><button data-h="l" aria-label="Echarse atrás">↺</button><button data-h="r" aria-label="Echarse adelante">↻</button></div>`,
+    pad: `<div class="pad"><button data-h="l" aria-label="${tr('pad.back')}">↺</button><button data-h="r" aria-label="${tr('pad.fwd')}">↻</button></div>`,
     hold: () => ({
       keys: mKeys,
       playing: MX.playing,
@@ -570,7 +579,7 @@ function ctlFor(v) {
   c.innerHTML =
     '<button class="hb gold" id="cIns"><i class="gp a">A</i><span></span></button>' +
     '<button class="hb" id="cEmp"><i class="gp x">X</i><span></span></button>' +
-    '<button class="hb" id="cPau"><span>Pausa</span></button>';
+    `<button class="hb" id="cPau"><span>${tr('ctl.pause')}</span></button>`;
   p.innerHTML = m.pad;
   $('cIns').onclick = () => {
     m.ins();
@@ -631,12 +640,11 @@ function ui(full) {
     const ready = giftReady();
     gb.disabled = !ready;
     const h = ready
-      ? `<i class="gp x">X</i>¡Don Paco te regala ${Math.min(giftAmt(), fichaCap())} fichas!`
-      : `Don Paco te ayuda en ${Math.ceil((A.giftAt - Date.now()) / 1000)} s`;
+      ? `<i class="gp x">X</i>${tr('gift.btn', { n: Math.min(giftAmt(), fichaCap()) })}`
+      : tr('gift.wait', { s: Math.ceil((A.giftAt - Date.now()) / 1000) });
     if (gb.dataset.h !== h) gb.innerHTML = gb.dataset.h = h;
   }
-  $('cajaTip').textContent =
-    `La caja te da una ficha cada ${(cajaMs() / 1000).toFixed(1).replace('.', ',')} s, pero solo te caben ${cap}. Cada máquina nueva que abras te deja guardar más.`;
+  $('cajaTip').textContent = tr('caja.tip', { s: dec(cajaMs() / 1000), cap });
   hudUI();
   if (view === 'salon') {
     upPrize(full);
@@ -647,15 +655,18 @@ function ui(full) {
   if (view === 'serpiente') {
     $('sCoins').textContent = fmt(S.coins);
     $('sTr').textContent = fmtR(rateOf('serpiente'));
-    $('sPer').textContent =
-      `Monedas por fruta: ${fmt((1 + sl('juice')) * tailM() * (1 + 0.5 * S.scales))} · tiques ×${lvT('serpiente').toFixed(1).replace('.', ',')} por largo (+2 % por segmento) · la partida cuesta ${price('serpiente')} ${price('serpiente') > 1 ? 'fichas' : 'ficha'}`;
+    $('sPer').textContent = tr('per.s', {
+      c: fmt((1 + sl('juice')) * tailM() * (1 + 0.5 * S.scales)),
+      x: dec(lvT('serpiente')),
+      n: price('serpiente'),
+    });
     upS(full);
     $('sScl').textContent = `${S.scales}/${BAL.presCap}`;
     $('sBar').style.width = S.scales >= BAL.presCap ? '100%' : '0%';
     $('sNext').textContent =
       S.scales >= BAL.presCap
-        ? 'Tienes todas las escamas'
-        : `Siguiente escama: ${S.fulls || 0} / ${scaleNeed(S.scales + 1)} pantallas llenas · tu récord de largo: ${S.best} de ${N() * N() - 1}`;
+        ? tr('next.s.all')
+        : tr('next.s', { f: S.fulls || 0, n: scaleNeed(S.scales + 1), b: S.best, m: N() * N() - 1 });
     if (S.scales < BAL.presCap) {
       const lo = scaleNeed(S.scales),
         hi = scaleNeed(S.scales + 1),
@@ -670,12 +681,12 @@ function ui(full) {
   if (view === 'carretera') {
     $('rPts').textContent = fmt(RD.pts);
     $('rTr').textContent = fmtR(rateOf('carretera'));
-    $('rPer').textContent = `Tramo ${WG.playing ? WG.tramo : 1}: pesetas ×${tramoM(WG.playing ? WG.tramo : 1)
-      .toFixed(1)
-      .replace(
-        '.',
-        ',',
-      )} y tiques ×${lvT('carretera').toFixed(2).replace('.', ',')} (cada tramo +50 % pesetas y +25 % tiques, hasta el 20) · la partida cuesta ${price('carretera')} fichas`;
+    $('rPer').textContent = tr('per.r', {
+      t: WG.playing ? WG.tramo : 1,
+      x: dec(tramoM(WG.playing ? WG.tramo : 1)),
+      y: dec(lvT('carretera'), 2),
+      n: price('carretera'),
+    });
     upR(full);
     const mx = RD.cups >= BAL.presCap,
       lo = cupNeed(RD.cups),
@@ -686,18 +697,21 @@ function ui(full) {
       ? '100%'
       : Math.min(100, Math.max(0, (dd - lo) / (hi - lo)) * 100).toFixed(1) + '%';
     $('rNext').textContent = mx
-      ? 'Tienes todas las copas'
-      : `Siguiente copa: ${(dd / 1000).toFixed(1).replace('.', ',')} / ${(hi / 1000).toFixed(1).replace('.', ',')} km recorridos · récord: tramo ${RD.best || 1}`;
+      ? tr('next.r.all')
+      : tr('next.r', { d: dec(dd / 1000), n: dec(hi / 1000), b: RD.best || 1 });
   }
   if (view === 'moto') {
     $('mPts').textContent = fmt(MO.pts);
     $('mTr').textContent = fmtR(rateOf('moto'));
-    $('mPer').textContent = `Vuelta ${MX.playing ? MX.lap : 1}: puntos ×${lapM(MX.playing ? MX.lap : 1)
-      .toFixed(1)
-      .replace(
-        '.',
-        ',',
-      )} y tiques ×${lvT('moto').toFixed(2).replace('.', ',')} (cada vuelta +50 % puntos y +25 % tiques, hasta la 20) · racha ${MX.playing ? MX.streak || 0 : 0}: puntos ×${streakPts().toFixed(1).replace('.', ',')} (récord ${MO.bestStreak || 0}) · la partida cuesta ${price('moto')} fichas`;
+    $('mPer').textContent = tr('per.m', {
+      l: MX.playing ? MX.lap : 1,
+      x: dec(lapM(MX.playing ? MX.lap : 1)),
+      y: dec(lvT('moto'), 2),
+      s: MX.playing ? MX.streak || 0 : 0,
+      z: dec(streakPts()),
+      b: MO.bestStreak || 0,
+      n: price('moto'),
+    });
     upM(full);
     const mx = MO.tro >= BAL.presCap,
       lo = troNeed(MO.tro),
@@ -708,18 +722,18 @@ function ui(full) {
       ? '100%'
       : Math.min(100, Math.max(0, (jj - lo) / (hi - lo)) * 100).toFixed(1) + '%';
     $('mNext').textContent = mx
-      ? 'Tienes todos los trofeos'
-      : `Siguiente trofeo: ${fmt(jj)} / ${fmt(hi)} saltos (un mortal cuenta 6) · récord: vuelta ${MO.best || 1}`;
+      ? tr('next.m.all')
+      : tr('next.m', { j: fmt(jj), n: fmt(hi), b: MO.best || 1 });
   }
   if (view === 'come') {
     $('cPts').textContent = fmt(C.pts);
     $('cTr').textContent = fmtR(rateOf('come'));
-    $('cPer').textContent = `Laberinto ${Z.playing ? Z.level : 1}: cocos ×${levelM(Z.playing ? Z.level : 1)
-      .toFixed(2)
-      .replace(
-        '.',
-        ',',
-      )} y tiques ×${lvT('come').toFixed(1).replace('.', ',')} (cada laberinto +40 % cocos hasta el 10 y +30 % tiques hasta el 8) · la partida cuesta ${price('come')} fichas`;
+    $('cPer').textContent = tr('per.c', {
+      l: Z.playing ? Z.level : 1,
+      x: dec(levelM(Z.playing ? Z.level : 1), 2),
+      y: dec(lvT('come')),
+      n: price('come'),
+    });
     upC(full);
     const mx = C.crowns >= BAL.presCap,
       lo = crownNeed(C.crowns),
@@ -729,19 +743,17 @@ function ui(full) {
     $('cBar').style.width = mx
       ? '100%'
       : Math.min(100, Math.max(0, (ee - lo) / (hi - lo)) * 100).toFixed(1) + '%';
-    $('cNext').textContent = mx
-      ? 'Tienes todas las coronas'
-      : `Siguiente corona: ${fmt(ee)} / ${fmt(hi)} cocos comidos · récord: laberinto ${C.best || 1}`;
+    $('cNext').textContent = mx ? tr('next.c.all') : tr('next.c', { e: fmt(ee), n: fmt(hi), b: C.best || 1 });
   }
   if (view === 'invasores') {
     $('iPts').textContent = fmt(I.pts);
     $('iTr').textContent = fmtR(rateOf('invasores'));
-    $('iPer').textContent = `Oleada ${V.playing ? V.wave : 1}: estrellas ×${waveM(V.playing ? V.wave : 1)
-      .toFixed(1)
-      .replace(
-        '.',
-        ',',
-      )} y tiques ×${lvT('invasores').toFixed(1).replace('.', ',')} (cada oleada +50 % estrellas y +25 % tiques, hasta la 100) · la partida cuesta ${price('invasores')} fichas`;
+    $('iPer').textContent = tr('per.i', {
+      w: V.playing ? V.wave : 1,
+      x: dec(waveM(V.playing ? V.wave : 1)),
+      y: dec(lvT('invasores')),
+      n: price('invasores'),
+    });
     upI(full);
     const mx = I.medals >= BAL.presCap,
       lo = medalNeed(I.medals),
@@ -751,15 +763,12 @@ function ui(full) {
     $('iBar').style.width = mx
       ? '100%'
       : Math.min(100, Math.max(0, (kk - lo) / (hi - lo)) * 100).toFixed(1) + '%';
-    $('iNext').textContent = mx
-      ? 'Tienes todas las medallas'
-      : `Siguiente medalla: ${fmt(kk)} / ${fmt(hi)} invasores derribados · récord: oleada ${I.best || 0}`;
+    $('iNext').textContent = mx ? tr('next.i.all') : tr('next.i', { k: fmt(kk), n: fmt(hi), b: I.best || 0 });
   }
   if (view === 'bloques') {
     $('kPts').textContent = fmt(K.pts);
     $('kTr').textContent = fmtR(rateOf('bloques'));
-    $('kPer').textContent =
-      `Cada línea: ${fmt(lineVal())} puntos · ${boards.length} ${boards.length > 1 ? 'tableros' : 'tablero'} · cada partida cuesta ${price('bloques')} ${price('bloques') > 1 ? 'fichas' : 'ficha'}`;
+    $('kPer').textContent = tr('per.k', { v: fmt(lineVal()), b: boards.length, n: price('bloques') });
     upK(full);
     {
       const mx = K.gems >= BAL.presCap,
@@ -768,9 +777,7 @@ function ui(full) {
         lp = K.lp || 0;
       $('kGem').textContent = `${K.gems}/${BAL.presCap}`;
       $('kBar').style.width = mx ? '100%' : Math.min(100, ((lp - lo) / (hi - lo)) * 100).toFixed(1) + '%';
-      $('kNext').textContent = mx
-        ? 'Tienes todos los cristales'
-        : `Siguiente cristal: ${fmt(lp)} / ${fmt(hi)} líneas`;
+      $('kNext').textContent = mx ? tr('next.k.all') : tr('next.k', { l: fmt(lp), n: fmt(hi) });
     }
   }
   if (view !== 'salon' && $('cEmp')) {
@@ -795,7 +802,7 @@ function ui(full) {
     const e = $('cEmp');
     e.disabled = !h;
     e.classList.toggle('on', !!on);
-    e.lastChild.textContent = !h ? `Sin empleado` : on ? `Juega ${who}` : `Juegas tú`;
+    e.lastChild.textContent = !h ? tr('ctl.noEmp') : on ? tr('ctl.empPlays', { who }) : tr('ctl.youPlay');
     const playing = sn
       ? G.playing
       : iv
@@ -809,13 +816,12 @@ function ui(full) {
               : kMain().playing;
     const pr = price(view);
     $('cIns').disabled = !!playing || on || A.fichas < pr;
-    $('cIns').lastChild.textContent =
-      A.fichas < pr ? `Faltan fichas (${pr})` : `Meter ${pr > 1 ? pr + ' fichas' : 'ficha'}`;
+    $('cIns').lastChild.textContent = A.fichas < pr ? tr('ctl.need', { n: pr }) : tr('ctl.insert', { n: pr });
     $('cPau').disabled = !!on || !playing;
     $('cPau').lastChild.textContent = (
       sn ? G.paused : iv ? V.paused : cv ? Z.paused : rv ? WG.paused : mo ? MX.paused : kpaused
     )
-      ? 'Seguir'
-      : 'Pausa';
+      ? tr('ctl.resume')
+      : tr('ctl.pause');
   }
 }

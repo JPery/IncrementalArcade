@@ -3,14 +3,14 @@
 const $ = id => document.getElementById(id);
 const fmt = n => {
   n = Math.floor(n);
-  if (n < 1e4) return n.toLocaleString('es-ES');
+  if (n < 1e4) return n.toLocaleString(tr('num.locale'));
   const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx'];
   let i = -1;
   while (n >= 1e3 && i < u.length - 1) {
     n /= 1e3;
     i++;
   }
-  return n.toFixed(n < 10 ? 2 : n < 100 ? 1 : 0).replace('.', ',') + u[i];
+  return dec(n, n < 10 ? 2 : n < 100 ? 1 : 0) + u[i];
 };
 let tt;
 const toast = m => {

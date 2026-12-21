@@ -41,8 +41,8 @@ const BAL = {
 const MA = [
   {
     id: 'serpiente',
-    n: 'Uróboros',
-    sub: '¿Principio o final?',
+    n: tr('m.serpiente.n'),
+    sub: tr('m.serpiente.sub'),
     c: '#c9382c',
     d: '#8f231b',
     l: '#ef6a5c',
@@ -54,8 +54,8 @@ const MA = [
   },
   {
     id: 'bloques',
-    n: 'Sagrada Familia',
-    sub: 'La obra que nunca acaba',
+    n: tr('m.bloques.n'),
+    sub: tr('m.bloques.sub'),
     c: '#3d6fb6',
     d: '#274c80',
     l: '#6a9ee6',
@@ -67,8 +67,8 @@ const MA = [
   },
   {
     id: 'invasores',
-    n: 'Invaders',
-    sub: 'Possibly from space',
+    n: tr('m.invasores.n'),
+    sub: tr('m.invasores.sub'),
     c: '#2f7d5b',
     d: '#1d5239',
     l: '#5fc493',
@@ -80,8 +80,8 @@ const MA = [
   },
   {
     id: 'come',
-    n: 'Comecocos',
-    sub: 'Legalmente distinto',
+    n: tr('m.come.n'),
+    sub: tr('m.come.sub'),
     c: '#c4632a',
     d: '#8a3f17',
     l: '#e98a4e',
@@ -93,8 +93,8 @@ const MA = [
   },
   {
     id: 'carretera',
-    n: '33 Racing',
-    sub: 'Todo según el plan',
+    n: tr('m.carretera.n'),
+    sub: tr('m.carretera.sub'),
     c: '#c99a1e',
     d: '#8a6812',
     l: '#f0c850',
@@ -106,8 +106,8 @@ const MA = [
   },
   {
     id: 'moto',
-    n: '199 Freestyle',
-    sub: 'A por el triple mortal',
+    n: tr('m.moto.n'),
+    sub: tr('m.moto.sub'),
     c: '#7d4bb3',
     d: '#55307f',
     l: '#a77ee0',
@@ -121,81 +121,81 @@ const MA = [
 const PR = [
   {
     id: 'oso',
-    n: 'Osito de peluche',
+    n: tr('pr.oso.n'),
     s: 'oso',
     b: BAL.prize.oso[0],
     g: BAL.prize.oso[1],
     max: 20,
     req: BAL.req.oso,
-    d: l =>
-      l
-        ? `+${15 * l} % de tiques en todas las máquinas (siguiente: +${15 * (l + 1)} %)`
-        : '+15 % de tiques en todas las máquinas',
+    d: l => tr(l ? 'pr.oso.d' : 'pr.oso.d0', { now: 15 * l, next: 15 * (l + 1) }),
   },
   {
     id: 'hucha',
-    n: 'Hucha de cerdito',
+    n: tr('pr.hucha.n'),
     s: 'hucha',
     b: BAL.prize.hucha[0],
     g: BAL.prize.hucha[1],
     max: 10,
     req: BAL.req.hucha,
     d: l =>
-      `La caja da una ficha cada ${((BAL.caja / 1000) * BAL.cajaF ** l).toFixed(1).replace('.', ',')} s${l < 10 ? ` (siguiente: ${((BAL.caja / 1000) * BAL.cajaF ** (l + 1)).toFixed(1).replace('.', ',')} s)` : ''}`,
+      tr(l < 10 ? 'pr.hucha.d' : 'pr.hucha.dmax', {
+        now: dec((BAL.caja / 1000) * BAL.cajaF ** l),
+        next: dec((BAL.caja / 1000) * BAL.cajaF ** (l + 1)),
+      }),
   },
   {
     id: 'gorra',
-    n: 'Gorra del encargado',
+    n: tr('pr.gorra.n'),
     s: 'gorra',
     b: BAL.prize.gorra[0],
     g: BAL.prize.gorra[1],
     max: 10,
     req: BAL.req.gorra,
     d: l =>
-      `Don Paco regala ${BAL.gift + BAL.giftStep * l} fichas cuando te quedas sin ninguna, como mucho cada ${Math.round((BAL.giftMs / 1000) * BAL.giftF ** l)} s`,
+      tr('pr.gorra.d', {
+        n: BAL.gift + BAL.giftStep * l,
+        s: Math.round((BAL.giftMs / 1000) * BAL.giftF ** l),
+      }),
   },
   {
     id: 'trebol',
-    n: 'Trébol de la suerte',
+    n: tr('pr.trebol.n'),
     s: 'trebol',
     b: BAL.prize.trebol[0],
     g: BAL.prize.trebol[1],
     max: 10,
     req: BAL.req.trebol,
-    d: l => (l ? `${3 * l} % de partidas gratis` : 'Algunas partidas no gastan ficha'),
+    d: l => tr(l ? 'pr.trebol.d' : 'pr.trebol.d0', { n: 3 * l }),
   },
   {
     id: 'lata',
-    n: 'Lata energética',
+    n: tr('pr.lata.n'),
     s: 'lata',
     b: BAL.prize.lata[0],
     g: BAL.prize.lata[1],
     max: 10,
     req: BAL.req.lata,
-    d: l => (l ? `Los empleados juegan un ${10 * l} % más rápido` : 'Los empleados juegan más rápido'),
+    d: l => tr(l ? 'pr.lata.d' : 'pr.lata.d0', { n: 10 * l }),
   },
   {
     id: 'placa',
-    n: 'Placa de empleado del mes',
+    n: tr('pr.placa.n'),
     s: 'placa',
     b: BAL.prize.placa[0],
     g: BAL.prize.placa[1],
     max: 8,
     req: BAL.req.placa,
-    d: l =>
-      l < 8
-        ? `Los empleados se quedan el ${40 - 5 * l} % de los tiques que ganan (siguiente: ${35 - 5 * l} %)`
-        : 'Los empleados ya no se quedan nada: todo para el salón',
+    d: l => tr(l < 8 ? 'pr.placa.d' : 'pr.placa.dmax', { now: 40 - 5 * l, next: 35 - 5 * l }),
   },
   {
     id: 'gigante',
-    n: 'Peluche gigante',
+    n: tr('pr.gigante.n'),
     s: 'gigante',
     b: BAL.prize.gigante[0],
     g: BAL.prize.gigante[1],
     max: 1,
     req: BAL.req.gigante,
-    d: () => 'El premio más grande del mostrador: ×2 tiques en todo el salón',
+    d: () => tr('pr.gigante.d'),
   },
 ];
 let A;

@@ -39,7 +39,7 @@ SCENES.push(
           .setOrigin(0.5)
           .setShadow(0, 0, m.l, 10, false, true);
         s.add
-          .text(240, 25, `${(m.sub || '').toUpperCase()}  ·  TIQUES ×${BAL.tier[id]}`, {
+          .text(240, 25, tr('mc.header', { sub: (m.sub || '').toUpperCase(), x: BAL.tier[id] }), {
             ...FONT,
             color: '#f2c14e',
           })
@@ -99,8 +99,7 @@ SCENES.push(
           s.pe.explode(perf ? 16 : 8, px, py);
           if (fl >= 3) {
             // Triple mortal (o más): rótulo enorme que cambia de color, onda expansiva, confeti y sacudida.
-            const name =
-              fl === 3 ? '¡TRIPLE\nMORTAL!' : fl === 4 ? '¡CUÁDRUPLE\nMORTAL!' : `¡${fl}\nMORTALES!`;
+            const name = fl === 3 ? tr('mc.flip3') : fl === 4 ? tr('mc.flip4') : tr('mc.flipN', { n: fl });
             const cols = ['#f2c14e', '#ff6f91', '#4fd6e8', '#6fd46a', '#b36ad9'];
             const t = s.add
               .text(240, 100, name, {
@@ -159,7 +158,7 @@ SCENES.push(
             s.cameras.main.shake(320, 0.014);
           } else if (fl) {
             const t = s.add
-              .text(240, 100, fl === 2 ? '¡DOBLE MORTAL!' : '¡MORTAL!', {
+              .text(240, 100, fl === 2 ? tr('mc.flip2') : tr('mc.flip1'), {
                 ...F16,
                 color: '#f2c14e',
               })
@@ -172,7 +171,7 @@ SCENES.push(
               s.tweens.add({ targets: t, alpha: 0, y: 80, duration: 300, onComplete: () => t.destroy() }),
             );
             s.cameras.main.flash(200, 255, 230, 160);
-          } else if (perf) s.floatT(px, py - 34, '¡PERFECTO!', '#6fd46a');
+          } else if (perf) s.floatT(px, py - 34, tr('mc.perfect'), '#6fd46a');
           s.floatT(px, py - 22, '+' + fmt(v), '#f2c14e');
         };
         const onMC = (lives, lost) => {
@@ -181,14 +180,14 @@ SCENES.push(
           s.cameras.main.shake(250, 0.012);
           s.pe.setParticleTint(0xc08a50);
           s.pe.explode(24, px, py);
-          s.floatT(px, py - 30, '¡CAÍDA!', '#ff6f91');
-          if (lost >= 10) s.floatT(px, py - 42, `RACHA DE ${lost} PERDIDA`, '#ff6f91');
+          s.floatT(px, py - 30, tr('mc.wipe'), '#ff6f91');
+          if (lost >= 10) s.floatT(px, py - 42, tr('mc.streakLost', { n: lost }), '#ff6f91');
         };
         // Cada 10 de racha: aviso grande en pantalla.
         const onMS = streak => {
           if (id !== 'moto') return;
           const t = s.add
-            .text(240, 78, `¡RACHA ${streak}! PUNTOS ×${streakPts().toFixed(1).replace('.', ',')}`, {
+            .text(240, 78, tr('mc.streak', { n: streak, x: dec(streakPts()) }), {
               ...F16,
               color: '#4fd6e8',
             })
@@ -204,7 +203,7 @@ SCENES.push(
         const onMLap = (lp, v, clean) => {
           if (id !== 'moto') return;
           const t = s.add
-            .text(240, 120, clean ? '¡VUELTA LIMPIA!' : `VUELTA ${lp} COMPLETADA`, {
+            .text(240, 120, clean ? tr('mc.cleanLap') : tr('mc.lapDone', { n: lp }), {
               ...F16,
               color: clean ? '#f2c14e' : '#6fd46a',
             })
@@ -213,7 +212,10 @@ SCENES.push(
             .setShadow(0, 0, '#ff6f91', 8, false, true)
             .setScale(0.3);
           const t2 = s.add
-            .text(240, 142, `+${fmt(v)} PUNTOS${clean ? '  +5 FICHAS' : ''}`, { ...FONT, color: '#ffffff' })
+            .text(240, 142, tr('mc.plusPts', { v: fmt(v) }) + (clean ? tr('mc.plus5') : ''), {
+              ...FONT,
+              color: '#ffffff',
+            })
             .setOrigin(0.5)
             .setDepth(12);
           s.tweens.add({ targets: t, scale: 1.1, duration: 400, ease: 'Back.out' });
@@ -256,16 +258,16 @@ SCENES.push(
           s.cameras.main.shake(250, 0.012);
           s.pe.setParticleTint(0xf29a3e);
           s.pe.explode(20, 160 + WG.x * 40, 200);
-          s.floatT(160 + WG.x * 40, 170, '¡CRASH!', '#ff6f91');
+          s.floatT(160 + WG.x * 40, 170, tr('mc.crash'), '#ff6f91');
         };
         const onRCan = () => {
           if (id !== 'carretera') return;
-          s.floatT(160 + WG.x * 40, 180, '+GASOLINA', '#6fd46a');
+          s.floatT(160 + WG.x * 40, 180, tr('mc.fuel'), '#6fd46a');
         };
-        const onRT = (tr, v, clean) => {
+        const onRT = (trm, v, clean) => {
           if (id !== 'carretera') return;
           const t = s.add
-            .text(240, 120, clean ? '¡TRAMO LIMPIO!' : `TRAMO ${tr} SUPERADO`, {
+            .text(240, 120, clean ? tr('mc.cleanStage') : tr('mc.stageDone', { n: trm }), {
               ...F16,
               color: clean ? '#f2c14e' : '#6fd46a',
             })
@@ -274,7 +276,10 @@ SCENES.push(
             .setShadow(0, 0, '#ff6f91', 8, false, true)
             .setScale(0.3);
           const t2 = s.add
-            .text(240, 142, `+${fmt(v)} PESETAS${clean ? '  +5 FICHAS' : ''}`, { ...FONT, color: '#ffffff' })
+            .text(240, 142, tr('mc.plusPts_r', { v: fmt(v) }) + (clean ? tr('mc.plus5') : ''), {
+              ...FONT,
+              color: '#ffffff',
+            })
             .setOrigin(0.5)
             .setDepth(12);
           s.tweens.add({ targets: t, scale: 1.1, duration: 400, ease: 'Back.out' });
@@ -326,7 +331,7 @@ SCENES.push(
           if (id !== 'come') return;
           s.pe.setParticleTint(0xe8504a);
           s.pe.explode(18, cX(x), cY(y));
-          s.floatT(cX(x), cY(y), 'FRUTA +' + fmt(v), '#f2c14e');
+          s.floatT(cX(x), cY(y), tr('mc.fruit') + fmt(v), '#f2c14e');
         };
         const onPow = () => {
           if (id === 'come') s.cameras.main.flash(120, 120, 160, 255);
@@ -339,7 +344,7 @@ SCENES.push(
         const onLvl = (l, v, perfect) => {
           if (id !== 'come') return;
           const t = s.add
-            .text(240, 130, perfect ? '¡LABERINTO PERFECTO!' : `¡LABERINTO ${l} LIMPIO!`, {
+            .text(240, 130, perfect ? tr('mc.perfMaze') : tr('mc.mazeDone', { n: l }), {
               ...F16,
               color: perfect ? '#f2c14e' : '#6fd46a',
             })
@@ -348,7 +353,10 @@ SCENES.push(
             .setShadow(0, 0, '#ff6f91', 8, false, true)
             .setScale(0.3);
           const t2 = s.add
-            .text(240, 152, `+${fmt(v)} COCOS${perfect ? '  +5 FICHAS' : ''}`, { ...FONT, color: '#ffffff' })
+            .text(240, 152, tr('mc.plusDots', { v: fmt(v) }) + (perfect ? tr('mc.plus5') : ''), {
+              ...FONT,
+              color: '#ffffff',
+            })
             .setOrigin(0.5)
             .setDepth(12);
           s.tweens.add({ targets: t, scale: 1.1, duration: 400, ease: 'Back.out' });
@@ -418,13 +426,13 @@ SCENES.push(
             Y = 40 + y * 2;
           s.pe.setParticleTint(0xf2c14e);
           s.pe.explode(30, X, Y);
-          s.floatT(X, Y + 10, 'NODRIZA +' + fmt(v), '#f2c14e');
+          s.floatT(X, Y + 10, tr('mc.ufo') + fmt(v), '#f2c14e');
           s.cameras.main.shake(150, 0.005);
         };
         const onWave = (w, v) => {
           if (id !== 'invasores') return;
           const t = s.add
-            .text(240, 130, `¡OLEADA ${w} SUPERADA!`, { ...F16, color: '#6fd46a' })
+            .text(240, 130, tr('mc.waveDone', { n: w }), { ...F16, color: '#6fd46a' })
             .setOrigin(0.5)
             .setDepth(12)
             .setShadow(0, 0, '#3fc1b0', 8, false, true);
@@ -455,13 +463,13 @@ SCENES.push(
             s.pe.explode(4, 150 + Math.random() * 180, 50 + Math.random() * 180);
           }
           const t1 = s.add
-            .text(240, 120, clean ? '¡OBRA TERMINADA!' : '¡CUATRO PLANTAS!', { ...F16, color: '#f2c14e' })
+            .text(240, 120, clean ? tr('mc.kClean') : tr('mc.kFour'), { ...F16, color: '#f2c14e' })
             .setOrigin(0.5)
             .setDepth(12)
             .setShadow(0, 0, '#ff6f91', 8, false, true)
             .setScale(0.2);
           const t2 = s.add
-            .text(240, 146, `+${fmt(v)} TIQUES  +${f} FICHAS`, { ...FONT, color: '#ffffff' })
+            .text(240, 146, tr('mc.plusTkF', { v: fmt(v), f }), { ...FONT, color: '#ffffff' })
             .setOrigin(0.5)
             .setDepth(12)
             .setAlpha(0);
@@ -516,16 +524,14 @@ SCENES.push(
           s.floatT(
             cx,
             cy,
-            '+' +
-              fmt(v) +
-              (st > 1 ? ' ×' + (1 + 0.1 * sl('streak') * Math.min(st, 10)).toFixed(1).replace('.', ',') : ''),
+            '+' + fmt(v) + (st > 1 ? ' ×' + dec(1 + 0.1 * sl('streak') * Math.min(st, 10)) : ''),
             f.g || st > 1 ? '#f2c14e' : '#ffffff',
           );
         };
         const onCut = lv => {
           if (id !== 'serpiente') return;
           s.cameras.main.shake(120, 0.006);
-          s.floatT(240, 70, lv ? `¡ZAS! TE QUEDAN ${lv}` : '¡ZAS! SIN MÁS VIDAS', '#6fd46a');
+          s.floatT(240, 70, lv ? tr('mc.cutLeft', { n: lv }) : tr('mc.cutNone'), '#6fd46a');
         };
         const onBadge = (mid, w) => {
           if (mid !== id) return;
@@ -545,7 +551,7 @@ SCENES.push(
         };
         const onPick = (mid, bi) => {
           if (mid !== id || (mid === 'bloques' ? bi !== kSel : bi)) return;
-          s.floatT(240, 90, '+1 FICHA', '#f2c14e');
+          s.floatT(240, 90, tr('mc.plusToken'), '#f2c14e');
         };
         const onJack = jt => {
           if (id !== 'serpiente') return;
@@ -556,13 +562,13 @@ SCENES.push(
             s.pe.explode(4, 140 + Math.random() * 200, 40 + Math.random() * 200);
           }
           const t1 = s.add
-            .text(240, 120, '¡URÓBOROS!', { ...F16, color: '#f2c14e' })
+            .text(240, 120, tr('mc.ouro'), { ...F16, color: '#f2c14e' })
             .setOrigin(0.5)
             .setDepth(12)
             .setShadow(0, 0, '#ff6f91', 8, false, true)
             .setScale(0.2);
           const t2 = s.add
-            .text(240, 146, `+${fmt(jt)} TIQUES  +10 FICHAS`, { ...FONT, color: '#ffffff' })
+            .text(240, 146, tr('mc.plusTkF', { v: fmt(jt), f: 10 }), { ...FONT, color: '#ffffff' })
             .setOrigin(0.5)
             .setDepth(12)
             .setAlpha(0);
@@ -612,7 +618,7 @@ SCENES.push(
           s.floatT(
             240,
             q.y + rows[rows.length - 1] * q.c,
-            (rows.length > 1 ? rows.length + ' LÍNEAS +' : '+') + fmt(v),
+            (rows.length > 1 ? tr('mc.lines', { n: rows.length }) : '+') + fmt(v),
             '#f2c14e',
           );
           if (rows.length >= 3) s.cameras.main.shake(160, 0.006);
@@ -650,7 +656,7 @@ SCENES.push(
           });
         };
         const onFree = mid => {
-          if (mid === id) s.floatT(240, 60, '¡PARTIDA GRATIS!', '#6fd46a');
+          if (mid === id) s.floatT(240, 60, tr('mc.free'), '#6fd46a');
         };
         // Cambio de tablero en Sagrada Familia: destello sobre el tablero grande y su número en medio.
         const onKSwitch = sel => {
@@ -667,7 +673,10 @@ SCENES.push(
           const fl = (s.kswF = s.add.rectangle(q.x, q.y, bw, bh, 0xffffff, 0.35).setOrigin(0).setDepth(11));
           s.tweens.add({ targets: fl, alpha: 0, duration: 400, onComplete: () => fl.destroy() });
           const tx = (s.kswT = s.add
-            .text(240, q.y + bh / 2, `TABLERO ${sel + 1}/${boards.length}`, { ...F16, color: '#f2c14e' })
+            .text(240, q.y + bh / 2, tr('mc.board', { n: sel + 1, m: boards.length }), {
+              ...F16,
+              color: '#f2c14e',
+            })
             .setOrigin(0.5)
             .setDepth(13)
             .setShadow(0, 0, '#000000', 6, false, true)
@@ -894,29 +903,31 @@ SCENES.push(
           }
           msg =
             WG.flash > 0
-              ? 'SIN GASOLINA'
+              ? tr('mc.outFuel')
               : !WG.playing
                 ? A.fichas < price('carretera')
                   ? auto
-                    ? 'ÓSCAR ESPERA\nFICHAS'
-                    : `FALTAN FICHAS (${price('carretera')})`
+                    ? tr('mc.waits', { who: 'ÓSCAR' })
+                    : tr('mc.need', { n: price('carretera') })
                   : ((t / 500) | 0) % 2
-                    ? 'INSERTA FICHA'
+                    ? tr('mc.insert')
                     : ' '
                 : !auto && WG.paused
-                  ? 'PAUSA'
+                  ? tr('mc.paused')
                   : '';
           s.set(s.L, [
-            ['TRAMO', WG.playing ? WG.tramo : '-'],
-            ['GASOLINA', WG.playing ? Math.round(WG.fuel) + ' %' : '-'],
-            ['VELOCIDAD', WG.playing ? Math.round(WG.v * 3.6) : '-', WG.playing ? 'KM/H' : ''],
+            [tr('pn.tramo'), WG.playing ? WG.tramo : '-'],
+            [tr('pn.gasolina'), WG.playing ? Math.round(WG.fuel) + ' %' : '-'],
+            [tr('pn.velocidad'), WG.playing ? Math.round(WG.v * 3.6) : '-', WG.playing ? tr('pn.kmh') : ''],
           ]);
           s.set(s.R, [
-            ['FICHAS', fmt(A.fichas)],
-            ['TIQUES/S', fmtR(rateOf('carretera'))],
+            [tr('pn.fichas'), fmt(A.fichas)],
+            [tr('pn.tiques_s'), fmtR(rateOf('carretera'))],
           ]);
           s.emp.setVisible(!!A.hired.carretera);
-          s.empT.setVisible(!!A.hired.carretera).setText(auto ? 'ÓSCAR CONDUCE' : 'ÓSCAR MIRA');
+          s.empT
+            .setVisible(!!A.hired.carretera)
+            .setText(tr(auto ? 'emp.drives' : 'emp.watches', { who: 'ÓSCAR' }));
         } else if (s.id === 'moto') {
           const q = drawMoto(g, 140, 40, 200, 200, t, false),
             auto = mAuto(),
@@ -949,33 +960,33 @@ SCENES.push(
             }
           msg =
             MX.flash > 0
-              ? 'FIN DE LA CARRERA'
+              ? tr('mc.overRace')
               : !MX.playing
                 ? A.fichas < price('moto')
                   ? auto
-                    ? 'TONI ESPERA\nFICHAS'
-                    : `FALTAN FICHAS (${price('moto')})`
+                    ? tr('mc.waits', { who: 'TONI' })
+                    : tr('mc.need', { n: price('moto') })
                   : ((t / 500) | 0) % 2
-                    ? 'INSERTA FICHA'
+                    ? tr('mc.insert')
                     : ' '
                 : !auto && MX.paused
-                  ? 'PAUSA'
+                  ? tr('mc.paused')
                   : '';
           s.set(s.L, [
-            ['VUELTA', MX.playing ? MX.lap : '-'],
-            ['CASCOS', MX.playing ? Math.max(0, MX.lives) : '-'],
+            [tr('pn.vuelta'), MX.playing ? MX.lap : '-'],
+            [tr('pn.cascos'), MX.playing ? Math.max(0, MX.lives) : '-'],
             [
-              'RACHA',
+              tr('pn.racha'),
               MX.playing ? MX.streak || 0 : '-',
               MX.playing ? '×' + streakPts().toFixed(1).replace('.', ',') : '',
             ],
           ]);
           s.set(s.R, [
-            ['FICHAS', fmt(A.fichas)],
-            ['TIQUES/S', fmtR(rateOf('moto'))],
+            [tr('pn.fichas'), fmt(A.fichas)],
+            [tr('pn.tiques_s'), fmtR(rateOf('moto'))],
           ]);
           s.emp.setVisible(!!A.hired.moto);
-          s.empT.setVisible(!!A.hired.moto).setText(auto ? 'TONI SALTA' : 'TONI MIRA');
+          s.empT.setVisible(!!A.hired.moto).setText(tr(auto ? 'emp.jumps' : 'emp.watches', { who: 'TONI' }));
         } else if (s.id === 'come') {
           g.fillStyle(0x0a0614).fillRect(140, 40, 200, 200);
           drawCome(g, 145, 65, 190, 150, t, false);
@@ -1007,29 +1018,29 @@ SCENES.push(
             s.cF.setPosition(145 + (Z.fruit.x + 0.5) * 10, 65 + (Z.fruit.y + 0.5) * 10).setScale(1.3);
           msg =
             Z.flash > 0
-              ? 'FIN DE LA PARTIDA'
+              ? tr('mc.over')
               : !Z.playing
                 ? A.fichas < price('come')
                   ? auto
-                    ? 'MARTA ESPERA\nFICHAS'
-                    : `FALTAN FICHAS (${price('come')})`
+                    ? tr('mc.waits', { who: 'MARTA' })
+                    : tr('mc.need', { n: price('come') })
                   : ((t / 500) | 0) % 2
-                    ? 'INSERTA FICHA'
+                    ? tr('mc.insert')
                     : ' '
                 : !auto && Z.paused
-                  ? 'PAUSA'
+                  ? tr('mc.paused')
                   : '';
           s.set(s.L, [
-            ['LABERINTO', Z.playing ? Z.level : '-'],
-            ['VIDAS', Z.playing ? Math.max(0, Z.lives) : '-'],
-            ['QUEDAN', Z.playing ? Z.left : '-', Z.playing ? 'COCOS' : ''],
+            [tr('pn.laberinto'), Z.playing ? Z.level : '-'],
+            [tr('pn.vidas'), Z.playing ? Math.max(0, Z.lives) : '-'],
+            [tr('pn.quedan'), Z.playing ? Z.left : '-', Z.playing ? tr('pn.dots') : ''],
           ]);
           s.set(s.R, [
-            ['FICHAS', fmt(A.fichas)],
-            ['TIQUES/S', fmtR(rateOf('come'))],
+            [tr('pn.fichas'), fmt(A.fichas)],
+            [tr('pn.tiques_s'), fmtR(rateOf('come'))],
           ]);
           s.emp.setVisible(!!A.hired.come);
-          s.empT.setVisible(!!A.hired.come).setText(auto ? 'MARTA JUEGA' : 'MARTA MIRA');
+          s.empT.setVisible(!!A.hired.come).setText(tr(auto ? 'emp.plays' : 'emp.watches', { who: 'MARTA' }));
         } else if (s.id === 'invasores') {
           drawInv(g, 140, 40, 200, 200, t, false);
           const auto = iAuto(),
@@ -1065,31 +1076,34 @@ SCENES.push(
           });
           msg =
             V.flash > 0
-              ? 'FIN DE LA PARTIDA'
+              ? tr('mc.over')
               : !V.playing
                 ? A.fichas < price('invasores')
                   ? auto
-                    ? 'NURIA ESPERA\nFICHAS'
-                    : `FALTAN FICHAS (${price('invasores')})`
+                    ? tr('mc.waits', { who: 'NURIA' })
+                    : tr('mc.need', { n: price('invasores') })
                   : ((t / 500) | 0) % 2
-                    ? 'INSERTA FICHA'
+                    ? tr('mc.insert')
                     : ' '
                 : !auto && V.paused
-                  ? 'PAUSA'
+                  ? tr('mc.paused')
                   : '';
           s.set(s.L, [
-            ['OLEADA', V.playing ? V.wave : '-'],
-            ['VIDAS', V.playing ? Math.max(0, V.lives) : '-'],
-            (n => (V.playing ? ['DUREZA', n, n > 1 ? 'GOLPES' : 'GOLPE'] : ['DUREZA', '-']))(
+            [tr('pn.oleada'), V.playing ? V.wave : '-'],
+            [tr('pn.vidas'), V.playing ? Math.max(0, V.lives) : '-'],
+            (n =>
+              V.playing ? [tr('pn.dureza'), n, tr(n > 1 ? 'pn.hits' : 'pn.hit')] : [tr('pn.dureza'), '-'])(
               Math.ceil((V.hp || 1) / (1 + il('dmg'))),
             ),
           ]);
           s.set(s.R, [
-            ['FICHAS', fmt(A.fichas)],
-            ['TIQUES/S', fmtR(rateOf('invasores'))],
+            [tr('pn.fichas'), fmt(A.fichas)],
+            [tr('pn.tiques_s'), fmtR(rateOf('invasores'))],
           ]);
           s.emp.setVisible(!!A.hired.invasores);
-          s.empT.setVisible(!!A.hired.invasores).setText(auto ? 'NURIA JUEGA' : 'NURIA MIRA');
+          s.empT
+            .setVisible(!!A.hired.invasores)
+            .setText(tr(auto ? 'emp.plays' : 'emp.watches', { who: 'NURIA' }));
         } else if (s.id === 'serpiente') {
           drawSnake(g, 140, 40, 200, 200, t, false);
           const auto = sAuto();
@@ -1099,30 +1113,32 @@ SCENES.push(
               : !G.playing
                 ? A.fichas < price('serpiente')
                   ? auto
-                    ? 'LUCÍA ESPERA\nFICHAS'
-                    : 'SIN FICHAS'
-                  : (G.died ? '¡TE HAS MORDIDO!\n' : '') + (((t / 500) | 0) % 2 ? 'INSERTA FICHA' : ' ')
+                    ? tr('mc.waits', { who: 'LUCÍA' })
+                    : tr('mc.noTokens')
+                  : (G.died ? tr('mc.bit') : '') + (((t / 500) | 0) % 2 ? tr('mc.insert') : ' ')
                 : !auto && G.paused
-                  ? 'PAUSA'
+                  ? tr('mc.paused')
                   : '';
           s.set(s.L, [
-            ['LARGO', G.snake.length],
-            ['RÉCORD', S.best],
+            [tr('pn.largo'), G.snake.length],
+            [tr('pn.record'), S.best],
             sl('lizard')
-              ? ['VIDAS', G.playing ? G.lives : sl('lizard')]
+              ? [tr('pn.vidas'), G.playing ? G.lives : sl('lizard')]
               : sl('streak')
                 ? [
-                    'RACHA',
+                    tr('pn.racha'),
                     '×' + (1 + 0.1 * sl('streak') * Math.min(G.streak || 0, 10)).toFixed(1).replace('.', ','),
                   ]
-                : ['MONEDAS', fmt(S.coins)],
+                : [tr('pn.monedas'), fmt(S.coins)],
           ]);
           s.set(s.R, [
-            ['FICHAS', fmt(A.fichas)],
-            ['TIQUES/S', fmtR(rateOf('serpiente'))],
+            [tr('pn.fichas'), fmt(A.fichas)],
+            [tr('pn.tiques_s'), fmtR(rateOf('serpiente'))],
           ]);
           s.emp.setVisible(!!A.hired.serpiente);
-          s.empT.setVisible(!!A.hired.serpiente).setText(auto ? 'LUCÍA JUEGA' : 'LUCÍA MIRA');
+          s.empT
+            .setVisible(!!A.hired.serpiente)
+            .setText(tr(auto ? 'emp.plays' : 'emp.watches', { who: 'LUCÍA' }));
         } else {
           const b = kMain(),
             q = s.boardGeo();
@@ -1134,18 +1150,18 @@ SCENES.push(
               : !b.playing
                 ? A.fichas < price('bloques')
                   ? auto
-                    ? 'DANI ESPERA\nFICHAS'
-                    : 'SIN FICHAS'
+                    ? tr('mc.waits', { who: 'DANI' })
+                    : tr('mc.noTokens')
                   : ((t / 500) | 0) % 2
-                    ? 'INSERTA\nFICHA'
+                    ? tr('mc.insert2')
                     : ' '
                 : !auto && kpaused
-                  ? 'PAUSA'
+                  ? tr('mc.paused')
                   : '';
           s.set(s.L, [
-            ['SIGUIENTE', ''],
-            ['PARTIDA', fmt(b.score)],
-            ['RÉCORD', fmt(K.best)],
+            [tr('pn.siguiente'), ''],
+            [tr('pn.partida'), fmt(b.score)],
+            [tr('pn.record'), fmt(K.best)],
           ]);
           const nm = ROTS[b.next][0];
           nm.forEach((row, r) =>
@@ -1158,7 +1174,7 @@ SCENES.push(
           const ex = boards.length > 1 ? boards : [];
           if (ex.length) {
             s.set(s.R, [
-              ['TIQUES/S', fmtR(rateOf('bloques'))],
+              [tr('pn.tiques_s'), fmtR(rateOf('bloques'))],
               ['', ''],
             ]);
             ex.forEach((bb, i) => {
@@ -1171,12 +1187,12 @@ SCENES.push(
             });
           } else
             s.set(s.R, [
-              ['FICHAS', fmt(A.fichas)],
-              ['TIQUES/S', fmtR(rateOf('bloques'))],
+              [tr('pn.fichas'), fmt(A.fichas)],
+              [tr('pn.tiques_s'), fmtR(rateOf('bloques'))],
             ]);
           s.coinI.setVisible(!ex.length);
           s.emp.setVisible(kHired());
-          s.empT.setVisible(kHired()).setText(auto ? 'DANI JUEGA' : 'DANI MIRA');
+          s.empT.setVisible(kHired()).setText(tr(auto ? 'emp.plays' : 'emp.watches', { who: 'DANI' }));
         }
         s.ov.setText(msg);
         s.ovb.clear();

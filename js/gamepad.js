@@ -148,7 +148,7 @@ function gpRelease() {
 }
 addEventListener('gamepadconnected', () => {
   document.body.classList.add('padmode');
-  toast('Mando conectado. Pulsa Start para ver los ajustes y los controles.');
+  toast(tr('pad.connected'));
 });
 addEventListener('keydown', e => {
   if (e.isTrusted) document.body.classList.remove('padmode');

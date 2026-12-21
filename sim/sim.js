@@ -2,7 +2,7 @@
 // Uso: node sim.js [minutos] [override.js]
 const fs=require('fs');
 // Carga solo la lógica del juego (sin Phaser ni interfaz), en el mismo orden que index.html.
-const LOGIC_FILES=['util','sprites','state','machines/serpiente','machines/bloques','machines/invasores','machines/comecocos','machines/carretera','machines/motocross','loop'];
+const LOGIC_FILES=['i18n','lang/es','lang/en','util','sprites','state','machines/serpiente','machines/bloques','machines/invasores','machines/comecocos','machines/carretera','machines/motocross','loop'];
 const logic=LOGIC_FILES.map(f=>fs.readFileSync(__dirname+'/../js/'+f+'.js','utf8')).join('\n');
 const MIN=+(process.argv[2]||180);
 const OV=process.argv[3]?fs.readFileSync(process.argv[3],'utf8'):'';
@@ -80,8 +80,8 @@ console.log('\\nRESUMEN CADA 10 MIN');for(const r of rows)console.log(r);
 console.log('\\nPREMIOS',JSON.stringify(A.prize),'MEJORAS S',JSON.stringify(S.up),'MEJORAS K',JSON.stringify(K.up),'MEJORAS C',JSON.stringify(C.up),'I',JSON.stringify(I.up),'cocos',fmt(C.pts),'tiq',fmt(A.tiques));
 `;
 const doc={getElementById:()=>({classList:{remove(){},add(){}},offsetWidth:0,textContent:'',style:{}})};
-const f=new Function('document','performance','Date','setTimeout','clearTimeout','Phaser',
+const f=new Function('document','performance','Date','setTimeout','clearTimeout','Phaser','navigator',
  `let T=0;performance.now=()=>T;Date.now=()=>1e12+T;{${logic}\n${bot}}`);
 const t0=process.hrtime.bigint();
-f(doc,{now:()=>0},{now:()=>0},()=>0,()=>0,{});
+f(doc,{now:()=>0},{now:()=>0},()=>0,()=>0,{},{languages:['es']}); // el simulador habla en español
 console.log('\n(simulado en',Number(process.hrtime.bigint()-t0)/1e9|0,'s)');

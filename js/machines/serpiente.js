@@ -3,91 +3,80 @@
 const UP = [
   {
     id: 'juice',
-    n: 'Fruta jugosa',
+    n: tr('up.s.juice.n'),
     s: 'juice',
-    d: l => `+1 moneda base por fruta (ahora ${1 + l})`,
+    d: l => tr('up.s.juice.d', { n: 1 + l }),
     b: 10,
     g: 2.99,
     max: 12,
   },
   {
     id: 'tail',
-    n: 'Cola dorada',
+    n: tr('up.s.tail.n'),
     s: 'tail',
-    d: l =>
-      l
-        ? `Cada segmento, hasta 40, suma +${3 * l} % al valor de la fruta (siguiente: +${3 * (l + 1)} %)`
-        : 'Cuanto más larga la serpiente, más vale cada fruta: +3 % por segmento, hasta 40',
+    d: l => tr(l ? 'up.s.tail.d' : 'up.s.tail.d0', { now: 3 * l, next: 3 * (l + 1) }),
     b: 40,
     g: 3.91,
     max: 10,
   },
   {
     id: 'streak',
-    n: 'Racha',
+    n: tr('up.s.streak.n'),
     s: 'combo',
-    d: l =>
-      l
-        ? `Cada fruta comida seguida (en menos de 30 pasos) suma +${10 * l} %, hasta 10 seguidas`
-        : 'Las frutas comidas seguidas valen más',
+    d: l => tr(l ? 'up.s.streak.d' : 'up.s.streak.d0', { n: 10 * l }),
     b: 40,
     g: 4.36,
     max: 5,
   },
   {
     id: 'gold',
-    n: 'Fruta dorada',
+    n: tr('up.s.gold.n'),
     s: 'gold',
-    d: l =>
-      l
-        ? `El ${3 * l} % de las frutas salen doradas y valen ×${4 + l} (siguiente: ${3 * (l + 1)} % y ×${5 + l})`
-        : 'Empiezan a salir frutas doradas que valen ×5',
+    d: l => tr(l ? 'up.s.gold.d' : 'up.s.gold.d0', { p: 3 * l, x: 4 + l, p2: 3 * (l + 1), x2: 5 + l }),
     b: 80,
     g: 5.18,
     max: 5,
   },
   {
     id: 'fruits',
-    n: 'Huerto',
+    n: tr('up.s.fruits.n'),
     s: 'fruits',
-    d: l =>
-      l
-        ? `${1 + l} frutas en pantalla y hasta ${l} ${l > 1 ? 'fichas sueltas' : 'ficha suelta'} por partida (siguiente: ${2 + l} y ${l + 1})`
-        : 'Una fruta más en pantalla y, de vez en cuando, una ficha suelta para comerte',
+    d: l => tr(l ? 'up.s.fruits.d' : 'up.s.fruits.d0', { f: 1 + l, n: l }),
     b: 80,
     g: 6.9,
     max: 5,
   },
   {
     id: 'lizard',
-    n: 'Cola de lagartija',
+    n: tr('up.s.lizard.n'),
     s: 'lizard',
-    d: l =>
-      l
-        ? `Te salva ${l} ${l > 1 ? 'veces' : 'vez'} por partida: al morderte pierdes la cola, no la partida`
-        : 'Al morderte pierdes la cola en vez de la partida (una vez por partida)',
+    d: l => tr(l ? 'up.s.lizard.d' : 'up.s.lizard.d0', { n: l }),
     b: 250,
     g: 10.35,
     max: 3,
   },
   {
     id: 'size',
-    n: 'Pantalla grande',
+    n: tr('up.s.size.n'),
     s: 'size',
-    d: l =>
-      `Tablero de ${17 + 2 * l}×${17 + 2 * l}: partidas más largas, pero cada una cuesta ${2 + l} fichas`,
+    d: l => tr('up.s.size.d', { n: 17 + 2 * l, c: 2 + l }),
     b: 2000,
     g: 13.81,
     max: 4,
   },
   {
     id: 'exp',
-    n: 'Experiencia de Lucía',
+    n: tr('up.s.exp.n'),
     s: 'brain',
     need: 1,
     emp: 1,
     d: l =>
-      `Lucía da un paso cada ${Math.round(lucMs(l))} ms y se despista el ${BAL.sErr[l]} % (siguiente: ${Math.round(lucMs(l + 1))} ms y ${BAL.sErr[l + 1]} %)`,
+      tr('up.s.exp.d', {
+        ms: Math.round(lucMs(l)),
+        e: BAL.sErr[l],
+        ms2: Math.round(lucMs(l + 1)),
+        e2: BAL.sErr[l + 1],
+      }),
     b: 150,
     g: 5.75,
     max: 5,
@@ -108,7 +97,7 @@ function known(id) {
 }
 const mN = m => (known(m.id) ? m.n : '???');
 function hireLock(id) {
-  return A.owned[id] ? '' : 'Primero abre esta máquina';
+  return A.owned[id] ? '' : tr('lock.openFirst');
 }
 const keepEmp = (up, defs) => {
   const o = {};
@@ -285,13 +274,11 @@ function sTick() {
       S.fulls = (S.fulls || 0) + 1;
       while (S.scales < BAL.presCap && S.fulls >= scaleNeed(S.scales + 1)) {
         S.scales++;
-        bus.emit('badge', 'serpiente', 'ESCAMA');
+        bus.emit('badge', 'serpiente', tr('badge.serpiente'));
       }
       earnT('serpiente', jt, sAuto());
       bus.emit('jackpot', jt * tMult() * (sAuto() ? share() : 1));
-      toast(
-        `Uróboros: ¡la serpiente se ha mordido la cola! Súper premio: +${fmt(jt * tMult() * (sAuto() ? share() : 1))} tiques y +10 fichas`,
-      );
+      toast(tr('s.jackpot', { v: fmt(jt * tMult() * (sAuto() ? share() : 1)) }));
       const keep = G.lives;
       newSnake();
       G.lives = keep;
@@ -322,7 +309,7 @@ function sStart() {
 function sInsert() {
   if (G.playing || G.flash > 0) return;
   if (!spendFicha('serpiente')) {
-    toast('No te quedan fichas. Espera a la caja o a Don Paco.');
+    toast(tr('noTokens'));
     return;
   }
   sStart();

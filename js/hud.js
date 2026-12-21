@@ -35,7 +35,11 @@ function openMenu(tab) {
   for (const s of document.querySelectorAll('.msec')) s.hidden = s !== menuSec();
   $('menu').hidden = $('scrim').hidden = false;
   $('menuT').textContent =
-    kind === 'ajustes' ? 'Ajustes' : view === 'salon' ? 'Salón' : MA.find(m => m.id === view).n;
+    kind === 'ajustes'
+      ? tr('menu.settings')
+      : view === 'salon'
+        ? tr('menu.salon')
+        : MA.find(m => m.id === view).n;
   buildTabs();
   play('whoosh');
   ui(true);
@@ -65,7 +69,7 @@ function buildTabs() {
         tabs
           .map(
             t =>
-              `<button role="tab" data-t="${t.dataset.tab}" aria-selected="${t.dataset.tab === cur}">${t.dataset.label}</button>`,
+              `<button role="tab" data-t="${t.dataset.tab}" aria-selected="${t.dataset.tab === cur}">${tr(t.dataset.label)}</button>`,
           )
           .join('') +
         '<i class="gp">RB</i>'
@@ -253,12 +257,12 @@ addEventListener('pointerdown', e => {
 
 // ================= avisos, objetivo, pantalla completa y ajustes =================
 const BANK = {
-  serpiente: () => [S.coins, 'monedas'],
-  bloques: () => [K.pts, 'puntos'],
-  invasores: () => [I.pts, 'estrellas'],
-  come: () => [C.pts, 'cocos'],
-  carretera: () => [RD.pts, 'pesetas'],
-  moto: () => [MO.pts, 'puntos'],
+  serpiente: () => [S.coins, tr('cur.serpiente')],
+  bloques: () => [K.pts, tr('cur.bloques')],
+  invasores: () => [I.pts, tr('cur.invasores')],
+  come: () => [C.pts, tr('cur.come')],
+  carretera: () => [RD.pts, tr('cur.carretera')],
+  moto: () => [MO.pts, tr('cur.moto')],
 };
 const SHOPS = { premios: 'prizes', personal: 'staff', maquinas: 'machines' };
 function hudUI() {
@@ -281,10 +285,12 @@ function hudUI() {
   const tn = A.own ? arcadeName() : sharedName || "Paco's Arcade";
   if ($('nameH').textContent !== tn) $('nameH').textContent = tn;
   const tt = A.own
-    ? 'Este salón es tuyo y lleva el nombre que le pusiste.'
+    ? tr('name.ownInfo')
     : sharedName
-      ? `Así lo bautizó el último jugador que llegó al final del juego${sharedSince > 0 ? `, hace ${fmtDur(Date.now() - sharedSince).toLowerCase()}` : ''}. ¿Serás tú el próximo?`
-      : 'Don Paco lleva cuarenta años al frente de este salón.';
+      ? tr('name.sharedInfo', {
+          ago: sharedSince > 0 ? tr('name.ago', { d: fmtDur(Date.now() - sharedSince).toLowerCase() }) : '',
+        })
+      : tr('name.pacoInfo');
   if ($('nameInfo').textContent !== tt) $('nameInfo').textContent = tt;
   $('ownBtns').hidden = !A.own;
 }
@@ -328,16 +334,11 @@ function showIntro() {
   box.setAttribute('aria-modal', 'true');
   box.setAttribute('aria-labelledby', 'introT');
   box.innerHTML = `<form>
-    <div class="ihead">${svgIco('paco', '#2a1219')}<div><h3 id="introT">¡Pasa, pasa!</h3>
-    <p>Soy Don Paco y este es mi salón. Te cuento cómo va esto:</p></div></div>
-    <ol>
-      <li><b>Juega en las máquinas.</b> Cada partida cuesta fichas y, según lo bien que lo hagas, la máquina suelta <b>tiques</b>.</li>
-      <li><b>Cuida tus fichas.</b> La caja suelta alguna de vez en cuando, pero no las malgastes.</li>
-      <li><b>Mejora cada máquina</b> con lo que ganas en ella: monedas, puntos, estrellas… Busca el botón <i>Mejoras</i>.</li>
-      <li><b>Gasta los tiques en el salón:</b> premios de mi mostrador que lo mejoran todo (<i>Premios</i>), empleados que juegan por ti aunque estés en otra máquina (<i>Personal</i>) y máquinas nuevas que dan muchos más tiques (<i>Máquinas</i>).</li>
-    </ol>
-    <p class="tip2">Si no sabes qué hacer, mira el <b>objetivo</b> de arriba.</p>
-    <button class="btn gold"><i class="gp a">A</i>¡A jugar!</button></form>`;
+    <div class="ihead">${svgIco('paco', '#2a1219')}<div><h3 id="introT">${tr('intro.t')}</h3>
+    <p>${tr('intro.p')}</p></div></div>
+    <ol>${[1, 2, 3, 4].map(i => `<li>${tr('intro.' + i)}</li>`).join('')}</ol>
+    <p class="tip2">${tr('intro.tip')}</p>
+    <button class="btn gold"><i class="gp a">A</i>${tr('intro.go')}</button></form>`;
   document.body.appendChild(box);
   const btn = box.querySelector('button');
   const close = e => {
@@ -356,6 +357,15 @@ function showIntro() {
   setTimeout(() => btn.focus(), 50);
 }
 $('bIntro').onclick = showIntro;
+// Idiomas: un botón por idioma; el actual va marcado. Cambiar recarga la página.
+$('langBtns').innerHTML = LANG_LIST.map(
+  l =>
+    `<button class="tg" data-lang="${l}" lang="${l}"${l === LANG ? ' aria-pressed="true"' : ''}><span>${LANG_NAMES[l]}</span></button>`,
+).join('');
+for (const b of $('langBtns').querySelectorAll('button'))
+  b.onclick = () => {
+    if (b.dataset.lang !== LANG) setLang(b.dataset.lang);
+  };
 
 // ================= la oferta de Don Paco =================
 // Cuando tienes el Peluche gigante, Don Paco te ofrece el salón (bocadillo sobre él en el salón).
@@ -371,12 +381,12 @@ function showOffer() {
   box.setAttribute('aria-modal', 'true');
   box.setAttribute('aria-labelledby', 'offerT');
   box.innerHTML = `<form>
-    <div class="ihead">${svgIco('paco', '#2a1219')}<div><h3 id="offerT">Oye, chaval…</h3>
-    <p>«Llevo cuarenta años detrás de este mostrador y ya me toca descansar. Me quiero jubilar. ¿Me compras el salón?»</p></div></div>
-    <p class="price">${fmt(BAL.final)} tiques</p>
+    <div class="ihead">${svgIco('paco', '#2a1219')}<div><h3 id="offerT">${tr('offer.t')}</h3>
+    <p>${tr('offer.p')}</p></div></div>
+    <p class="price">${tr('offer.price', { n: fmt(BAL.final) })}</p>
     <div class="row">
-      <button class="btn gold" data-buy ${can ? '' : 'disabled'}><i class="gp a">A</i>${can ? 'Comprar el salón' : `Te faltan ${fmt(BAL.final - A.tiques)} tiques`}</button>
-      <button class="btn" type="button" data-close><i class="gp b">B</i>Ahora no</button>
+      <button class="btn gold" data-buy ${can ? '' : 'disabled'}><i class="gp a">A</i>${can ? tr('offer.buy') : tr('offer.short', { n: fmt(BAL.final - A.tiques) })}</button>
+      <button class="btn" type="button" data-close><i class="gp b">B</i>${tr('offer.no')}</button>
     </div></form>`;
   document.body.appendChild(box);
   const ret = document.activeElement;
