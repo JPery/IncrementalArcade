@@ -918,7 +918,11 @@ SCENES.push(
           s.set(s.L, [
             ['VUELTA', MX.playing ? MX.lap : '-'],
             ['CASCOS', MX.playing ? Math.max(0, MX.lives) : '-'],
-            ['RACHA', MX.playing ? `${MX.streak || 0} (×${streakPts().toFixed(1).replace('.', ',')})` : '-'],
+            [
+              'RACHA',
+              MX.playing ? MX.streak || 0 : '-',
+              MX.playing ? '×' + streakPts().toFixed(1).replace('.', ',') : '',
+            ],
           ]);
           s.set(s.R, [
             ['FICHAS', fmt(A.fichas)],
@@ -1138,10 +1142,15 @@ SCENES.push(
           s.ovb.fillStyle(0x000000, 0.7).fillRect(240 - w / 2, 140 - h / 2, w, h);
         }
       }
+      // Rellena los paneles laterales: [título, valor] o [título, valor, detalle]. El detalle (p. ej. «×1,7»)
+      // va en letra pequeña a la derecha del valor, para que quepa en el panel.
       set(arr, vals) {
         arr.forEach((o, i) => {
-          o.k.setText(vals[i][0]);
-          o.v.setText(String(vals[i][1]));
+          const [k, v, sub] = vals[i];
+          o.k.setText(k);
+          o.v.setText(String(v));
+          if (!o.s) o.s = this.add.text(0, 0, '', { ...FONT, color: '#f2c14e' });
+          o.s.setText(sub || '').setPosition(o.v.x + o.v.width + 4, o.v.y + 6);
         });
       }
     },
