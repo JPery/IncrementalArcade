@@ -897,23 +897,24 @@ bus.on('eat', f => {
   if (here('serpiente')) play(f.g ? 'gold' : 'eat');
 });
 bus.on('lines', (bi, rows) => {
-  if (here('bloques')) bi === 0 ? play('line', rows.length) : play('far');
+  if (here('bloques')) bi === kSel ? play('line', rows.length) : play('far');
 });
 bus.on('tq', id => {
   if (view === 'salon' || here(id)) play('ticket');
 });
 bus.on('insert', (id, bi) => {
-  if (view === 'salon' || (here(id) && !bi)) play('coin');
+  if (view === 'salon' || (here(id) && !(id === 'bloques' ? bi !== kSel : bi))) play('coin');
 });
 bus.on('over', (id, bi) => {
-  if (here(id) && !bi) play('die');
+  if (here(id) && !(id === 'bloques' ? bi !== kSel : bi)) play('die');
 });
 bus.on('free', id => {
   if (here(id) || view === 'salon') play('free');
 });
 bus.on('caja', () => play('caja'));
+bus.on('kswitch', () => play('whoosh'));
 bus.on('kjack', (bi, kind, v, f) => {
-  if (!here('bloques') || bi) return;
+  if (!here('bloques') || bi !== kSel) return;
   play('big');
   if (kind === 'clean') {
     setTimeout(() => play('gift'), 650);
@@ -1025,5 +1026,5 @@ bus.on('cut', () => {
   if (here('serpiente')) play('rot');
 });
 bus.on('fichaPick', (id, bi) => {
-  if (here(id) && !bi) play('coin');
+  if (here(id) && !(id === 'bloques' ? bi !== kSel : bi)) play('coin');
 });

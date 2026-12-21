@@ -302,7 +302,7 @@ SCENES.push(
                     ? WG.playing || WG.flash > 0
                     : o.m.id === 'moto'
                       ? MX.playing || MX.flash > 0
-                      : boards[0] && (boards[0].playing || boards[0].flash > 0);
+                      : kMain() && (kMain().playing || kMain().flash > 0);
           o.fi.setVisible(!play && ((t / 450) | 0) % 2 === 0).setY(sy + 14);
           if (play) {
             if (o.m.id === 'serpiente') drawSnake(g, sx, sy, 32, 28, t, true);
@@ -310,7 +310,7 @@ SCENES.push(
             else if (o.m.id === 'come') drawCome(g, sx, sy, 32, 28, t, true);
             else if (o.m.id === 'carretera') drawRoad(g, sx, sy, 32, 28, t, true);
             else if (o.m.id === 'moto') drawMoto(g, sx, sy, 32, 28, t, true);
-            else drawBoard(g, boards[0], sx, sy, 32, 28, false, true, t);
+            else drawBoard(g, kMain(), sx, sy, 32, 28, false, true, t);
           }
           const h = !!A.hired[o.m.id];
           o.emp.setVisible(h || !!s.cine);

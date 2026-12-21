@@ -121,7 +121,8 @@ function gpLoop(now) {
   }
   if (down('X')) $('cEmp') && !$('cEmp').disabled && $('cEmp').click();
   if (down('SEL')) $('cPau') && !$('cPau').disabled && $('cPau').click();
-  if (down('A')) gpKey('keydown', view === 'bloques' && boards[0] && boards[0].playing ? 'ArrowUp' : 'Enter');
+  if (view === 'bloques' && (down('LB') || down('RB'))) kSwitch(down('LB') ? -1 : 1);
+  if (down('A')) gpKey('keydown', view === 'bloques' && kMain() && kMain().playing ? 'ArrowUp' : 'Enter');
   const m = GP_MAP[view];
   if (!m) return;
   for (const [k, key] of Object.entries(m.tap || {})) if (down(k)) gpKey('keydown', key);

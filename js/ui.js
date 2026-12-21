@@ -179,7 +179,7 @@ function claimGift() {
 }
 function pauseManual() {
   if (view === 'serpiente' && G.playing && !sAuto()) G.paused = true;
-  else if (view === 'bloques' && boards[0] && boards[0].playing && !isAI(boards[0])) kpaused = true;
+  else if (view === 'bloques' && kMain() && kMain().playing && !isAI(kMain())) kpaused = true;
   else if (view === 'invasores' && V.playing && !iAuto()) {
     V.paused = true;
     iKeys.l = iKeys.r = 0;
@@ -476,11 +476,11 @@ const CTL = {
     hired: () => kHired(),
     emp: () => {
       K.autoOn = !K.autoOn;
-      boards[0].plan = null;
+      kMain().plan = null;
       if (!K.autoOn) kpaused = true;
     },
     pause: () => {
-      if (!isAI(boards[0])) kpaused = !kpaused;
+      if (!isAI(kMain())) kpaused = !kpaused;
     },
     pad: `<div class="pad keys"><button class="u" data-a="rot" aria-label="Girar">⟳</button><button class="x" data-a="drop" aria-label="Soltar">⤓</button><button class="l" data-a="l" aria-label="Izquierda">◀</button><button class="d" data-a="down" aria-label="Bajar">▼</button><button class="r" data-a="r" aria-label="Derecha">▶</button></div>`,
     tap: a => kAct(a),
@@ -790,7 +790,7 @@ function ui(full) {
               : mo
                 ? A.hired.moto
                 : kHired(),
-      on = sn ? sAuto() : iv ? iAuto() : cv ? cAuto() : rv ? rAuto() : mo ? mAuto() : isAI(boards[0]),
+      on = sn ? sAuto() : iv ? iAuto() : cv ? cAuto() : rv ? rAuto() : mo ? mAuto() : isAI(kMain()),
       who = sn ? 'Lucía' : iv ? 'Nuria' : cv ? 'Marta' : rv ? 'Óscar' : mo ? 'Toni' : 'Dani';
     const e = $('cEmp');
     e.disabled = !h;
@@ -806,7 +806,7 @@ function ui(full) {
             ? WG.playing
             : mo
               ? MX.playing
-              : boards[0].playing;
+              : kMain().playing;
     const pr = price(view);
     $('cIns').disabled = !!playing || on || A.fichas < pr;
     $('cIns').lastChild.textContent =

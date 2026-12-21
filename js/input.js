@@ -7,7 +7,7 @@ function route() {
       ? h
       : 'salon';
   if (view === 'serpiente' && v !== 'serpiente' && G.playing && !sAuto()) G.paused = true;
-  if (view === 'bloques' && v !== 'bloques' && boards[0] && !isAI(boards[0])) kpaused = true;
+  if (view === 'bloques' && v !== 'bloques' && kMain() && !isAI(kMain())) kpaused = true;
   if (view === 'invasores' && v !== 'invasores' && V.playing && !iAuto()) V.paused = true;
   if (view === 'come' && v !== 'come' && Z.playing && !cAuto()) Z.paused = true;
   if (view === 'carretera' && v !== 'carretera' && WG.playing && !rAuto()) WG.paused = true;
@@ -166,12 +166,14 @@ addEventListener('keydown', e => {
     }[e.key];
     if (a) {
       e.preventDefault();
-      const cu = boards[0] && boards[0].cur;
+      const cu = kMain() && kMain().cur;
       if (!e.repeat) kHold = cu;
       else if (a !== 'l' && a !== 'r' && (a !== 'down' || cu !== kHold)) return;
       kAct(a);
     } else if (e.key === 'p' || e.key === 'P') {
-      if (!isAI(boards[0])) kpaused = !kpaused;
+      if (!isAI(kMain())) kpaused = !kpaused;
+    } else if (e.key === 'q' || e.key === 'Q' || e.key === 'r' || e.key === 'R') {
+      kSwitch(e.key === 'q' || e.key === 'Q' ? -1 : 1);
     } else return;
     ui();
   }

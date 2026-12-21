@@ -110,12 +110,24 @@ const KU = [
 let K,
   boards = [],
   kpaused = false,
-  kHold = null;
+  kHold = null,
+  kSel = 0; // tablero que se ve en grande y que manejas tú (los demás los juega la máquina)
 const kFresh = () => ({ pts: 0, run: 0, total: 0, gems: 0, best: 0, autoOn: true, up: {} });
 const kl = id => K.up[id] || 0;
 const lineVal = () => 3 * (1 + kl('val')) * (6 + kl('width')) * (1 + 0.5 * K.gems);
 const kHired = () => !!A.hired.bloques;
-const isAI = b => b.i > 0 || (kHired() && K.autoOn);
+const kMain = () => boards[kSel] || boards[0];
+const isAI = b => b !== kMain() || (kHired() && K.autoOn);
+// Cambiar de tablero (Q y R, LB y RB, o tocando uno pequeño). El que dejas sigue jugando solo.
+function kSwitch(d, to) {
+  if (boards.length < 2) return;
+  kSel = to != null ? to : (kSel + d + boards.length) % boards.length;
+  kpaused = false;
+  kHold = null;
+  const b = kMain();
+  if (!isAI(b)) b.plan = null;
+  bus.emit('kswitch', kSel);
+}
 function mk(i) {
   const w = 6 + kl('width'),
     h = 14 + kl('width');
@@ -368,7 +380,7 @@ function kUpd(b, dt) {
   }
 }
 function kAct(a) {
-  let b = boards[0];
+  let b = kMain();
   if (kHired() && K.autoOn) {
     K.autoOn = false;
     b.plan = null;
