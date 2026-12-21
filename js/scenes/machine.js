@@ -909,7 +909,7 @@ SCENES.push(
           s.set(s.L, [
             ['TRAMO', WG.playing ? WG.tramo : '-'],
             ['GASOLINA', WG.playing ? Math.round(WG.fuel) + ' %' : '-'],
-            ['VELOCIDAD', WG.playing ? Math.round(WG.v * 3.6) + ' KM/H' : '-'],
+            ['VELOCIDAD', WG.playing ? Math.round(WG.v * 3.6) : '-', WG.playing ? 'KM/H' : ''],
           ]);
           s.set(s.R, [
             ['FICHAS', fmt(A.fichas)],
@@ -1022,7 +1022,7 @@ SCENES.push(
           s.set(s.L, [
             ['LABERINTO', Z.playing ? Z.level : '-'],
             ['VIDAS', Z.playing ? Math.max(0, Z.lives) : '-'],
-            ['QUEDAN', Z.playing ? Z.left + ' COCOS' : '-'],
+            ['QUEDAN', Z.playing ? Z.left : '-', Z.playing ? 'COCOS' : ''],
           ]);
           s.set(s.R, [
             ['FICHAS', fmt(A.fichas)],
@@ -1080,12 +1080,9 @@ SCENES.push(
           s.set(s.L, [
             ['OLEADA', V.playing ? V.wave : '-'],
             ['VIDAS', V.playing ? Math.max(0, V.lives) : '-'],
-            [
-              'DUREZA',
-              V.playing
-                ? (n => `${n} ${n > 1 ? 'GOLPES' : 'GOLPE'}`)(Math.ceil((V.hp || 1) / (1 + il('dmg'))))
-                : '-',
-            ],
+            (n => (V.playing ? ['DUREZA', n, n > 1 ? 'GOLPES' : 'GOLPE'] : ['DUREZA', '-']))(
+              Math.ceil((V.hp || 1) / (1 + il('dmg'))),
+            ),
           ]);
           s.set(s.R, [
             ['FICHAS', fmt(A.fichas)],
