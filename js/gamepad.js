@@ -89,7 +89,10 @@ function gpLoop(now) {
       ['l', -1],
       ['r', 1],
     ])
-      if (rep(k, 200, 60)) menuSlide(d);
+      // ← → cambian de pestaña; sobre un control de volumen, lo mueven.
+      if (MENU.foc && MENU.foc.type === 'range') {
+        if (rep(k, 200, 60)) menuSlide(d);
+      } else if (down(k)) switchTab(d);
     return;
   }
   if (down('ST')) return openMenu('ajustes');

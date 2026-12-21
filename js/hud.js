@@ -195,8 +195,16 @@ function hudKey(e) {
       HUD.keys = true;
       e.preventDefault();
       menuFocus(k === 'ArrowDown' ? 1 : -1);
-    } else if ((k === 'ArrowLeft' || k === 'ArrowRight') && MENU.foc && MENU.foc.type === 'range') {
-      if (!e.isTrusted) menuSlide(k === 'ArrowRight' ? 1 : -1);
+    } else if (k === 'ArrowLeft' || k === 'ArrowRight') {
+      // ← → cambian de pestaña (Premios, Personal, Máquinas…); en un control de volumen, lo mueven.
+      HUD.keys = true;
+      const d = k === 'ArrowRight' ? 1 : -1;
+      if (MENU.foc && MENU.foc.type === 'range') {
+        if (!e.isTrusted) menuSlide(d);
+      } else {
+        e.preventDefault();
+        switchTab(d);
+      }
     } else if ((k === 'Enter' || k === ' ') && MENU.foc && document.activeElement !== MENU.foc) {
       e.preventDefault();
       menuPress();
