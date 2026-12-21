@@ -1,4 +1,4 @@
-// Guardado en localStorage y arranque de la partida (incluye lo ganado mientras no estabas).
+// Guardado en localStorage y arranque de la partida. Con la web cerrada no se gana nada.
 // ================= guardado =================
 const KEY = 'salon-recreativo-v2';
 function save() {
@@ -46,24 +46,7 @@ function start(data) {
   }
   newSnake();
   build();
-  if (d) {
-    const sec = Math.min(8 * 3600, (Date.now() - (A.saved || Date.now())) / 1000);
-    if (sec > 30) {
-      const nf = Math.floor((sec * 1000) / cajaMs()),
-        nt = A.hired.serpiente || A.hired.bloques ? A.rateT * sec * 0.5 : 0;
-      A.fichas += nf;
-      A.tiques += nt;
-      A.totalT += nt;
-      if (nf || nt >= 1)
-        setTimeout(
-          () =>
-            toast(
-              `Mientras no estabas: +${fmt(nf)} fichas de la caja${nt >= 1 ? ` y +${fmt(nt)} tiques de tus empleados` : ''}`,
-            ),
-          1200,
-        );
-    }
-  }
+  // Con la web cerrada no se gana nada: ni tiques ni fichas. El salón solo funciona mientras juegas.
   initUI();
   route();
   loadSharedName();
