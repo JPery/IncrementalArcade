@@ -108,6 +108,7 @@ function rStart() {
     eT: 0,
     tx: 2,
     brake: 0,
+    follow: 0,
     lastTx: null,
   });
   bus.emit('insert', 'carretera');
@@ -130,54 +131,104 @@ function rEarn(v) {
   RD.total += v;
   earnT('carretera', tq(BAL.rRatio, v), rAuto());
 }
+// Piloto automático de Óscar. Cada poco elige carril: el que tenga más tiempo libre por delante,
+// sin cruzarse con nadie al cambiar, y con premio si hay bidón o bolsa. Si está encerrado, no frena en seco:
+// se pone a la velocidad del coche de delante. Con experiencia reacciona antes y deja más margen.
 function rPilot(dt) {
   WG.eT -= dt;
   if (WG.eT <= 0) {
-    WG.eT = Math.max(50, 150 / (1 + 0.2 * rl_('exp')));
+    const ex = rl_('exp');
+    WG.eT = Math.max(50, 150 / (1 + 0.2 * ex));
     const x = WG.x,
-      d = WG.d;
-    if (Math.random() * 100 < rErr[Math.min(5, rl_('exp'))] * 2.5) {
+      d = WG.d,
+      v = WG.v,
+      side = 2.6 * (1 + 0.1 * ex), // carriles por segundo
+      margin = 1 + 0.4 * ex; // metros de colchón al cambiar de carril
+    if (Math.random() * 100 < rErr[Math.min(5, ex)] * 2.5) {
       WG.eT += 250;
     } else {
+      // ¿Ocupa este coche el carril lc (o va a ocuparlo porque está cambiando)?
+      const inLane = (c, lc, w) => Math.abs(c.x - lc) < w || Math.abs(c.tx - lc) < w;
       let best = WG.tx,
         bs = -1e9,
-        cur = 1e9;
+        cur = 1e9,
+        ahead = null;
       for (let L = 0; L < 4; L++) {
         const lc = L + 0.5;
-        let clr = 9;
+        // tiempo hasta alcanzar al coche más cercano de ese carril
+        let clr = 9,
+          lead = null;
         for (const c of WG.cars) {
-          if (Math.abs(c.x - lc) > 0.75) continue;
+          if (!inLane(c, lc, 0.75) || c.y + c.len < d - 1) continue;
           const gap = c.y - (d + PL);
-          if (c.y + c.len < d - 1) continue;
-          if (gap < 2) {
+          if (gap < 1) {
             clr = -1;
+            lead = c;
             break;
           }
-          const t = gap / Math.max(0.5, WG.v - c.v);
-          clr = Math.min(clr, t);
+          const t = gap / Math.max(0.5, v - c.v);
+          if (t < clr) {
+            clr = t;
+            lead = c;
+          }
         }
-        let ok = true;
+        // ¿Se puede llegar hasta ahí sin rozar a nadie? Durante el cambio, los coches se acercan o se alejan.
         const lo = Math.min(x, lc),
-          hi = Math.max(x, lc);
+          hi = Math.max(x, lc),
+          tc = (hi - lo) / side + 0.15;
+        let ok = true;
         for (const c of WG.cars) {
-          if (c.x < lo - 0.6 || c.x > hi + 0.6) continue;
-          if (c.y < d + PL + 6 && c.y + c.len > d - 3) {
+          if (Math.abs(lc - x) < 0.5) break; // seguir en tu carril no es cruzarse con nadie
+          if (c.x < lo - 0.65 && c.tx < lo - 0.65) continue;
+          if (c.x > hi + 0.65 && c.tx > hi + 0.65) continue;
+          // El de delante en tu propio carril solo cuenta si lo alcanzas antes de salirte de él.
+          if (Math.abs(c.x - x) < 0.5 && Math.abs(c.tx - x) < 0.5 && c.y >= d + PL) {
+            if (c.y - (d + PL) < Math.max(0, v - c.v) * 0.3 + 0.5) ok = false;
+            if (!ok) break;
+            continue;
+          }
+          const dv = (v - c.v) * tc; // cuánto se acerca (si vas más rápido) mientras cambias
+          const front = d + PL + margin + Math.max(0, dv),
+            back = d - margin - Math.max(0, -dv);
+          if (c.y < front && c.y + c.len > back) {
             ok = false;
             break;
           }
         }
-        let sc = Math.min(clr, 6) - Math.abs(lc - x) * 0.35 + (ok ? 0 : -20);
-        for (const it of WG.items)
-          if (Math.abs(it.x - lc) < 0.5 && it.y > d && it.y < d + 55)
-            sc += it.k === 'can' ? (WG.fuel < 70 ? 3 : 0.4) : 1.2;
-        if (Math.abs(lc - x) < 0.5) cur = clr;
+        // Cuanto más tiempo libre por delante, mejor carril (hasta 6 s, y con experiencia le basta con menos para ir a por los premios).
+        let sc =
+          Math.min(clr, 6 - 0.4 * ex) -
+          Math.abs(lc - x) * 0.3 +
+          (Math.abs(lc - x) < 0.5 ? 0.2 : 0) +
+          (ok ? 0 : -20);
+        // Bidones y sacos: solo cuentan si le da tiempo a llegar a ese carril antes de pasarlos.
+        const reach = Math.abs(lc - x) / side + 0.1;
+        for (const it of WG.items) {
+          if (Math.abs(it.x - lc) > 0.5 || it.y < d + 2 || it.y > d + 70) continue;
+          if ((it.y - d - PL * 0.5) / Math.max(1, v) < reach || !ok) continue;
+          // Cuánto se arriesga (segundos libres que pide en ese carril): por una bolsa de dinero, bastante;
+          // por un bidón, poco… salvo que vaya justo de gasolina.
+          const f = WG.fuel,
+            can = it.k === 'can',
+            need = can ? (f < 30 ? 0.8 : f < 55 ? 1.5 : 2.5) : 1;
+          if (clr < need) continue;
+          const want = can ? (f < 30 ? 8 : f < 55 ? 4 : f < 80 ? 2 : 1) : 3.5;
+          sc += want * (0.5 + 0.2 * ex); // con experiencia aprende a ir a por ellos
+        }
+        if (Math.abs(lc - x) < 0.5) {
+          cur = clr;
+          ahead = lead;
+        }
         if (sc > bs) {
           bs = sc;
           best = lc;
         }
       }
       WG.tx = best;
-      WG.brake = cur < 0.9 && bs < 1 ? 1 : 0;
+      // Encerrado: en vez de frenar en seco, va a la velocidad del de delante (los demás no le embisten).
+      // Solo levanta el pie si no tiene escapatoria: se queda en su carril, o el cambio no le da tiempo.
+      const esc = Math.abs(best - x) >= 0.5 ? Math.max(0, 0.7 - Math.abs(best - x) + 0.5) / side + 0.1 : 1e9;
+      WG.follow = ahead && cur < 0.45 + 0.08 * ex && cur < esc + 0.3 ? Math.max(6, ahead.v - 1) : 0;
     }
   }
   return Math.abs(WG.tx - WG.x) < 0.06 ? 0 : Math.sign(WG.tx - WG.x);
@@ -194,17 +245,35 @@ function rStep(dt) {
   const auto = rAuto();
   if (!auto && WG.paused) return;
   const s = dt / 1000;
-  let mv;
-  if (auto) mv = rPilot(dt);
-  else if (WG.txT != null) mv = Math.abs(WG.txT - WG.x) < 0.06 ? 0 : Math.sign(WG.txT - WG.x);
-  else mv = rKeys.r - rKeys.l;
-  const brake = auto ? WG.brake : rKeys.b;
-  WG.x = Math.max(
-    0.35,
-    Math.min(3.65, WG.x + mv * (auto ? 2.6 * (1 + 0.1 * rl_('exp')) * boost() : 2.6) * s),
-  );
-  const vt = WG.crashT > 0 ? 6 : rVmax(rl_('turbo')) * (brake ? 0.45 : 1) * (auto ? boost() : 1);
-  WG.v += (vt - WG.v) * Math.min(1, s * (vt < WG.v ? 3 : 0.9));
+  // Volante: con Óscar o arrastrando el dedo hay un carril objetivo y el coche va hacia él sin pasarse
+  // (si en un paso se pasara del centro, se queda justo en él y no tiembla); con teclas, se mueve sin más.
+  const sp = (auto ? 2.6 * (1 + 0.1 * rl_('exp')) * boost() : 2.6) * s;
+  const goal = auto ? (rPilot(dt), WG.tx) : WG.txT;
+  const dx = goal != null ? Math.max(-sp, Math.min(sp, goal - WG.x)) : (rKeys.r - rKeys.l) * sp;
+  WG.x = Math.max(0.35, Math.min(3.65, WG.x + dx));
+  const brake = auto ? 0 : rKeys.b;
+  let vt = WG.crashT > 0 ? 6 : rVmax(rl_('turbo')) * (brake ? 0.45 : 1) * (auto ? boost() : 1);
+  if (auto && WG.follow) vt = Math.min(vt, WG.follow);
+  // Reflejos de Óscar (mejoran con la experiencia): si se le echa encima el de delante, levanta el pie ya.
+  if (auto && WG.crashT <= 0) {
+    const ex = rl_('exp');
+    for (const c of WG.cars) {
+      if (Math.abs(c.x - WG.x) > 0.7 || c.y < WG.d) continue;
+      const gap = c.y - (WG.d + PL),
+        rel = WG.v - c.v;
+      if (rel <= 0) continue;
+      // Si ya se está apartando de ese coche y le da tiempo a salir de su carril, no frena.
+      const away = Math.abs(WG.tx - WG.x) > 0.1 && Math.sign(WG.tx - WG.x) === Math.sign(WG.x - c.x || 1);
+      const out = (0.7 - Math.abs(c.x - WG.x)) / (2.6 * (1 + 0.1 * ex) * boost());
+      if (away && out < gap / rel - 0.05) continue;
+      // Frena justo a tiempo: lo que tarda en reaccionar (menos cuanta más experiencia) más lo que necesita
+      // para ponerse a la velocidad del de delante. Sin experiencia no tiene estos reflejos.
+      if (ex && gap < rel * (0.34 + 0.3 - 0.05 * ex) + 0.4) vt = Math.min(vt, c.v - 1);
+    }
+  }
+  // Óscar con experiencia también pisa antes el acelerador al salir de detrás de un coche.
+  const acc = auto ? 0.9 + 0.15 * rl_('exp') : 0.9;
+  WG.v += (vt - WG.v) * Math.min(1, s * (vt < WG.v ? 3 : acc));
   if (WG.crashT > 0) WG.crashT -= dt;
   WG.d += WG.v * s;
   RD.dist = (RD.dist || 0) + WG.v * s;
@@ -288,10 +357,17 @@ function rStep(dt) {
       if (gp < 8) c.v = Math.min(c.v, ah.v);
       if (gp < 2) c.y = ah.y - c.len - 2;
     }
+    // Los coches que vienen por detrás en tu carril tampoco te embisten: se quedan detrás de ti.
+    if (WG.crashT <= 0 && Math.abs(c.x - WG.x) < 0.7 && c.y + c.len <= WG.d + 0.5) {
+      const gp = WG.d - (c.y + c.len);
+      if (gp < 8) c.v = Math.min(c.v, WG.v);
+      if (gp < 1.5) c.y = WG.d - c.len - 1.5;
+    }
     c.y += c.v * s;
     if (c.ch && Math.abs(c.tx - c.x) < 0.05 && Math.random() < s * 0.4) {
       const nl = Math.max(0.5, Math.min(3.5, c.tx + (Math.random() < 0.5 ? -1 : 1)));
-      if (!WG.cars.some(o => near(o, nl, 6))) c.tx = nl;
+      const youThere = Math.abs(WG.x - nl) < 0.9 && c.y < WG.d + PL + 8 && c.y + c.len > WG.d - 6;
+      if (!youThere && !WG.cars.some(o => near(o, nl, 6))) c.tx = nl;
     }
     c.x += (c.tx - c.x) * Math.min(1, s * 2);
   }

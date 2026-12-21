@@ -215,6 +215,10 @@ const aFresh = () => ({
 });
 const pl = id => A.prize[id] || 0;
 const tMult = () => (1 + 0.15 * pl('oso')) * (pl('gigante') ? 2 : 1);
+// Tope de fichas según cuántas máquinas tienes abiertas (1, 2, 3… 6).
+const FICHA_CAP = [5, 10, 20, 40, 75, 100];
+const fichaCap = () =>
+  FICHA_CAP[Math.min(FICHA_CAP.length, Object.keys(A.owned).filter(k => A.owned[k]).length) - 1];
 const cajaMs = () => BAL.caja * BAL.cajaF ** pl('hucha');
 const giftAmt = () => BAL.gift + BAL.giftStep * pl('gorra');
 const giftCd = () => BAL.giftMs * BAL.giftF ** pl('gorra');

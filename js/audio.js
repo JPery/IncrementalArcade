@@ -1,14 +1,26 @@
 // Sonido: efectos y música chiptune generados con Web Audio, una pista por escena.
 // ================= sonido (chiptune generado en el navegador) =================
-// vol: volumen general de 0 a 1 (el control deslizante de la cabecera). MAX_GAIN es el volumen con el control al máximo.
-const MAX_GAIN = 0.6;
-const SND = { on: true, mus: true, vol: 0.55, c: null, last: {} };
+// fxv y musv: volumen de los efectos y de la música, de 0 a 1 (los dos controles de Ajustes).
+// MAX_GAIN es el volumen con un control al máximo. on y mus dicen si suenan (volumen mayor que 0).
+const MAX_GAIN = 0.6,
+  MUS_GAIN = 0.13;
+const SND = { fxv: 0.55, musv: 0.55, on: true, mus: true, c: null, last: {} };
 try {
-  const o = JSON.parse(localStorage.getItem('salon-audio') || '{}');
-  if (o.on === false) SND.on = false;
-  if (o.mus === false) SND.mus = false;
-  if (typeof o.vol === 'number' && o.v2) SND.vol = Math.max(0, Math.min(1, o.vol));
+  const o = JSON.parse(localStorage.getItem('salon-audio') || '{}'),
+    cl = v => Math.max(0, Math.min(1, v));
+  if (o.v3) {
+    SND.fxv = cl(o.fx);
+    SND.musv = cl(o.mu);
+  } else {
+    // Ajustes guardados con la versión anterior (botones de activar y un volumen general).
+    const v = typeof o.vol === 'number' && o.v2 ? cl(o.vol) : 0.55;
+    SND.fxv = o.on === false ? 0 : v;
+    SND.musv = o.mus === false ? 0 : v;
+  }
 } catch (e) {}
+SND.on = SND.fxv > 0;
+SND.mus = SND.musv > 0;
+const musGain = () => MUS_GAIN * SND.musv;
 function actx() {
   try {
     if (!SND.c) {
@@ -17,7 +29,7 @@ function actx() {
       const c = new C();
       SND.c = c;
       SND.m = c.createGain();
-      SND.m.gain.value = MAX_GAIN * SND.vol;
+      SND.m.gain.value = MAX_GAIN;
       // El compresor evita que se sature cuando suenan muchas cosas a la vez con el volumen alto.
       const comp = c.createDynamicsCompressor();
       comp.threshold.value = -12;
@@ -28,9 +40,10 @@ function actx() {
       SND.m.connect(comp);
       comp.connect(c.destination);
       SND.fx = c.createGain();
+      SND.fx.gain.value = SND.fxv;
       SND.fx.connect(SND.m);
       SND.mg = c.createGain();
-      SND.mg.gain.value = SND.mus ? 0.13 : 0;
+      SND.mg.gain.value = musGain();
       SND.mg.connect(SND.m);
     }
     if (SND.c.state === 'suspended') SND.c.resume();
@@ -845,39 +858,37 @@ function setTrack(n) {
   hold = t + 0.35;
   mStep = 0;
   mNext = hold;
-  SND.mg.gain.setTargetAtTime(SND.mus ? 0.13 : 0, hold, 0.15);
+  SND.mg.gain.setTargetAtTime(musGain(), hold, 0.15);
 }
 setInterval(music, 90);
 function sndUI() {
-  for (const [id, on] of [
-    ['bSnd', SND.on],
-    ['bMus', SND.mus],
-  ])
-    $(id).setAttribute('aria-pressed', on);
+  for (const [id, v] of [
+    ['volMus', SND.musv],
+    ['volFx', SND.fxv],
+  ]) {
+    $(id).value = Math.round(v * 100);
+    $(id + 'N').textContent = Math.round(v * 100) + ' %';
+  }
   try {
-    localStorage.setItem('salon-audio', JSON.stringify({ on: SND.on, mus: SND.mus, vol: SND.vol, v2: 1 }));
+    localStorage.setItem('salon-audio', JSON.stringify({ fx: SND.fxv, mu: SND.musv, v3: 1 }));
   } catch (e) {}
 }
-$('bSnd').onclick = () => {
+$('volMus').oninput = e => {
   actx();
-  SND.on = !SND.on;
-  sndUI();
-  play('buy');
-};
-$('bMus').onclick = () => {
-  actx();
-  SND.mus = !SND.mus;
-  if (SND.mg) SND.mg.gain.setTargetAtTime(SND.mus ? 0.13 : 0, SND.c.currentTime, 0.1);
+  SND.musv = e.target.value / 100;
+  SND.mus = SND.musv > 0;
+  if (SND.mg) SND.mg.gain.setTargetAtTime(musGain(), SND.c.currentTime, 0.05);
   sndUI();
 };
-$('vol').value = Math.round(SND.vol * 100);
-$('vol').oninput = e => {
+$('volFx').oninput = e => {
   actx();
-  SND.vol = e.target.value / 100;
-  if (SND.m) SND.m.gain.setTargetAtTime(MAX_GAIN * SND.vol, SND.c.currentTime, 0.03);
+  SND.fxv = e.target.value / 100;
+  SND.on = SND.fxv > 0;
+  if (SND.fx) SND.fx.gain.setTargetAtTime(SND.fxv, SND.c.currentTime, 0.03);
   sndUI();
 };
-$('vol').onchange = () => play('buy');
+// Al soltar el control de efectos suena uno, para oír cómo queda.
+$('volFx').onchange = () => play('buy');
 sndUI();
 ['pointerdown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, actx, { passive: true }));
 // qué suena con cada cosa que pasa en el salón
@@ -886,23 +897,24 @@ bus.on('eat', f => {
   if (here('serpiente')) play(f.g ? 'gold' : 'eat');
 });
 bus.on('lines', (bi, rows) => {
-  if (here('bloques')) bi === 0 ? play('line', rows.length) : play('far');
+  if (here('bloques')) bi === kSel ? play('line', rows.length) : play('far');
 });
 bus.on('tq', id => {
   if (view === 'salon' || here(id)) play('ticket');
 });
 bus.on('insert', (id, bi) => {
-  if (view === 'salon' || (here(id) && !bi)) play('coin');
+  if (view === 'salon' || (here(id) && !(id === 'bloques' ? bi !== kSel : bi))) play('coin');
 });
 bus.on('over', (id, bi) => {
-  if (here(id) && !bi) play('die');
+  if (here(id) && !(id === 'bloques' ? bi !== kSel : bi)) play('die');
 });
 bus.on('free', id => {
   if (here(id) || view === 'salon') play('free');
 });
 bus.on('caja', () => play('caja'));
+bus.on('kswitch', () => play('whoosh'));
 bus.on('kjack', (bi, kind, v, f) => {
-  if (!here('bloques') || bi) return;
+  if (!here('bloques') || bi !== kSel) return;
   play('big');
   if (kind === 'clean') {
     setTimeout(() => play('gift'), 650);
@@ -1014,5 +1026,5 @@ bus.on('cut', () => {
   if (here('serpiente')) play('rot');
 });
 bus.on('fichaPick', (id, bi) => {
-  if (here(id) && !bi) play('coin');
+  if (here(id) && !(id === 'bloques' ? bi !== kSel : bi)) play('coin');
 });

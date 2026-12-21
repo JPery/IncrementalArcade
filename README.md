@@ -11,6 +11,8 @@ Abre `index.html` en un navegador. No hace falta compilar nada, y también funci
 
 - **Conexión:** hace falta internet, porque el motor (Phaser 3.80.1, licencia MIT) se carga desde cdnjs.
 - **Guardado:** la partida se guarda en el `localStorage` del navegador, con la clave `salon-recreativo-v2`.
+- **Pantalla:** el juego ocupa toda la ventana (F11 en el navegador para quitar también las barras) y los menús (premios, personal, máquinas, mejoras y ajustes) se abren en un panel lateral.
+- **Controles:** ratón o pantalla táctil, teclado y mando (Xbox, PlayStation o Steam Deck). La lista completa está en Ajustes → Controles.
 
 ## Máquinas
 
@@ -26,6 +28,7 @@ Abre `index.html` en un navegador. No hace falta compilar nada, y también funci
 En el código cada máquina conserva un identificador corto que no cambia (`serpiente`, `bloques`, `invasores`, `come`, `carretera`, `moto`). El nombre visible está en `MA`, en `js/state.js`.
 
 - **Mejoras:** cada máquina tiene las suyas, todas con nivel máximo. Las de cada empleado solo aparecen cuando lo contratas.
+- **Fichas:** tienen un tope que crece con las máquinas abiertas (5, 10, 20, 40, 75 y 100, en `FICHA_CAP`, `js/state.js`). Con el monedero lleno, la caja deja de soltar y lo que sobra se pierde.
 - **Máquinas ocultas:** las que aún no puedes pagar aparecen como `???`.
 - **Logros:** hay hasta 30 por máquina y nunca se pierden. Cada uno da +50 % de la moneda de esa máquina y +10 % de tiques.
 - **Duración:** una partida simulada completa dura alrededor de hora y media.
@@ -48,8 +51,10 @@ js/
   scenes/               escenas de Phaser
     common.js  boot.js  salon.js  machine.js  cine.js (el final)
   online.js             nombre compartido del salón (opcional, ver worker/)
-  ui.js                 interfaz HTML: tiendas, premios, objetivos, paneles
-  input.js              navegación entre vistas y teclado
+  ui.js                 interfaz HTML: tiendas, premios, objetivos y botones de cada máquina
+  input.js              navegación entre vistas y teclado de las máquinas
+  hud.js                HUD, panel lateral con pestañas, ajustes y selección de máquinas en el salón
+  gamepad.js            mando: traduce sus botones a las mismas acciones que el teclado
   audio.js              efectos y música chiptune con Web Audio
   save.js               guardado y arranque
   main.js               punto de entrada
@@ -131,6 +136,5 @@ var __dump=()=>console.log(JSON.stringify(MO)); // qué imprimir al final
 
 ## Atajos
 
-- **Ver el final sin tocar la partida:** escribe `paco` en el salón.
 - **Volver a ver el final:** cuando el salón ya es tuyo, toca la postal de la pared.
 - **Cambiar el nombre del salón:** toca el neón.

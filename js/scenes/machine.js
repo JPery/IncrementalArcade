@@ -249,7 +249,7 @@ SCENES.push(
         });
         const onRB = v => {
           if (id !== 'carretera') return;
-          s.floatT(140 + 20 + WG.x * 40, 180, '+' + fmt(v), '#f2c14e');
+          s.floatT(140 + 20 + WG.x * 40, 180, `+${fmt(v)} PTAS`, '#6fd46a');
         };
         const onRC = () => {
           if (id !== 'carretera') return;
@@ -446,7 +446,7 @@ SCENES.push(
           s.pe.explode(20, 140 + V.ship.x * 2, 40 + 89 * 2);
         };
         const onKJ = (bi, kind, v, f) => {
-          if (id !== 'bloques' || bi !== 0) return;
+          if (id !== 'bloques' || bi !== kSel) return;
           const clean = kind === 'clean';
           s.cameras.main.flash(clean ? 600 : 300, 255, 220, 120);
           s.cameras.main.shake(clean ? 450 : 250, clean ? 0.012 : 0.008);
@@ -544,7 +544,7 @@ SCENES.push(
           });
         };
         const onPick = (mid, bi) => {
-          if (mid !== id || bi) return;
+          if (mid !== id || (mid === 'bloques' ? bi !== kSel : bi)) return;
           s.floatT(240, 90, '+1 FICHA', '#f2c14e');
         };
         const onJack = jt => {
@@ -595,9 +595,7 @@ SCENES.push(
         };
         const onLines = (bi, rows, v) => {
           if (id !== 'bloques') return;
-          if (bi !== 0) {
-            return;
-          }
+          if (bi !== kSel) return;
           const q = s.boardGeo();
           for (const r of rows) {
             const yy = q.y + r * q.c;
@@ -654,8 +652,40 @@ SCENES.push(
         const onFree = mid => {
           if (mid === id) s.floatT(240, 60, '¡PARTIDA GRATIS!', '#6fd46a');
         };
+        // Cambio de tablero en Sagrada Familia: destello sobre el tablero grande y su número en medio.
+        const onKSwitch = sel => {
+          if (id !== 'bloques') return;
+          const q = s.boardGeo(),
+            bw = q.w * q.c,
+            bh = q.h * q.c;
+          // Si cambias rápido, el aviso anterior desaparece en vez de amontonarse.
+          for (const o of [s.kswF, s.kswT])
+            if (o) {
+              s.tweens.killTweensOf(o);
+              o.destroy();
+            }
+          const fl = (s.kswF = s.add.rectangle(q.x, q.y, bw, bh, 0xffffff, 0.35).setOrigin(0).setDepth(11));
+          s.tweens.add({ targets: fl, alpha: 0, duration: 400, onComplete: () => fl.destroy() });
+          const tx = (s.kswT = s.add
+            .text(240, q.y + bh / 2, `TABLERO ${sel + 1}/${boards.length}`, { ...F16, color: '#f2c14e' })
+            .setOrigin(0.5)
+            .setDepth(13)
+            .setShadow(0, 0, '#000000', 6, false, true)
+            .setScale(0.4));
+          s.tweens.add({ targets: tx, scale: 1, duration: 220, ease: 'Back.out' });
+          s.tweens.add({
+            targets: tx,
+            alpha: 0,
+            y: tx.y - 14,
+            delay: 700,
+            duration: 350,
+            onComplete: () => tx.destroy(),
+          });
+        };
+        bus.on('kswitch', onKSwitch);
+        s.events.once('shutdown', () => bus.off('kswitch', onKSwitch));
         const onOver = (mid, bi) => {
-          if (mid === id && !bi) s.cameras.main.shake(200, 0.008);
+          if (mid === id && (mid === 'bloques' ? bi === kSel : !bi)) s.cameras.main.shake(200, 0.008);
         };
         bus.on('eat', onEat);
         bus.on('cut', onCut);
@@ -748,7 +778,8 @@ SCENES.push(
         s.input.on('pointerup', p => {
           if (!p0) return;
           const dx = p.x - p0[0],
-            dy = p.y - p0[1];
+            dy = p.y - p0[1],
+            [p0x, p0y] = p0;
           p0 = null;
           const big = Math.max(Math.abs(dx), Math.abs(dy)) > 12;
           if (id === 'serpiente') {
@@ -764,6 +795,15 @@ SCENES.push(
             }
             cTurn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 2) : dy > 0 ? 1 : 3);
           } else {
+            // Tocar un tablero pequeño del panel derecho lo pone en grande.
+            if (!big && boards.length > 1 && p0x > 382) {
+              const i = boards.findIndex((_, k) => {
+                const m = s.miniGeo(k);
+                return p0x >= m.x - 3 && p0x <= m.x + m.w + 3 && p0y >= m.y - 3 && p0y <= m.y + m.h + 3;
+              });
+              if (i >= 0) kSwitch(0, i);
+              return ui();
+            }
             if (!big) return kAct('rot');
             Math.abs(dx) > Math.abs(dy) ? kAct(dx < 0 ? 'l' : 'r') : kAct(dy > 0 ? 'drop' : 'rot');
           }
@@ -792,8 +832,14 @@ SCENES.push(
           o = (200 - n * c) >> 1;
         return { x: 140 + o, y: 40 + o, c, n };
       }
+      // Tableros pequeños del panel derecho (todos, también el que ves en grande), de dos en dos.
+      miniGeo(i) {
+        const bb = boards[i],
+          cw = Math.max(1, Math.min(Math.floor(40 / bb.w), Math.floor(34 / bb.h)));
+        return { x: 390 + (i % 2) * 42, y: 88 + ((i / 2) | 0) * 42, w: bb.w * cw, h: bb.h * cw };
+      }
       boardGeo() {
-        const b = boards[0],
+        const b = kMain(),
           c = Math.floor(Math.min(200 / b.w, 200 / b.h));
         return { x: 240 - ((b.w * c) >> 1), y: 40 + ((200 - b.h * c) >> 1), c, w: b.w, h: b.h };
       }
@@ -918,7 +964,11 @@ SCENES.push(
           s.set(s.L, [
             ['VUELTA', MX.playing ? MX.lap : '-'],
             ['CASCOS', MX.playing ? Math.max(0, MX.lives) : '-'],
-            ['RACHA', MX.playing ? `${MX.streak || 0} (×${streakPts().toFixed(1).replace('.', ',')})` : '-'],
+            [
+              'RACHA',
+              MX.playing ? MX.streak || 0 : '-',
+              MX.playing ? '×' + streakPts().toFixed(1).replace('.', ',') : '',
+            ],
           ]);
           s.set(s.R, [
             ['FICHAS', fmt(A.fichas)],
@@ -1077,7 +1127,7 @@ SCENES.push(
           s.emp.setVisible(!!A.hired.serpiente);
           s.empT.setVisible(!!A.hired.serpiente).setText(auto ? 'LUCÍA JUEGA' : 'LUCÍA MIRA');
         } else {
-          const b = boards[0],
+          const b = kMain(),
             q = s.boardGeo();
           drawBoard(g, b, q.x, q.y, q.w * q.c, q.h * q.c, !isAI(b), false, t);
           const auto = isAI(b);
@@ -1106,20 +1156,21 @@ SCENES.push(
               if (v) blk(g, 14 + c * 9, 64 + r * 9, 9, PCOL[b.next]);
             }),
           );
-          // minitableros
-          const ex = boards.slice(1);
+          // Panel derecho: tiques por segundo y, si hay varios tableros, todos en pequeño.
+          // El que ves en grande va marcado; Q / R (LB / RB) o tocar uno pequeño cambia de tablero.
+          const ex = boards.length > 1 ? boards : [];
           if (ex.length) {
             s.set(s.R, [
-              ['TABLEROS', ''],
+              ['TIQUES/S', fmtR(rateOf('bloques'))],
               ['', ''],
             ]);
             ex.forEach((bb, i) => {
-              const col = i % 2,
-                row = (i / 2) | 0,
-                cw = Math.min(Math.floor(40 / bb.w), Math.floor(36 / bb.h)),
-                bx = 390 + col * 42,
-                by = 64 + row * 40;
-              drawBoard(g, bb, bx, by, bb.w * cw, bb.h * cw, false, true, t);
+              const m = s.miniGeo(i);
+              drawBoard(g, bb, m.x, m.y, m.w, m.h, false, true, t);
+              if (i === kSel) {
+                g.lineStyle(1, 0xf2c14e, 0.6 + 0.4 * Math.sin(t / 150));
+                g.strokeRect(m.x - 2, m.y - 2, m.w + 4, m.h + 4);
+              }
             });
           } else
             s.set(s.R, [
@@ -1138,10 +1189,15 @@ SCENES.push(
           s.ovb.fillStyle(0x000000, 0.7).fillRect(240 - w / 2, 140 - h / 2, w, h);
         }
       }
+      // Rellena los paneles laterales: [título, valor] o [título, valor, detalle]. El detalle (p. ej. «×1,7»)
+      // va en letra pequeña a la derecha del valor, para que quepa en el panel.
       set(arr, vals) {
         arr.forEach((o, i) => {
-          o.k.setText(vals[i][0]);
-          o.v.setText(String(vals[i][1]));
+          const [k, v, sub] = vals[i];
+          o.k.setText(k);
+          o.v.setText(String(v));
+          if (!o.s) o.s = this.add.text(0, 0, '', { ...FONT, color: '#f2c14e' });
+          o.s.setText(sub || '').setPosition(o.v.x + o.v.width + 4, o.v.y + 6);
         });
       }
     },

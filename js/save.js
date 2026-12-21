@@ -49,6 +49,9 @@ function start(data) {
   // Con la web cerrada no se gana nada: ni tiques ni fichas. El salón solo funciona mientras juegas.
   initUI();
   route();
+  // A quien entra por primera vez, Don Paco le explica cómo se juega (quien ya tenía partida no lo ve).
+  if (d && d.A && A.intro == null) A.intro = 1;
+  if (!A.intro) setTimeout(showIntro, 700);
   loadSharedName();
   setInterval(() => ui(), 200);
   setInterval(save, 5000);
@@ -70,6 +73,8 @@ function start(data) {
       pixelArt: true,
       backgroundColor: '#120809',
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+      // Solo cuenta lo que se toca en el propio juego: el HUD y los menús van encima del lienzo.
+      input: { windowEvents: false },
       scene: makeScenes(),
       banner: false,
     });
