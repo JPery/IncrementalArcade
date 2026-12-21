@@ -1,6 +1,7 @@
 // Máquina 3: Invasores. I = progreso guardado (estrellas, mejoras IU, medallas); V = partida en curso.
 // ================= máquina: Invasores =================
-const fireMs = l => Math.max(130, 600 * 0.8 ** l);
+// De 0,60 s a 0,13 s justo en el nivel máximo (8): cada nivel dispara más rápido que el anterior.
+const fireMs = l => Math.max(130, 600 * 0.826 ** l);
 const ufoEvery = l => Math.round(30 * 0.8 ** l);
 const iErr = [8, 5, 3, 1, 0, 0, 0];
 const IU = [
