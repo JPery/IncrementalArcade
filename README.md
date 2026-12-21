@@ -28,6 +28,7 @@ Abre `index.html` en un navegador. No hace falta compilar nada, y también funci
 En el código cada máquina conserva un identificador corto que no cambia (`serpiente`, `bloques`, `invasores`, `come`, `carretera`, `moto`). El nombre visible está en `MA`, en `js/state.js`.
 
 - **Mejoras:** cada máquina tiene las suyas, todas con nivel máximo. Las de cada empleado solo aparecen cuando lo contratas.
+- **Fichas:** tienen un tope que crece con las máquinas abiertas (5, 10, 20, 40, 75 y 100, en `FICHA_CAP`, `js/state.js`). Con el monedero lleno, la caja deja de soltar y lo que sobra se pierde.
 - **Máquinas ocultas:** las que aún no puedes pagar aparecen como `???`.
 - **Logros:** hay hasta 30 por máquina y nunca se pierden. Cada uno da +50 % de la moneda de esa máquina y +10 % de tiques.
 - **Duración:** una partida simulada completa dura alrededor de hora y media.

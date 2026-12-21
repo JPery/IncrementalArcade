@@ -169,7 +169,7 @@ function buyArcade() {
 function claimGift() {
   if (!giftReady()) return;
   play('gift');
-  const n = giftAmt();
+  const n = Math.min(giftAmt(), fichaCap());
   A.fichas += n;
   A.giftAt = Date.now() + giftCd();
   bumpF();
@@ -612,6 +612,10 @@ let shownF = -1;
 function ui(full) {
   const f = Math.floor(A.fichas);
   $('hF').textContent = fmt(f);
+  // Tope de fichas: se ve al lado («/40») y el chip se marca cuando está lleno.
+  const cap = fichaCap();
+  $('hFc').textContent = '/' + cap;
+  $('cF').classList.toggle('full', f >= cap);
   $('hT').textContent = fmt(A.tiques);
   const r = rateOf();
   A.rateT = r;
@@ -623,12 +627,12 @@ function ui(full) {
     const ready = giftReady();
     gb.disabled = !ready;
     const h = ready
-      ? `<i class="gp x">X</i>¡Don Paco te regala ${giftAmt()} fichas!`
+      ? `<i class="gp x">X</i>¡Don Paco te regala ${Math.min(giftAmt(), fichaCap())} fichas!`
       : `Don Paco te ayuda en ${Math.ceil((A.giftAt - Date.now()) / 1000)} s`;
     if (gb.dataset.h !== h) gb.innerHTML = gb.dataset.h = h;
   }
   $('cajaTip').textContent =
-    `La caja te da una ficha cada ${(cajaMs() / 1000).toFixed(1).replace('.', ',')} s, y si te quedas sin ninguna Don Paco te regala unas cuantas.`;
+    `La caja te da una ficha cada ${(cajaMs() / 1000).toFixed(1).replace('.', ',')} s, pero solo te caben ${cap}. Cada máquina nueva que abras te deja guardar más.`;
   hudUI();
   if (view === 'salon') {
     upPrize(full);

@@ -4,18 +4,23 @@ function tickAll(dt) {
   dt = Math.min(dt, 1000);
   A.play = (A.play || 0) + dt;
   A.caja += dt;
-  const cm = cajaMs();
-  while (A.caja >= cm) {
+  // Las fichas tienen un tope (fichaCap) que crece con las máquinas abiertas: con el monedero lleno,
+  // la caja espera y lo que ganes de más se pierde.
+  const cm = cajaMs(),
+    cap = fichaCap();
+  while (A.caja >= cm && A.fichas < cap) {
     A.caja -= cm;
     A.fichas++;
     bus.emit('caja');
   }
+  if (A.fichas >= cap) A.caja = Math.min(A.caja, cm);
   sUpd(dt);
   if (A.owned.bloques) for (const b of boards) kUpd(b, dt);
   if (A.owned.invasores) iUpd(dt);
   if (A.owned.come) cUpd(dt);
   if (A.owned.carretera) rUpd(dt);
   if (A.owned.moto) moUpd(dt);
+  if (A.fichas > cap) A.fichas = cap;
 }
 
 // ¿Tiene el jugador dinero de esta máquina para alguna mejora que ya pueda comprar?

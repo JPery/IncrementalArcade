@@ -1119,3 +1119,14 @@ body:not([data-view='salon']) #cT small {
   font-size: 16px;
   padding-inline: 1.6em;
 }
+
+/* tope de fichas */
+#hFc {
+  margin-left: 0.1em;
+}
+#cF.full {
+  border-color: var(--gold);
+}
+#cF.full #hFc {
+  color: var(--gold);
+}
