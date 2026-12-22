@@ -3,6 +3,7 @@
 // que usarías con el teclado, así que todas se juegan igual con los dos.
 //   A: entrar, meter ficha (y girar la pieza en Sagrada Familia)   B: volver o cerrar
 //   X: empleado sí / no   Y: premios o mejoras   LB / RB: pestañas   Start: ajustes   Select: pausa
+//   LT / RT: máquina anterior / siguiente
 const GP = { prev: {}, held: {}, next: {} };
 const gpKey = (type, key, repeat = false) =>
   dispatchEvent(new KeyboardEvent(type, { key, repeat, bubbles: true, cancelable: true }));
@@ -32,6 +33,8 @@ function gpRead() {
     add('Y', b(3));
     add('LB', b(4));
     add('RB', b(5));
+    add('LT', b(6));
+    add('RT', b(7));
     add('SEL', b(8));
     add('ST', b(9));
     add('l', b(14) || ax < -0.5);
@@ -64,6 +67,7 @@ function gpLoop(now) {
   };
   if (Object.values(c).some(Boolean) && !document.body.classList.contains('padmode')) {
     document.body.classList.add('padmode');
+    document.body.classList.remove('kbmode');
     if (MENU.open) menuFocus(0, true);
   }
   // Diálogo del nombre o cinemática: A acepta.
@@ -98,6 +102,10 @@ function gpLoop(now) {
     return;
   }
   if (down('ST')) return openMenu('ajustes');
+  if (down('LT') || down('RT')) {
+    gpRelease();
+    return cycleMachine(down('LT') ? -1 : 1);
+  }
 
   if (view === 'salon') {
     if (rep('l') || rep('u')) salMove(-1);
@@ -148,6 +156,7 @@ function gpRelease() {
 }
 addEventListener('gamepadconnected', () => {
   document.body.classList.add('padmode');
+  document.body.classList.remove('kbmode');
   toast(tr('pad.connected'));
 });
 addEventListener('keydown', e => {

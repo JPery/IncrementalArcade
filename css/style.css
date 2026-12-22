@@ -79,6 +79,13 @@ body {
 #screen {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+}
+/* foto de la máquina que dejas, para el barrido al pasar a otra */
+#panShot {
+  position: absolute;
+  pointer-events: none;
+  image-rendering: pixelated;
 }
 #game {
   width: 100%;
@@ -347,7 +354,25 @@ body.cine .pad-area {
   right: 1em;
   bottom: 0.7em;
 }
-/* Mejoras con algo que comprar: el botón se vuelve dorado, late y brilla para que no pase desapercibido. */
+/* flechas para cambiar de máquina: abajo a la izquierda (en vertical, a los lados de «Mejoras») */
+.swm {
+  position: absolute;
+  bottom: 0.7em;
+  left: 1em;
+}
+#bNext {
+  left: 3.9em;
+}
+#bNext svg {
+  transform: scaleX(-1);
+}
+.swm svg {
+  width: 0.9em;
+  height: 1.26em;
+}
+/* Mejoras con algo que comprar (en el salón o en una máquina): el botón se vuelve dorado, late y brilla para que
+   no pase desapercibido. */
+#bSal.has,
 #bUp.has {
   background: var(--gold);
   border-color: #fff1b8;
@@ -385,6 +410,7 @@ body.cine .pad-area {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  #bSal.has,
   #bUp.has,
   #bBack.has {
     animation: none;
@@ -482,6 +508,39 @@ body.cine .pad-area {
 body.padmode .gp,
 table.keys .gp {
   display: inline-grid;
+}
+/* teclas de los botones: solo se ven si estás jugando con el teclado */
+.kb {
+  display: none;
+  place-items: center;
+  flex: none;
+  min-width: 1.6em;
+  padding: 0.25em 0.35em 0.2em;
+  margin-right: 0.45em;
+  border: 1px solid currentColor;
+  border-bottom-width: 2px;
+  border-radius: 0.3em;
+  font:
+    0.62em/1 Silkscreen,
+    monospace;
+  font-style: normal;
+  opacity: 0.85;
+}
+body.kbmode .kb {
+  display: inline-grid;
+}
+.hb .kb.st {
+  position: absolute;
+  bottom: -0.6em;
+  left: -0.6em;
+  margin: 0;
+  font-size: 0.55em;
+  background: #1a0c12;
+  opacity: 1;
+}
+/* fuera del salón, Esc es «volver» (está en el botón del salón), no los ajustes */
+body:not([data-view='salon']) #bSet .kb {
+  display: none;
 }
 .hb .gp.st {
   position: absolute;
@@ -593,6 +652,17 @@ table.keys .gp {
   border-bottom: 3px solid transparent;
   margin-bottom: -2px;
   position: relative;
+}
+/* el punto de «hay algo que comprar», junto al nombre de la pestaña */
+.tabs .dot {
+  position: static;
+  vertical-align: 0.1em;
+  margin-left: 6px;
+  width: 0.7em;
+  height: 0.7em;
+}
+.tabs .has > .dot {
+  display: inline-block;
 }
 .tabs button[aria-selected='true'] {
   color: var(--gold);
@@ -744,6 +814,12 @@ table.keys td {
 }
 [data-form='v'] #bUp {
   position: static;
+}
+[data-form='v'] #bPrev,
+[data-form='v'] #bNext {
+  position: relative;
+  left: auto;
+  bottom: auto;
 }
 [data-form='v'] .hud.bot .hgrp.mid {
   order: -1;

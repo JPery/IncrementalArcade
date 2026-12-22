@@ -404,6 +404,8 @@ LANGS.es = {
   load: 'Abriendo el salón…',
   'hud.back': 'Salón',
   'hud.backTitle': 'Volver al salón',
+  'hud.nextM': 'Máquina siguiente: {n}',
+  'hud.prevM': 'Máquina anterior: {n}',
   'hud.tokens': ' fichas',
   'hud.ticketsT': 'Tiques',
   'hud.tickets': ' tiques ·',
@@ -414,7 +416,6 @@ LANGS.es = {
   'tab.maquinas': 'Máquinas',
   'tab.mejoras': 'Mejoras',
   'tab.progreso': 'Progreso',
-  'tab.ayuda': 'Cómo se juega',
   'tab.ajustes': 'Ajustes',
   close: 'Cerrar',
   'sub.premios':
@@ -464,31 +465,6 @@ LANGS.es = {
     'Los kilómetros recorridos dan copas, conduzcas tú u Óscar. Cada copa pide más que la anterior y da, para siempre, <b>+50&nbsp;% de pesetas</b> y <b>+10&nbsp;% de tiques</b> en esta máquina.',
   'pres.moto':
     'Los saltos bien aterrizados dan trofeos, saltes tú o Toni; un mortal cuenta por seis. Cada trofeo pide más que el anterior y da, para siempre, <b>+50&nbsp;% de puntos</b> y <b>+10&nbsp;% de tiques</b> en esta máquina.',
-  'how.serpiente.0':
-    'Flechas o WASD, o desliza sobre la pantalla. Las paredes te llevan al otro lado; solo pierdes si te muerdes. Intro mete una ficha y P pausa.',
-  'how.serpiente.1':
-    'Con mando: cruceta o stick para girar, <i class="gp a">A</i> mete una ficha y Select pausa.',
-  'how.bloques.0':
-    '← → mover, ↑ girar, ↓ bajar, espacio soltar, P pausa, Intro mete ficha. En el móvil: desliza a los lados, toca para girar, desliza abajo para soltar. Cada tablero extra gasta sus propias fichas.',
-  'how.bloques.1':
-    'Con mando: cruceta o stick a los lados para mover, <i class="gp a">A</i> gira, arriba suelta la pieza, abajo la baja y Select pausa.',
-  'how.bloques.2':
-    'Con varios tableros, Q y R (LB y RB en el mando) o tocar uno pequeño del panel derecho cambian el que ves en grande y manejas tú. Los demás siguen jugando solos.',
-  'how.invasores.0':
-    'La nave dispara sola: tú solo la mueves con ← → (o A y D), con los botones o arrastrando el dedo por la pantalla. Esquiva las balas, limpia la oleada y dispara a la nave nodriza cuando cruce. Si los invasores llegan abajo, se acaba la partida. Intro mete fichas y P pausa.',
-  'how.invasores.1':
-    'Con mando: cruceta o stick para moverte, <i class="gp a">A</i> mete fichas y Select pausa.',
-  'how.come.0':
-    'Muévete con las flechas o WASD, con los botones o deslizando el dedo. Cómete todos los cocos del laberinto sin que te pillen los bichos: el primero empieza con uno solo y cada dos laberintos se suma otro, hasta cuatro. Los supercocos de las esquinas los asustan: mientras parpadean en azul, te los puedes comer. Si limpias un laberinto sin perder vidas, súper premio. Intro mete fichas y P pausa.',
-  'how.come.1': 'Con mando: cruceta o stick para moverte, <i class="gp a">A</i> mete fichas y Select pausa.',
-  'how.carretera.0':
-    'El coche acelera solo: muévelo con ← → (o A y D), con los botones o arrastrando el dedo, y mantén ↓ para frenar. Esquiva el tráfico y coge bidones: la partida acaba cuando te quedas sin gasolina, y cada choque te quita un poco. Cada kilómetro es un tramo nuevo con más tráfico y mejores premios; si haces un tramo sin chocar, súper premio. Intro mete fichas y P pausa.',
-  'how.carretera.1':
-    'Con mando: cruceta o stick a los lados para moverte, abajo para frenar, <i class="gp a">A</i> mete fichas y Select pausa.',
-  'how.moto.0':
-    'La moto va siempre a tope y cada salto cae en la rampa de aterrizaje. Tú controlas la inclinación en el aire con ← → (o A y D, o tocando la mitad izquierda o derecha de la pantalla): ← levanta el morro y → lo baja. Aterriza paralelo a la cuesta (la marca verde te avisa) o te caerás y perderás un casco. Una vuelta entera en el aire es un mortal y vale muchos puntos. Cada kilómetro es una vuelta nueva con saltos más largos; si la haces sin caerte, súper premio. Intro mete fichas y P pausa.',
-  'how.moto.1':
-    'Con mando: izquierda y derecha (cruceta o stick) para inclinarte, <i class="gp a">A</i> mete fichas y Select pausa.',
   'set.sound': 'Sonido',
   'set.how': 'Cómo se juega',
   'set.controls': 'Controles',
@@ -552,4 +528,6 @@ LANGS.es = {
   'hv.auto': 'sola',
   'hv.space': 'Espacio',
   'how.info': 'Cómo se juega',
+  'kb.enter': 'Intro',
+  'keys.mach': 'Cambiar de máquina',
 };

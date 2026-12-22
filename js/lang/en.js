@@ -399,6 +399,8 @@ LANGS.en = {
   load: 'Opening the arcade…',
   'hud.back': 'Arcade',
   'hud.backTitle': 'Back to the arcade',
+  'hud.nextM': 'Next machine: {n}',
+  'hud.prevM': 'Previous machine: {n}',
   'hud.tokens': ' tokens',
   'hud.ticketsT': 'Tickets',
   'hud.tickets': ' tickets ·',
@@ -409,7 +411,6 @@ LANGS.en = {
   'tab.maquinas': 'Machines',
   'tab.mejoras': 'Upgrades',
   'tab.progreso': 'Progress',
-  'tab.ayuda': 'How to play',
   'tab.ajustes': 'Settings',
   close: 'Close',
   'sub.premios':
@@ -460,32 +461,6 @@ LANGS.en = {
     'Kilometres driven earn cups, whether you or Óscar are driving. Each cup needs more than the last and gives, forever, <b>+50%&nbsp;pesetas</b> and <b>+10%&nbsp;tickets</b> on this machine.',
   'pres.moto':
     'Well-landed jumps earn trophies, whether you or Toni are jumping; a flip counts as six. Each trophy needs more than the last and gives, forever, <b>+50%&nbsp;points</b> and <b>+10%&nbsp;tickets</b> on this machine.',
-  'how.serpiente.0':
-    'Arrow keys or WASD, or swipe on the screen. Walls wrap you to the other side; you only lose if you bite yourself. Enter inserts a token and P pauses.',
-  'how.serpiente.1':
-    'With a controller: D-pad or stick to turn, <i class="gp a">A</i> inserts a token and Select pauses.',
-  'how.bloques.0':
-    '← → move, ↑ rotate, ↓ soft drop, space hard drop, P pause, Enter inserts a token. On mobile: swipe sideways, tap to rotate, swipe down to drop. Each extra board spends its own tokens.',
-  'how.bloques.1':
-    'With a controller: D-pad or stick sideways to move, <i class="gp a">A</i> rotates, up drops the piece, down brings it down faster and Select pauses.',
-  'how.bloques.2':
-    'With several boards, Q and R (LB and RB on a controller) or tapping a small one on the right panel switch the one you see big and control yourself. The rest keep playing on their own.',
-  'how.invasores.0':
-    'The ship fires by itself: you just move it with ← → (or A and D), with the buttons or by dragging your finger across the screen. Dodge the bullets, clear the wave and shoot the mothership when it flies by. If the invaders reach the bottom, the game is over. Enter inserts tokens and P pauses.',
-  'how.invasores.1':
-    'With a controller: D-pad or stick to move, <i class="gp a">A</i> inserts tokens and Select pauses.',
-  'how.come.0':
-    'Move with the arrow keys or WASD, the buttons or by swiping. Eat every dot in the maze without the critters catching you: the first maze starts with just one and another joins every two mazes, up to four. The power dots in the corners scare them: while they flash blue, you can eat them. Clear a maze without losing a life for a super prize. Enter inserts tokens and P pauses.',
-  'how.come.1':
-    'With a controller: D-pad or stick to move, <i class="gp a">A</i> inserts tokens and Select pauses.',
-  'how.carretera.0':
-    'The car accelerates by itself: steer with ← → (or A and D), the buttons or by dragging your finger, and hold ↓ to brake. Dodge the traffic and grab fuel cans: the game ends when you run out of fuel, and every crash costs you some. Each kilometre is a new stage with more traffic and better prizes; finish a stage without crashing for a super prize. Enter inserts tokens and P pauses.',
-  'how.carretera.1':
-    'With a controller: D-pad or stick sideways to move, down to brake, <i class="gp a">A</i> inserts tokens and Select pauses.',
-  'how.moto.0':
-    'The bike is always at full throttle and every jump lands on the landing ramp. You control the tilt in the air with ← → (or A and D, or tapping the left or right half of the screen): ← lifts the nose and → drops it. Land parallel to the slope (the green mark warns you) or you will fall and lose a helmet. A full turn in the air is a flip and is worth lots of points. Each kilometre is a new lap with longer jumps; finish one without falling for a super prize. Enter inserts tokens and P pauses.',
-  'how.moto.1':
-    'With a controller: left and right (D-pad or stick) to lean, <i class="gp a">A</i> inserts tokens and Select pauses.',
   'set.sound': 'Sound',
   'set.how': 'How to play',
   'set.controls': 'Controls',
@@ -549,4 +524,6 @@ LANGS.en = {
   'hv.auto': 'auto',
   'hv.space': 'Space',
   'how.info': 'How to play',
+  'kb.enter': 'Enter',
+  'keys.mach': 'Switch machine',
 };

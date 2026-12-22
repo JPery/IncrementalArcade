@@ -2,7 +2,7 @@
 // con teclado o mando en el salón, los avisos de «hay algo que comprar» y la pantalla completa.
 // ================= panel lateral =================
 const MENU = { open: false, kind: null, tab: {}, foc: null, ret: null };
-// En el salón: premios, personal y máquinas. En una máquina: mejoras, progreso y cómo se juega. Y los ajustes.
+// En el salón: premios, personal y máquinas. En una máquina: mejoras y progreso. Y los ajustes.
 const menuSec = () => $(MENU.kind === 'ajustes' ? 'p-ajustes' : 'p-' + view);
 const menuTabs = () => [...menuSec().querySelectorAll(':scope > .tab')];
 const curTab = () => {
@@ -26,7 +26,7 @@ function openMenu(tab) {
         : kind === 'ajustes'
           ? $('bSet')
           : view === 'salon'
-            ? document.querySelector(`.salon-only [data-open="${tab || 'premios'}"]`)
+            ? $('bSal')
             : $('bUp');
   }
   MENU.open = true;
@@ -65,17 +65,28 @@ function buildTabs() {
     cur = curTab();
   $('tabs').innerHTML =
     tabs.length > 1
-      ? '<i class="gp">LB</i>' +
+      ? '<i class="gp">LB</i><i class="kb">←</i>' +
         tabs
           .map(
             t =>
-              `<button role="tab" data-t="${t.dataset.tab}" aria-selected="${t.dataset.tab === cur}">${tr(t.dataset.label)}</button>`,
+              `<button role="tab" data-t="${t.dataset.tab}" aria-selected="${t.dataset.tab === cur}">${tr(t.dataset.label)}<i class="dot"></i></button>`,
           )
           .join('') +
-        '<i class="gp">RB</i>'
+        '<i class="gp">RB</i><i class="kb">→</i>'
       : '';
   for (const t of tabs) t.hidden = t.dataset.tab !== cur;
+  tabDots();
   $('mbody').scrollTop = 0;
+}
+// ¿Hay algo que comprar en esa pestaña? En el salón, en cada tienda; en una máquina, en las mejoras.
+const tabHas = t =>
+  view === 'salon'
+    ? !!(SHOPS[t] && $(SHOPS[t]).querySelector('.it:not([disabled]):not([hidden])'))
+    : t === 'mejoras' && canUpgrade(view);
+// Las pestañas del panel llevan el mismo punto rosa que los botones cuando hay algo que comprar.
+function tabDots() {
+  if (!MENU.open || MENU.kind !== 'view') return;
+  for (const b of $('tabs').querySelectorAll('button')) b.classList.toggle('has', tabHas(b.dataset.t));
 }
 function switchTab(d) {
   if (!MENU.open || MENU.kind !== 'view') return;
@@ -104,6 +115,8 @@ $('menu').addEventListener('focusin', e => {
 $('scrim').onclick = closeMenu;
 $('bSet').onclick = () => openMenu('ajustes');
 $('bBack').onclick = () => (location.hash = '#salon');
+$('bPrev').onclick = () => cycleMachine(-1);
+$('bNext').onclick = () => cycleMachine(1);
 for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => openMenu(b.dataset.open);
 
 // Moverse por el panel con las flechas o la cruceta: se resalta un elemento (aunque no se pueda comprar,
@@ -226,6 +239,11 @@ function hudKey(e) {
     if (!e.repeat) openMenu(view === 'salon' ? MENU.tab.salon || 'premios' : 'mejoras');
     return true;
   }
+  if ((k === 'z' || k === 'Z' || k === 'x' || k === 'X') && !e.repeat) {
+    HUD.keys = true;
+    cycleMachine(k === 'z' || k === 'Z' ? -1 : 1);
+    return true;
+  }
   if (view === 'salon') {
     if (['ArrowLeft', 'a', 'A', 'ArrowUp', 'w', 'W'].includes(k)) salMove(-1);
     else if (['ArrowRight', 'd', 'D', 'ArrowDown', 's', 'S'].includes(k)) salMove(1);
@@ -237,6 +255,10 @@ function hudKey(e) {
     HUD.keys = true;
     return true;
   }
+  if ((k === 'i' || k === 'I') && !e.repeat) {
+    showHow(view);
+    return true;
+  }
   if (k === 'e' || k === 'E') {
     const b = $('cEmp');
     if (b && !b.disabled) b.click();
@@ -244,8 +266,19 @@ function hudKey(e) {
   }
   return false;
 }
+// Modo teclado: en un PC (o al jugar con el teclado), los botones enseñan su tecla, como enseñan su botón con el
+// mando. Se sabe que es un PC si el puntero principal es un ratón: entonces sale desde el principio. Se quita al
+// tocar la pantalla o usar el mando (las teclas que manda el mando no son «de verdad»: isTrusted), y vuelve con el
+// teclado o el ratón: quien hace clic con un ratón sigue delante de un teclado.
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) document.body.classList.add('kbmode');
+addEventListener('keydown', e => {
+  if (e.isTrusted && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key))
+    document.body.classList.add('kbmode');
+});
 addEventListener('pointerdown', e => {
   if (e.pointerType !== 'mouse' && e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+  // (el mando se da por dejado al usar el puntero: ver js/gamepad.js)
+  document.body.classList.toggle('kbmode', e.pointerType === 'mouse');
   HUD.keys = false;
   if (!e.target.closest || !e.target.closest('#menu')) SAL.show = false;
 });
@@ -264,13 +297,12 @@ function hudUI() {
   const cine = !!(game && game.scene.isActive('Cine'));
   document.body.classList.toggle('cine', cine);
   if (cine) closeMenu();
-  // ¿Hay algo que comprar en cada menú del salón? (premios, personal, máquinas)
-  let salonHas = false;
-  for (const b of document.querySelectorAll('.salon-only [data-open]')) {
-    const has = !!$(SHOPS[b.dataset.open]).querySelector('.it:not([disabled]):not([hidden])');
-    b.classList.toggle('has', has);
-    salonHas ||= has;
-  }
+  // ¿Hay algo que comprar en el salón? (premios, personal o máquinas)
+  const salonHas = Object.keys(SHOPS).some(t =>
+    $(SHOPS[t]).querySelector('.it:not([disabled]):not([hidden])'),
+  );
+  $('bSal').classList.toggle('has', salonHas);
+  tabDots();
   if (view !== 'salon') {
     // Dentro de una máquina, el botón «Salón» brilla si en el salón hay algo que comprar.
     const bb = $('bBack');
@@ -279,6 +311,18 @@ function hudUI() {
       bb.title = tr(salonHas ? 'hud.backHas' : 'hud.backTitle');
     }
     $('bUp').classList.toggle('has', canUpgrade(view));
+    // Flechas para pasar a la máquina anterior o a la siguiente (solo si tienes más de una).
+    for (const [id, d] of [
+      ['bPrev', -1],
+      ['bNext', 1],
+    ]) {
+      const b = $(id),
+        to = nextMachine(d),
+        hide = !to || to === view;
+      if (b.hidden !== hide) b.hidden = hide;
+      const t = hide ? '' : tr(d < 0 ? 'hud.prevM' : 'hud.nextM', { n: MA.find(m => m.id === to).n });
+      if (b.title !== t) b.title = b.ariaLabel = t;
+    }
     const [v, n] = BANK[view]();
     $('hB').textContent = fmt(v);
     $('hBn').textContent = ' ' + n;
@@ -340,7 +384,7 @@ function showIntro() {
     <p>${tr('intro.p')}</p></div></div>
     <ol>${[1, 2, 3, 4].map(i => `<li>${tr('intro.' + i)}</li>`).join('')}</ol>
     <p class="tip2">${tr('intro.tip')}</p>
-    <button class="btn gold"><i class="gp a">A</i>${tr('intro.go')}</button></form>`;
+    <button class="btn gold"><i class="gp a">A</i><i class="kb">${tr('kb.enter')}</i>${tr('intro.go')}</button></form>`;
   document.body.appendChild(box);
   const btn = box.querySelector('button');
   const close = e => {
@@ -607,7 +651,7 @@ function showHow(id) {
       )
       .join('')}</tbody></table>
     <p class="tip2">${tr('how.again', { i: '<b class="ii">i</b>' })}</p>
-    <button class="btn gold"><i class="gp a">A</i>${tr('how.go')}</button></form>`;
+    <button class="btn gold"><i class="gp a">A</i><i class="kb">${tr('kb.enter')}</i>${tr('how.go')}</button></form>`;
   document.body.appendChild(box);
   const close = e => {
     if (e) e.preventDefault();
@@ -653,8 +697,8 @@ function showOffer() {
     <p>${tr('offer.p')}</p></div></div>
     <p class="price">${tr('offer.price', { n: fmt(BAL.final) })}</p>
     <div class="row">
-      <button class="btn gold" data-buy ${can ? '' : 'disabled'}><i class="gp a">A</i>${can ? tr('offer.buy') : tr('offer.short', { n: fmt(BAL.final - A.tiques) })}</button>
-      <button class="btn" type="button" data-close><i class="gp b">B</i>${tr('offer.no')}</button>
+      <button class="btn gold" data-buy ${can ? '' : 'disabled'}><i class="gp a">A</i><i class="kb">${tr('kb.enter')}</i>${can ? tr('offer.buy') : tr('offer.short', { n: fmt(BAL.final - A.tiques) })}</button>
+      <button class="btn" type="button" data-close><i class="gp b">B</i><i class="kb">Esc</i>${tr('offer.no')}</button>
     </div></form>`;
   document.body.appendChild(box);
   const ret = document.activeElement;

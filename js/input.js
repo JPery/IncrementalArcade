@@ -1,5 +1,52 @@
 // Navegación entre vistas (#salon, #serpiente, …) y controles de teclado.
 // ================= navegación =================
+// La máquina a la que se pasa (d = 1 la siguiente, -1 la anterior) de las que tienes, en el orden del salón y dando
+// la vuelta. Desde el salón, la siguiente es la primera y la anterior, la última.
+function nextMachine(d) {
+  const list = MA.filter(m => !m.soon && A.owned[m.id]).map(m => m.id),
+    n = list.length;
+  if (!n) return null;
+  const i = list.indexOf(view);
+  return i < 0 ? list[d > 0 ? 0 : n - 1] : list[(i + d + n) % n];
+}
+// Pasa a la máquina anterior (d = -1) o a la siguiente (d = 1): LT / RT en el mando, Z / X en el teclado y las
+// flechas de la pantalla.
+function cycleMachine(d) {
+  const to = nextMachine(d);
+  if (!to || to === view) return;
+  PAN.dir = d;
+  location.hash = '#' + to;
+}
+// De una máquina a otra, la cámara se desliza por la fila de máquinas (un barrido) en vez de fundir a negro: se
+// guarda una foto del último fotograma de la máquina que dejas, y la foto sale por un lado mientras la máquina
+// nueva entra por el otro.
+const PAN = { dir: 0, wait: false, shot: false };
+function panShot() {
+  const c = game.canvas,
+    sh = $('panShot'),
+    r = c.getBoundingClientRect(),
+    p = $('screen').getBoundingClientRect();
+  sh.width = c.width;
+  sh.height = c.height;
+  sh.getContext('2d').drawImage(c, 0, 0);
+  Object.assign(sh.style, {
+    left: r.left - p.left + 'px',
+    top: r.top - p.top + 'px',
+    width: r.width + 'px',
+    height: r.height + 'px',
+  });
+}
+function panRun(d) {
+  const sh = $('panShot'),
+    c = game.canvas,
+    o = { duration: 420, easing: 'cubic-bezier(.65,0,.35,1)' };
+  // Si ya había un barrido a medias, se corta y empieza el nuevo.
+  for (const a of [...sh.getAnimations(), ...c.getAnimations()]) a.cancel();
+  sh.hidden = false;
+  sh.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-d * 100}%)` }], o).onfinish = () =>
+    (sh.hidden = true);
+  c.animate([{ transform: `translateX(${d * 100}%)` }, { transform: 'translateX(0)' }], o);
+}
 // Pausa la partida de una máquina si la estás jugando tú (al salir de ella o al abrir su «cómo se juega»).
 function pauseView(v) {
   if (v === 'serpiente' && G.playing && !sAuto()) G.paused = true;
@@ -15,13 +62,41 @@ function route() {
     ['serpiente', 'bloques', 'invasores', 'come', 'carretera', 'moto'].includes(h) && A.owned[h]
       ? h
       : 'salon';
+  // De una máquina a otra (con barrido): primero se guarda la foto de la que dejas, justo al acabar de pintarse
+  // su fotograma, y luego se sigue (si el juego no pinta, a los 120 ms).
+  if (PAN.wait) return;
+  if (
+    !PAN.shot &&
+    view !== v &&
+    view !== 'salon' &&
+    v !== 'salon' &&
+    game &&
+    game.scene.isActive('M') &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    PAN.wait = true;
+    const go = () => {
+      if (!PAN.wait) return;
+      PAN.wait = false;
+      game.events.off('postrender', go);
+      panShot();
+      PAN.shot = true;
+      route();
+    };
+    game.events.once('postrender', go);
+    setTimeout(go, 120);
+    return;
+  }
   if (view !== v) pauseView(view);
   rKeys.l = rKeys.r = rKeys.b = 0;
   iKeys.l = iKeys.r = 0;
   mKeys.l = mKeys.r = mKeys.g = 0;
-  view = v;
   // Al volver al salón, la selección (teclado o mando) se queda en la máquina de la que vienes.
   if (v === 'salon' && view !== 'salon') SAL.sel = MA.findIndex(m => m.id === view);
+  // Sentido del barrido: el de la flecha que se pulsó o, si no, el del orden del salón.
+  const dir = PAN.dir || (MA.findIndex(m => m.id === v) > MA.findIndex(m => m.id === view) ? 1 : -1);
+  PAN.dir = 0;
+  view = v;
   closeMenu(false);
   if (typeof gpRelease === 'function') gpRelease();
   document.body.dataset.view = v;
@@ -39,11 +114,13 @@ function route() {
     if (cur !== v) {
       if (cur === 'salon') game.scene.stop('Salon');
       if (cur && cur !== 'salon') game.scene.stop('M');
-      v === 'salon' ? game.scene.start('Salon') : game.scene.start('M', { id: v });
+      v === 'salon' ? game.scene.start('Salon') : game.scene.start('M', { id: v, pan: PAN.shot });
     }
+    if (PAN.shot) panRun(dir);
     // La primera vez en una máquina, cómo se juega (tras la entrada de la escena).
     if (v !== 'salon') setTimeout(() => maybeHow(v), 450);
   }
+  PAN.shot = false;
 }
 addEventListener('hashchange', route);
 // Atajo para ver el final sin tocar la partida: escribir «paco» en el salón.

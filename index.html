@@ -19,6 +19,7 @@
     <main id="app">
       <div id="screen">
         <div id="game"></div>
+        <canvas id="panShot" hidden></canvas>
         <div id="load" data-i18n="load">Abriendo el salón…</div>
       </div>
 
@@ -26,8 +27,8 @@
       <div class="hud top" id="hudTop">
         <div class="hgrp left">
           <button class="hb back mach-only" id="bBack" data-i18n-title="hud.backTitle">
-            <i class="gp b">B</i><span aria-hidden="true">◀</span> <span data-i18n="hud.back"></span
-            ><i class="dot"></i>
+            <i class="gp b">B</i><i class="kb">Esc</i><span aria-hidden="true">◀</span>
+            <span data-i18n="hud.back"></span><i class="dot"></i>
           </button>
           <div class="chip tipwrap" id="cF" tabindex="0" aria-describedby="cajaTip">
             <svg viewBox="0 0 7 7" shape-rendering="crispEdges">
@@ -65,7 +66,7 @@
             <b id="hB">0</b><small id="hBn"></small>
           </div>
           <button class="hb icon mach-only" id="bInfo" data-i18n-label="how.info" data-i18n-title="how.info">
-            <b class="ii" aria-hidden="true">i</b>
+            <b class="ii" aria-hidden="true">i</b><i class="kb st">I</i>
           </button>
           <button class="hb icon" id="bSet" data-i18n-label="menu.settings" data-i18n-title="menu.settings">
             <svg viewBox="0 0 11 11" shape-rendering="crispEdges">
@@ -75,39 +76,53 @@
                 d="M4 0h3v2h-3zM4 9h3v2h-3zM0 4h2v3h-2zM9 4h2v3h-2zM1 1h2v2h-2zM8 1h2v2h-2zM1 8h2v2h-2zM8 8h2v2h-2zM3 2h5v1h1v5h-1v1h-5v-1h-1v-5h1zM4 4h3v3h-3z"
               />
             </svg>
-            <i class="gp st">≡</i>
+            <i class="gp st">≡</i><i class="kb st">Esc</i>
           </button>
         </div>
       </div>
 
-      <!-- HUD de abajo: en el salón, los tres menús; en una máquina, volver, los botones de la cabina y las mejoras -->
+      <!-- HUD de abajo: en el salón, el menú (premios, personal y máquinas); en una máquina, volver, los botones
+           de la cabina y las mejoras -->
       <div class="hud bot" id="hudBot">
         <div class="hgrp mid salon-only">
-          <button class="hb big" data-open="premios">
-            <i class="gp y">Y</i><span data-i18n="tab.premios"></span><i class="dot"></i>
-          </button>
-          <button class="hb big" data-open="personal">
-            <span data-i18n="tab.personal"></span><i class="dot"></i>
-          </button>
-          <button class="hb big" data-open="maquinas">
-            <span data-i18n="tab.maquinas"></span><i class="dot"></i>
+          <button class="hb big" id="bSal" data-open="">
+            <i class="gp y">Y</i><i class="kb">Tab</i><span data-i18n="tab.mejoras"></span><i class="dot"></i>
           </button>
         </div>
         <div class="hgrp mid mach-only" id="ctl"></div>
+        <!-- cambiar a la máquina anterior o a la siguiente (Z/X, LT/RT) -->
+        <button class="hb big icon mach-only swm" id="bPrev" hidden>
+          <i class="gp st">LT</i><i class="kb st">Z</i>
+          <svg viewBox="0 0 5 7" shape-rendering="crispEdges" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M3 0h2v1h-1v1h-1v1h-1v1h1v1h1v1h1v1h-2v-1h-1v-1h-1v-1h-1v-1h1v-1h1v-1h1z"
+            />
+          </svg>
+        </button>
         <button class="hb big mach-only" id="bUp" data-open="mejoras">
-          <i class="gp y">Y</i><span data-i18n="tab.mejoras"></span><i class="dot"></i>
+          <i class="gp y">Y</i><i class="kb">Tab</i><span data-i18n="tab.mejoras"></span><i class="dot"></i>
+        </button>
+        <button class="hb big icon mach-only swm" id="bNext" hidden>
+          <i class="gp st">RT</i><i class="kb st">X</i>
+          <svg viewBox="0 0 5 7" shape-rendering="crispEdges" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M3 0h2v1h-1v1h-1v1h-1v1h1v1h1v1h1v1h-2v-1h-1v-1h-1v-1h-1v-1h1v-1h1v-1h1z"
+            />
+          </svg>
         </button>
       </div>
       <div class="pad-area mach-only" id="pad"></div>
     </main>
 
-    <!-- Panel lateral: premios, personal y máquinas en el salón; mejoras, progreso y ayuda en cada máquina; ajustes -->
+    <!-- Panel lateral: premios, personal y máquinas en el salón; mejoras y progreso en cada máquina; ajustes -->
     <div id="scrim" hidden></div>
     <aside id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="menuT">
       <header class="mhead">
         <h2 id="menuT"></h2>
         <button class="hb icon" id="menuX" data-i18n-label="close" data-i18n-title="close">
-          <i class="gp b">B</i>✕
+          <i class="gp b st">B</i><i class="kb st">Esc</i>✕
         </button>
       </header>
       <nav class="tabs" id="tabs" role="tablist"></nav>
@@ -150,10 +165,6 @@
               </div>
             </div>
           </div>
-          <div class="tab" data-tab="ayuda" data-label="tab.ayuda">
-            <p class="how" data-i18n-html="how.serpiente.0"></p>
-            <p class="how" data-i18n-html="how.serpiente.1"></p>
-          </div>
         </section>
         <section class="msec" id="p-bloques" hidden>
           <div class="tab" data-tab="mejoras" data-label="tab.mejoras">
@@ -178,11 +189,6 @@
                 <small id="kNext"></small><span class="gb"><i id="kBar"></i></span>
               </div>
             </div>
-          </div>
-          <div class="tab" data-tab="ayuda" data-label="tab.ayuda">
-            <p class="how" data-i18n-html="how.bloques.0"></p>
-            <p class="how" data-i18n-html="how.bloques.1"></p>
-            <p class="how" data-i18n-html="how.bloques.2"></p>
           </div>
         </section>
         <section class="msec" id="p-invasores" hidden>
@@ -209,10 +215,6 @@
               </div>
             </div>
           </div>
-          <div class="tab" data-tab="ayuda" data-label="tab.ayuda">
-            <p class="how" data-i18n-html="how.invasores.0"></p>
-            <p class="how" data-i18n-html="how.invasores.1"></p>
-          </div>
         </section>
         <section class="msec" id="p-come" hidden>
           <div class="tab" data-tab="mejoras" data-label="tab.mejoras">
@@ -237,10 +239,6 @@
                 <small id="cNext"></small><span class="gb"><i id="cBar"></i></span>
               </div>
             </div>
-          </div>
-          <div class="tab" data-tab="ayuda" data-label="tab.ayuda">
-            <p class="how" data-i18n-html="how.come.0"></p>
-            <p class="how" data-i18n-html="how.come.1"></p>
           </div>
         </section>
         <section class="msec" id="p-carretera" hidden>
@@ -267,10 +265,6 @@
               </div>
             </div>
           </div>
-          <div class="tab" data-tab="ayuda" data-label="tab.ayuda">
-            <p class="how" data-i18n-html="how.carretera.0"></p>
-            <p class="how" data-i18n-html="how.carretera.1"></p>
-          </div>
         </section>
         <section class="msec" id="p-moto" hidden>
           <div class="tab" data-tab="mejoras" data-label="tab.mejoras">
@@ -295,10 +289,6 @@
                 <small id="mNext"></small><span class="gb"><i id="mBar"></i></span>
               </div>
             </div>
-          </div>
-          <div class="tab" data-tab="ayuda" data-label="tab.ayuda">
-            <p class="how" data-i18n-html="how.moto.0"></p>
-            <p class="how" data-i18n-html="how.moto.1"></p>
           </div>
         </section>
         <section class="msec" id="p-ajustes" hidden>
@@ -367,6 +357,11 @@
                 <td data-i18n="keys.11"></td>
                 <td>Q · R</td>
                 <td>LB · RB</td>
+              </tr>
+              <tr>
+                <td data-i18n="keys.mach"></td>
+                <td>Z · X</td>
+                <td>LT · RT</td>
               </tr>
               <tr>
                 <td data-i18n="keys.12"></td>

@@ -7,13 +7,15 @@ SCENES.push(
       }
       init(d) {
         this.id = d.id;
+        // Si se llega desde otra máquina, entra con un barrido (ver panRun) en vez de fundido.
+        this.pan = !!d.pan;
       }
       create() {
         const s = this,
           id = s.id,
           m = MA.find(z => z.id === id);
         s.m = m;
-        s.cameras.main.fadeIn(280);
+        if (!s.pan) s.cameras.main.fadeIn(280);
         // Pared y moqueta, con margen (BLEED) por si la pantalla es más ancha o más alta que 16:9.
         const BX = BLEED.x,
           BT = BLEED.top,

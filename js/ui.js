@@ -577,9 +577,9 @@ function ctlFor(v) {
   }
   const m = CTL[v];
   c.innerHTML =
-    '<button class="hb gold" id="cIns"><i class="gp a">A</i><span></span></button>' +
-    '<button class="hb" id="cEmp"><i class="gp x">X</i><span></span></button>' +
-    `<button class="hb" id="cPau"><span>${tr('ctl.pause')}</span></button>`;
+    `<button class="hb gold" id="cIns"><i class="gp a">A</i><i class="kb">${tr('kb.enter')}</i><span></span></button>` +
+    '<button class="hb" id="cEmp"><i class="gp x">X</i><i class="kb">E</i><span></span></button>' +
+    `<button class="hb" id="cPau"><i class="gp st">≡</i><i class="kb">P</i><span>${tr('ctl.pause')}</span></button>`;
   p.innerHTML = m.pad;
   $('cIns').onclick = () => {
     m.ins();
