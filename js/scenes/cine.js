@@ -23,14 +23,27 @@ SCENES.push(
         setTrack('fin');
         w.cine = 1;
         w.busy = 1;
-        // barras de cine y saltar
-        const blk = c.add.zone(0, 0, W, H).setOrigin(0).setInteractive();
-        const top = c.add.rectangle(0, -26, W, 26, 0x000000).setOrigin(0).setDepth(5),
-          bot = c.add.rectangle(0, H, W, 26, 0x000000).setOrigin(0).setDepth(5);
-        c.tweens.add({ targets: top, y: 0, duration: 700, ease: 'Sine.out' });
-        c.tweens.add({ targets: bot, y: H - 26, duration: 700, ease: 'Sine.out' });
+        fitCam(c);
+        // barras de cine y saltar, pegadas a los bordes de la pantalla (que pueden ir más allá de 480×270)
+        const V = viewRect(c),
+          BX = BLEED.x,
+          BY = BLEED.y;
+        const blk = c.add
+          .zone(-BX, -BY, W + 2 * BX, H + 2 * BY)
+          .setOrigin(0)
+          .setInteractive();
+        const top = c.add
+            .rectangle(V.x, V.y - 26, V.w, 26, 0x000000)
+            .setOrigin(0)
+            .setDepth(5),
+          bot = c.add
+            .rectangle(V.x, V.y + V.h, V.w, 26, 0x000000)
+            .setOrigin(0)
+            .setDepth(5);
+        c.tweens.add({ targets: top, y: V.y, duration: 700, ease: 'Sine.out' });
+        c.tweens.add({ targets: bot, y: V.y + V.h - 26, duration: 700, ease: 'Sine.out' });
         const skip = c.add
-          .text(W - 8, 13, tr('cine.skip'), { ...FONT, color: '#c9b3a6' })
+          .text(V.x + V.w - 8, V.y + 13, tr('cine.skip'), { ...FONT, color: '#c9b3a6' })
           .setOrigin(1, 0.5)
           .setDepth(6)
           .setInteractive({ useHandCursor: true });
@@ -319,6 +332,11 @@ SCENES.push(
           skip.setVisible(false);
           top.setVisible(false);
           bot.setVisible(false);
+          // La postal ocupa la zona de 480×270; si la pantalla es más grande, alrededor queda oscuro, como una mesa.
+          c.add
+            .rectangle(-BLEED.x, -BLEED.y, W + 2 * BLEED.x, H + 2 * BLEED.y, 0x120809)
+            .setOrigin(0)
+            .setDepth(1);
           c.add.image(0, 0, 'playa').setOrigin(0).setDepth(1);
           for (let i = 0; i < 4; i++) {
             const l = c.add.rectangle(40 + i * 110, 165 + i * 9, 18 - i * 2, 1, 0xffffff, 0.6).setDepth(2);

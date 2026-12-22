@@ -67,8 +67,11 @@ body {
   position: fixed;
   inset: 0;
   margin: auto;
-  width: min(100vw, calc(100dvh * 16 / 9));
-  height: min(100dvh, calc(100vw * 9 / 16));
+  /* Ocupa toda la ventana entre 4:3 y 4,7:1; el juego rellena lo que pasa de 16:9 con decorado (ver BLEED). */
+  width: min(100vw, calc(100dvh * 4.7));
+  height: min(100dvh, calc(100vw * 3 / 4));
+  /* --sw: ancho de la zona 16:9 que siempre se ve entera; el HUD se escala con ella y no con toda la ventana. */
+  --sw: min(100vw, calc(100dvh * 16 / 9));
   container-type: inline-size;
   background: #120809;
   user-select: none;
@@ -110,7 +113,7 @@ body {
   gap: 0.6em;
   padding: 0.9em 1em;
   pointer-events: none;
-  font-size: clamp(10px, 1.15cqw, 17px);
+  font-size: clamp(10px, calc(var(--sw) * 0.0115), 17px);
   line-height: 1.2;
   z-index: 3;
 }
@@ -495,7 +498,7 @@ table.keys .gp {
   right: 1em;
   bottom: 4.4em;
   z-index: 3;
-  font-size: clamp(10px, 1.15cqw, 17px);
+  font-size: clamp(10px, calc(var(--sw) * 0.0115), 17px);
 }
 @media (hover: none) and (pointer: coarse) {
   .pad-area {
@@ -507,8 +510,8 @@ table.keys .gp {
   gap: 6px;
 }
 .pad button {
-  width: clamp(40px, 6.2cqw, 60px);
-  height: clamp(38px, 5.6cqw, 54px);
+  width: clamp(40px, calc(var(--sw) * 0.062), 60px);
+  height: clamp(38px, calc(var(--sw) * 0.056), 54px);
   border: 2px solid #0008;
   border-radius: 10px;
   background: #2f2a2cdd;

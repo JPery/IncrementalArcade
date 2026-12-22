@@ -188,6 +188,24 @@ function makeTextures(sc) {
     R('#5b3320', 354, 92, 124, 3);
     R('#5b3320', 354, 124, 124, 3);
   });
+  // Trozos de pared para el margen de los lados (pantallas más anchas que 16:9). La derecha sigue la estantería.
+  const wall = R => {
+    R('#2a1219', 0, 0, 20, 190);
+    R('#321620', 0, 12, 10, 110);
+    R('#140a0d', 0, 0, 20, 12);
+    R('#4b2418', 0, 120, 20, 4);
+    R('#22100e', 0, 124, 20, 64);
+    R('#2b1512', 0, 128, 2, 58);
+    R('#150a08', 0, 186, 20, 4);
+  };
+  canvasTex(sc, 'wallL', 20, 190, wall);
+  canvasTex(sc, 'wallR', 20, 190, R => {
+    wall(R);
+    R('#3a1c24', 0, 30, 20, 96);
+    R('#5b3320', 0, 62, 20, 3);
+    R('#5b3320', 0, 92, 20, 3);
+    R('#5b3320', 0, 124, 20, 3);
+  });
   canvasTex(sc, 'desk', 128, 48, R => {
     R('#7a4a2a', 0, 0, 128, 6);
     R('#a9c9c8', 2, 1, 124, 3);

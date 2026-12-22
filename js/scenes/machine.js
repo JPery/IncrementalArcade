@@ -13,22 +13,28 @@ SCENES.push(
           id = s.id,
           m = MA.find(z => z.id === id);
         s.m = m;
+        fitCam(s);
         s.cameras.main.fadeIn(280);
+        // Pared y moqueta, con margen (BLEED) por si la pantalla es más ancha o más alta que 16:9.
+        const BX = BLEED.x,
+          BY = BLEED.y;
         const g0 = s.add.graphics();
-        g0.fillStyle(0x24121a).fillRect(0, 0, 480, 270);
-        for (let x = 0; x < 480; x += 24) g0.fillStyle(0x2c1720).fillRect(x, 0, 12, 232);
-        s.add.tileSprite(0, 232, 480, 38, 'carpet').setOrigin(0);
+        g0.fillStyle(0x24121a).fillRect(-BX, -BY, 480 + 2 * BX, 270 + 2 * BY);
+        for (let x = -Math.ceil(BX / 24) * 24; x < 480 + BX; x += 24)
+          g0.fillStyle(0x2c1720).fillRect(x, -BY, 12, 232 + BY);
+        s.add.tileSprite(-BX, 232, 480 + 2 * BX, 38 + BY, 'carpet').setOrigin(0);
         const g1 = s.add.graphics(),
           c = hx(m.c),
           d = hx(m.d),
           l = hx(m.l);
-        g1.fillStyle(d).fillRect(104, 0, 272, 270);
-        g1.fillStyle(c).fillRect(112, 0, 256, 270);
-        g1.fillStyle(l).fillRect(112, 0, 4, 270);
+        // La cabina sigue hacia arriba y hacia abajo por el margen.
+        g1.fillStyle(d).fillRect(104, -BY, 272, 270 + 2 * BY);
+        g1.fillStyle(c).fillRect(112, -BY, 256, 270 + 2 * BY);
+        g1.fillStyle(l).fillRect(112, -BY, 4, 270 + 2 * BY);
         g1.fillStyle(0x151515).fillRect(118, 4, 244, 26);
         g1.fillStyle(0x1e0a10).fillRect(120, 6, 240, 22);
         g1.fillStyle(0x151515).fillRoundedRect(130, 34, 220, 212, 8);
-        g1.fillStyle(d).fillRect(112, 248, 256, 22);
+        g1.fillStyle(d).fillRect(112, 248, 256, 22 + BY);
         g1.fillStyle(0x151515).fillRect(150, 252, 12, 14);
         g1.fillStyle(0xf2c14e).fillRect(155, 255, 2, 8);
         g1.fillStyle(0x151515).fillRect(300, 262, 44, 4);
@@ -731,14 +737,14 @@ SCENES.push(
         if (id === 'moto') {
           const setM = p => {
             mKeys.l = mKeys.r = mKeys.g = 0;
-            if (p.x < 140 || p.x > 340) return;
+            if (p.worldX < 140 || p.worldX > 340) return;
             if (!MX.playing) {
               if (p.isDown && !MX.playing) mInsert();
               return;
             }
             if (mAuto()) MO.autoOn = false;
             MX.paused = false;
-            mKeys[p.x < 240 ? 'l' : 'r'] = 1;
+            mKeys[p.worldX < 240 ? 'l' : 'r'] = 1;
           };
           s.input.on('pointerdown', setM);
           s.input.on('pointermove', p => {
@@ -751,14 +757,14 @@ SCENES.push(
         }
         if (id === 'carretera') {
           const setR = p => {
-            if (p.x < 150 || p.x > 330) return;
+            if (p.worldX < 150 || p.worldX > 330) return;
             if (!WG.playing) {
               rInsert();
               return;
             }
             if (rAuto()) RD.autoOn = false;
             WG.paused = false;
-            WG.txT = Math.max(0.35, Math.min(3.65, (p.x - 160) / 40));
+            WG.txT = Math.max(0.35, Math.min(3.65, (p.worldX - 160) / 40));
           };
           s.input.on('pointerdown', setR);
           s.input.on('pointermove', p => {
@@ -771,14 +777,14 @@ SCENES.push(
         }
         if (id === 'invasores') {
           const setT = p => {
-            if (p.x < 130 || p.x > 350) return;
+            if (p.worldX < 130 || p.worldX > 350) return;
             if (!V.playing) {
               iInsert();
               return;
             }
             if (iAuto()) I.autoOn = false;
             V.paused = false;
-            V.tx = (p.x - 140) / 2;
+            V.tx = (p.worldX - 140) / 2;
           };
           s.input.on('pointerdown', setT);
           s.input.on('pointermove', p => {
@@ -791,12 +797,12 @@ SCENES.push(
         }
         let p0 = null;
         s.input.on('pointerdown', p => {
-          p0 = [p.x, p.y];
+          p0 = [p.worldX, p.worldY];
         });
         s.input.on('pointerup', p => {
           if (!p0) return;
-          const dx = p.x - p0[0],
-            dy = p.y - p0[1],
+          const dx = p.worldX - p0[0],
+            dy = p.worldY - p0[1],
             [p0x, p0y] = p0;
           p0 = null;
           const big = Math.max(Math.abs(dx), Math.abs(dy)) > 12;

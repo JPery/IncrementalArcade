@@ -8,10 +8,19 @@ SCENES.push(
       create() {
         const s = this;
         s.busy = 0;
-        s.cameras.main.setZoom(1).setScroll(0, 0);
+        s.cameras.main.setZoom(1);
+        fitCam(s);
         s.cameras.main.fadeIn(250);
+        // Margen de decorado para pantallas que no son 16:9: techo arriba, pared a los lados y moqueta abajo.
+        const BX = BLEED.x,
+          BY = BLEED.y;
+        s.add.rectangle(-BX, -BY, 480 + 2 * BX, BY + 12, 0x140a0d).setOrigin(0);
+        s.add.tileSprite(-BX, 0, BX, 190, 'wallL').setOrigin(0);
+        // A la derecha, la estantería de Don Paco sigue un poco más y luego vuelve la pared.
+        s.add.tileSprite(480, 0, 100, 190, 'wallR').setOrigin(0);
+        s.add.tileSprite(580, 0, BX - 100, 190, 'wallL').setOrigin(0);
         s.add.image(0, 0, 'room').setOrigin(0);
-        s.add.tileSprite(0, 190, 480, 80, 'carpet').setOrigin(0);
+        s.add.tileSprite(-BX, 190, 480 + 2 * BX, 80 + BY, 'carpet').setOrigin(0);
         const lg = s.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
         [70, 180, 290, 415].forEach(x => {
           lg.fillStyle(0xffe9b0, 0.05);

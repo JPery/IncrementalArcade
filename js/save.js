@@ -72,7 +72,8 @@ function start(data) {
       height: 270,
       pixelArt: true,
       backgroundColor: '#120809',
-      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+      // EXPAND: la zona de 480×270 siempre cabe entera y, si la pantalla es más ancha o más alta, la vista crece.
+      scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH, autoRound: true },
       // Solo cuenta lo que se toca en el propio juego: el HUD y los menús van encima del lienzo.
       input: { windowEvents: false },
       scene: makeScenes(),
