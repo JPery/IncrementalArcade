@@ -1097,16 +1097,16 @@ SCENES.push(
         const g = s.ctlG.clear(),
           bx = Math.round(162 + I.x * 7),
           by = Math.round(241 + I.y * 4 - Math.abs(I.x) * 1.5);
-        // palo: de la base (162, 258) a la bola
-        for (let i = 0; i <= 6; i++) {
-          const f = i / 6;
-          g.fillStyle(0x151515).fillRect(
-            Math.round(162 + (bx - 162) * f) - 2,
-            Math.round(258 + (by - 258) * f) - 1,
+        // palo: de la base (162, 258) a la bola, un trozo por cada píxel de recorrido para que no queden huecos
+        const n = Math.max(1, Math.abs(bx - 162), Math.abs(by - 258));
+        g.fillStyle(0x151515);
+        for (let i = 0; i <= n; i++)
+          g.fillRect(
+            Math.round(162 + ((bx - 162) * i) / n) - 2,
+            Math.round(258 + ((by - 258) * i) / n) - 2,
             4,
-            3,
+            4,
           );
-        }
         g.fillStyle(0xe8504a)
           .fillRect(bx - 4, by - 6, 8, 12)
           .fillRect(bx - 6, by - 4, 12, 8);
