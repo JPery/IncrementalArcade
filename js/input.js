@@ -1,19 +1,23 @@
 // Navegación entre vistas (#salon, #serpiente, …) y controles de teclado.
 // ================= navegación =================
+// Pausa la partida de una máquina si la estás jugando tú (al salir de ella o al abrir su «cómo se juega»).
+function pauseView(v) {
+  if (v === 'serpiente' && G.playing && !sAuto()) G.paused = true;
+  if (v === 'bloques' && kMain() && !isAI(kMain())) kpaused = true;
+  if (v === 'invasores' && V.playing && !iAuto()) V.paused = true;
+  if (v === 'come' && Z.playing && !cAuto()) Z.paused = true;
+  if (v === 'carretera' && WG.playing && !rAuto()) WG.paused = true;
+  if (v === 'moto' && MX.playing && !mAuto()) MX.paused = true;
+}
 function route() {
   const h = location.hash.slice(1);
   let v =
     ['serpiente', 'bloques', 'invasores', 'come', 'carretera', 'moto'].includes(h) && A.owned[h]
       ? h
       : 'salon';
-  if (view === 'serpiente' && v !== 'serpiente' && G.playing && !sAuto()) G.paused = true;
-  if (view === 'bloques' && v !== 'bloques' && kMain() && !isAI(kMain())) kpaused = true;
-  if (view === 'invasores' && v !== 'invasores' && V.playing && !iAuto()) V.paused = true;
-  if (view === 'come' && v !== 'come' && Z.playing && !cAuto()) Z.paused = true;
-  if (view === 'carretera' && v !== 'carretera' && WG.playing && !rAuto()) WG.paused = true;
+  if (view !== v) pauseView(view);
   rKeys.l = rKeys.r = rKeys.b = 0;
   iKeys.l = iKeys.r = 0;
-  if (view === 'moto' && v !== 'moto' && MX.playing && !mAuto()) MX.paused = true;
   mKeys.l = mKeys.r = mKeys.g = 0;
   view = v;
   // Al volver al salón, la selección (teclado o mando) se queda en la máquina de la que vienes.
@@ -37,6 +41,8 @@ function route() {
       if (cur && cur !== 'salon') game.scene.stop('M');
       v === 'salon' ? game.scene.start('Salon') : game.scene.start('M', { id: v });
     }
+    // La primera vez en una máquina, cómo se juega (tras la entrada de la escena).
+    if (v !== 'salon') setTimeout(() => maybeHow(v), 450);
   }
 }
 addEventListener('hashchange', route);

@@ -359,6 +359,272 @@ function showIntro() {
   setTimeout(() => btn.focus(), 50);
 }
 $('bIntro').onclick = showIntro;
+
+// ================= cómo se juega, la primera vez =================
+// La primera vez que entras en una máquina sale su «Cómo se juega» (el mismo texto que en Mejoras → Cómo se juega).
+// Quien ya había jugado en esa máquina antes de existir esto no lo ve.
+const HOW_STATS = { serpiente: 'S', bloques: 'K', invasores: 'I', come: 'C', carretera: 'RD', moto: 'MO' };
+function maybeHow(id) {
+  if (!HOW_STATS[id] || (A.how && A.how[id])) return;
+  A.how = A.how || {};
+  const st = { S, K, I, C, RD, MO }[HOW_STATS[id]];
+  if (st && st.total > 0) {
+    A.how[id] = 1;
+    return;
+  }
+  if (document.querySelector('.namebox') || view !== id) return;
+  showHow(id);
+}
+// Teclas, botones del mando y gestos de cada máquina, para la ventana de «cómo se juega».
+// Cada control: [texto, teclas, mando, táctil]. En el mando, 'dpad' es la cruceta; en táctil, 'swipe' es deslizar,
+// 'drag' arrastrar y 'tap' tocar.
+const HOW_V = {
+  serpiente: {
+    rules: [
+      ['s1', 'hv.s.1'],
+      ['s2', 'hv.s.2'],
+      ['s3', 'hv.s.3'],
+    ],
+    ctl: [['hv.turn', ['↑', '↓', '←', '→'], ['dpad'], 'swipe']],
+  },
+  bloques: {
+    rules: [
+      ['k1', 'hv.k.1'],
+      ['k2', 'hv.k.2'],
+      ['k3', 'hv.k.3'],
+    ],
+    ctl: [
+      ['hv.move', ['←', '→'], ['dpad'], 'swipe'],
+      ['hv.rot', ['↑'], ['A'], 'tap'],
+      ['hv.soft', ['↓'], ['↓'], 'swipe'],
+      ['hv.drop', ['hv.space'], ['↑'], ''],
+      ['hv.board', ['Q', 'R'], ['LB', 'RB'], 'tap'],
+    ],
+  },
+  invasores: {
+    rules: [
+      ['shipS', 'hv.i.1'],
+      ['al0a', 'hv.i.2'],
+      ['ufoS', 'hv.i.3'],
+    ],
+    ctl: [['hv.move', ['←', '→'], ['dpad'], 'drag']],
+  },
+  come: {
+    rules: [
+      ['cocoA', 'hv.c.1'],
+      ['botS', 'hv.c.2'],
+      ['botA', 'hv.c.3'],
+    ],
+    ctl: [['hv.move', ['↑', '↓', '←', '→'], ['dpad'], 'swipe']],
+  },
+  carretera: {
+    rules: [
+      ['carP', 'hv.r.1'],
+      ['canS', 'hv.r.2'],
+      ['bagS', 'hv.r.3'],
+    ],
+    ctl: [
+      ['hv.steer', ['←', '→'], ['dpad'], 'drag'],
+      ['hv.brake', ['↓'], ['↓'], ''],
+    ],
+  },
+  moto: {
+    rules: [
+      ['bikeS', 'hv.m.1'],
+      ['bikeS/flip', 'hv.m.2'],
+      ['bikeS/fall', 'hv.m.3'],
+    ],
+    ctl: [['hv.lean', ['←', '→'], ['dpad'], 'tap']],
+  },
+};
+// Dibujos de las tarjetas: los mismos sprites que se ven jugando o, para Uróboros y Sagrada Familia (que se pintan
+// sin sprites), una escena en pequeño pintada con las mismas funciones de la máquina (drawSnake, drawBoard) sobre
+// un estado de mentira. Se pintan una vez y se guardan como textura.
+const HOW_PICS = {
+  s1: g =>
+    howSnake(
+      g,
+      [
+        [3, 3],
+        [2, 3],
+        [1, 3],
+      ],
+      [1, 0],
+      [[5, 3]],
+    ),
+  s2: g =>
+    howSnake(
+      g,
+      [
+        [0, 3],
+        [6, 3],
+        [5, 3],
+        [4, 3],
+      ],
+      [1, 0],
+      [],
+    ),
+  s3: g =>
+    howSnake(
+      g,
+      [
+        [3, 2],
+        [3, 3],
+        [4, 3],
+        [5, 3],
+        [5, 2],
+        [5, 1],
+        [4, 1],
+        [3, 1],
+        [2, 1],
+        [2, 2],
+      ],
+      [-1, 0],
+      [],
+    ),
+  k1: g => howBoard(g, ['000000', '000000', '000000', '000000', '300045', '360457'], [0, 1, 2, 0]),
+  k2: g => howBoard(g, ['000000', '000000', '123450', '234150', '341250', '412350'], [0, 1, 5, 0]),
+  k3: g => {
+    howBoard(g, ['000000', '000000', '000000', '000300', '020330', '122340'], null, 0, 26);
+    howBoard(g, ['000000', '000000', '000000', '500000', '550060', '567760'], null, 30, 26);
+  },
+};
+function howSnake(g, body, d, fruits) {
+  const sG = G,
+    sS = S;
+  // Tablero de 7×7: N() mira el tamaño de las mejoras.
+  G = {
+    snake: body.map(([x, y]) => ({ x, y })),
+    dir: { x: d[0], y: d[1] },
+    fruits: fruits.map(([x, y]) => ({ x, y })),
+    flash: 0,
+  };
+  S = { ...S, up: { ...S.up, size: -4 } };
+  try {
+    drawSnake(g, 0, 0, 56, 56, 0, false);
+  } finally {
+    G = sG;
+    S = sS;
+  }
+}
+// rows: filas de arriba abajo, cada cifra es el color de la pieza (0, vacío); cur: [tipo, giro, x, y]
+function howBoard(g, rows, cur, x = 0, w = 56) {
+  const b = { w: 6, h: 6, g: new Uint8Array(36), cur: null, flash: 0 };
+  rows.forEach((r, y) => [...r].forEach((c, q) => (b.g[y * 6 + q] = +c)));
+  if (cur) b.cur = { t: cur[0], m: ROTS[cur[0]][cur[1]], x: cur[2], y: cur[3] };
+  drawBoard(g, b, x, 0, w, 56, false, false, 0);
+}
+function howPic(k) {
+  const [key, pose] = k.split('/');
+  if (HOW_PICS[key] && !game.textures.exists('how-' + key)) {
+    const g = game.scene.getScenes(true)[0].make.graphics({}, false);
+    HOW_PICS[key](g);
+    g.generateTexture('how-' + key, 56, 56);
+    g.destroy();
+  }
+  const tex = HOW_PICS[key] ? 'how-' + key : key;
+  return `<img alt="" class="${pose || ''}" src="${game.textures.getBase64(tex)}">`;
+}
+// Iconos pequeños en píxeles: cruceta del mando y los gestos de la pantalla táctil.
+const PXI = {
+  dpad: ['..###..', '..#.#..', '###.###', '#.....#', '###.###', '..#.#..', '..###..'],
+  // tocar: un dedo con ondas
+  tap: [
+    '.#.....#.',
+    '..#.#.#..',
+    '....#....',
+    '....#....',
+    '...###...',
+    '..#####..',
+    '..#####..',
+    '..#####..',
+    '...###...',
+  ],
+  // deslizar en cualquier dirección: cuatro flechas
+  swipe: [
+    '....#....',
+    '...###...',
+    '....#....',
+    '.#.....#.',
+    '###.#.###',
+    '.#.....#.',
+    '....#....',
+    '...###...',
+    '....#....',
+  ],
+  // arrastrar a los lados: un dedo entre dos flechas
+  drag: [
+    '....#....',
+    '....#....',
+    '....#....',
+    '.#.###.#.',
+    '##.###.##',
+    '.#.###.#.',
+    '...###...',
+    '...###...',
+    '.........',
+  ],
+};
+const pxIco = k =>
+  `<svg class="pxi" viewBox="0 0 ${PXI[k][0].length} ${PXI[k].length}" shape-rendering="crispEdges">${PXI[k]
+    .map((r, y) =>
+      [...r].map((c, x) => (c === '#' ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : '')).join(''),
+    )
+    .join('')}</svg>`;
+const kc = k => `<kbd class="kc">${k.startsWith('hv.') ? tr(k) : k}</kbd>`;
+const padB = k =>
+  k === 'dpad'
+    ? pxIco('dpad')
+    : k.length === 1 && 'AB'.includes(k)
+      ? `<i class="gp ${k.toLowerCase()}">${k}</i>`
+      : kc(k);
+function showHow(id) {
+  if (document.querySelector('.namebox')) return;
+  closeMenu(false);
+  pauseView(id);
+  const V = HOW_V[id];
+  const box = document.createElement('div');
+  box.className = 'namebox intro howpop';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-labelledby', 'howT');
+  let logo = '';
+  try {
+    logo = `<img alt="" src="${game.textures.getBase64('logo-' + id)}">`;
+  } catch (e) {}
+  // Controles propios de la máquina (meter ficha y pausa tienen sus botones abajo y no hace falta explicarlos).
+  const rows = V.ctl;
+  box.innerHTML = `<form>
+    <div class="ihead">${logo}<div><h3 id="howT">${tr('m.' + id + '.n')}</h3><p>${tr('m.' + id + '.sub')}</p></div></div>
+    <ul class="hrules">${V.rules.map(([ico, k]) => `<li>${howPic(ico)}<span>${tr(k)}</span></li>`).join('')}</ul>
+    <table class="hctl"><thead><tr><th></th><th>${tr('hv.kb')}</th><th>${tr('hv.pad')}</th><th>${tr('hv.touch')}</th></tr></thead>
+    <tbody>${rows
+      .map(
+        ([lb, keys, pad, touch]) =>
+          `<tr><th>${tr(lb)}</th><td>${keys.map(kc).join('')}</td><td>${pad.map(padB).join('')}</td><td>${
+            touch ? pxIco(touch) : '–'
+          }</td></tr>`,
+      )
+      .join('')}</tbody></table>
+    <p class="tip2">${tr('how.again', { i: '<b class="ii">i</b>' })}</p>
+    <button class="btn gold"><i class="gp a">A</i>${tr('how.go')}</button></form>`;
+  document.body.appendChild(box);
+  const close = e => {
+    if (e) e.preventDefault();
+    box.remove();
+    (A.how = A.how || {})[id] = 1;
+    save();
+  };
+  box.querySelector('form').onsubmit = close;
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      close(e);
+    }
+  });
+  setTimeout(() => box.querySelector('button').focus(), 50);
+}
+$('bInfo').onclick = () => view !== 'salon' && showHow(view);
 // Idiomas: un botón por idioma; el actual va marcado. Cambiar recarga la página.
 $('langBtns').innerHTML = LANG_LIST.map(
   l =>
