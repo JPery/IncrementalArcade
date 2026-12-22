@@ -516,4 +516,5 @@ LANGS.es = {
   'set.lang': 'Idioma',
   'mc.plusTiq': '+{v} TIQUES',
   'hud.backHas': 'Volver al salón: hay algo que comprar',
+  'cine.postcard': 'RECUERDOS\nDESDE LA PLAYA',
 };

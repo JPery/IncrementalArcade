@@ -101,6 +101,8 @@ SCENES.push(
               delay: Math.min(32, 1600 / txt.length),
               repeat: txt.length - 1,
               callback: () => {
+                // Si el bocadillo ya se ha quitado (por otro que llega antes de acabar), no hay nada que escribir.
+                if (!t.scene) return;
                 i++;
                 t.setText(txt.slice(0, i));
                 if (txt[i - 1] !== ' ') play('talk');
@@ -349,7 +351,7 @@ SCENES.push(
           });
           c.add.image(428, 250, 'maleta').setOrigin(0.5, 1).setScale(2).setDepth(3);
           const st = c.add
-            .text(18, 18, 'RECUERDOS\nDESDE LA PLAYA', { ...F16, color: '#fff3c0', lineSpacing: 2 })
+            .text(18, 18, tr('cine.postcard'), { ...F16, color: '#fff3c0', lineSpacing: 2 })
             .setDepth(4)
             .setShadow(1, 1, '#5a2a72', 0, false, true)
             .setAngle(-4);
