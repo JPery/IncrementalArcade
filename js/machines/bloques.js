@@ -270,6 +270,8 @@ const landY = (b, m, x, y) => {
   return y;
 };
 function drop(b) {
+  // Cuenta las caídas de golpe (para que el botón pintado de la cabina se hunda, ver drawCtl).
+  b.drops = (b.drops || 0) + 1;
   b.cur.y = landY(b, b.cur.m, b.cur.x, b.cur.y);
   lock(b);
 }

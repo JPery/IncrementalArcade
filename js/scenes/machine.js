@@ -41,17 +41,12 @@ SCENES.push(
         g1.fillStyle(d).fillRect(98, 250, 284, 24);
         g1.fillStyle(0x222222).fillRect(104, 252, 272, 14);
         g1.fillStyle(0x000000, 0.3).fillRect(98, 274, 284, 3);
-        g1.fillStyle(0x151515).fillRect(160, 244, 4, 16);
-        g1.fillStyle(0xe8504a).fillRect(158, 235, 8, 12).fillRect(156, 237, 12, 8);
-        g1.fillStyle(0xffffff, 0.4).fillRect(159, 237, 3, 2);
-        [
-          [286, 0xf2c14e],
-          [306, 0x3fc1b0],
-          [326, 0xff6f91],
-        ].forEach(([x, col]) => {
-          g1.fillStyle(0x151515).fillCircle(x, 259, 6);
-          g1.fillStyle(col).fillCircle(x, 258, 5);
-        });
+        // La palanca y los botones se mueven con lo que hace quien juega (tú o el empleado): ver drawCtl.
+        g1.fillStyle(0x151515).fillRect(154, 256, 16, 6);
+        [286, 306, 326].forEach(x => g1.fillStyle(0x151515).fillCircle(x, 259, 6));
+        // Delante de la pantalla (la bola asoma por encima del borde de abajo, como en una cabina de verdad).
+        s.ctlG = s.add.graphics().setDepth(6);
+        s.inp = { x: 0, y: 0, jx: 0, jy: 0, jt: 0, b: [0, 0, 0], pv: {}, key: '' };
         // Puerta de las monedas: dos ranuras doradas y la de devolución en rojo.
         g1.fillStyle(0x151515).fillRect(200, 288, 80, 50);
         g1.fillStyle(0x333333).fillRect(204, 292, 72, 42);
@@ -1043,9 +1038,92 @@ SCENES.push(
           c = Math.floor(Math.min(200 / b.w, 200 / b.h));
         return { x: 240 - ((b.w * c) >> 1), y: 40 + ((200 - b.h * c) >> 1), c, w: b.w, h: b.h };
       }
+      // Palanca y botones pintados de la cabina: se leen los cambios del juego en cada fotograma (da igual que juegue
+      // la persona o el empleado) y se mueven igual: la palanca hacia donde va, y los botones se hunden al pulsarse.
+      drawCtl(t) {
+        const s = this,
+          I = s.inp,
+          pv = I.pv,
+          tilt = (x, y, ms) => {
+            I.jx = x;
+            I.jy = y;
+            I.jt = t + ms;
+          },
+          press = (k, ms) => (I.b[k] = t + ms);
+        if (s.id === 'serpiente' && G.playing && G.dir) {
+          if (pv.dx !== undefined && (pv.dx !== G.dir.x || pv.dy !== G.dir.y)) tilt(G.dir.x, G.dir.y, 170);
+          pv.dx = G.dir.x;
+          pv.dy = G.dir.y;
+        } else if (s.id === 'bloques') {
+          const b = kMain(),
+            c = b && b.cur;
+          if (c && pv.c === c) {
+            if (c.x !== pv.x) tilt(Math.sign(c.x - pv.x), 0, 120);
+            if (c.m !== pv.m) press(0, 130);
+          }
+          if (b && pv.b === b && (b.drops || 0) > pv.drops) press(1, 170);
+          pv.c = c;
+          pv.b = b;
+          pv.drops = (b && b.drops) || 0;
+          if (c) Object.assign(pv, { x: c.x, m: c.m });
+        } else if (s.id === 'invasores' && V.playing) {
+          const dx = V.ship.x - (pv.sx ?? V.ship.x);
+          if (Math.abs(dx) > 0.01) tilt(Math.sign(dx), 0, 70);
+          if (V.pb.length > (pv.pb ?? 0)) press(0, 90);
+          pv.sx = V.ship.x;
+          pv.pb = V.pb.length;
+        } else if (s.id === 'come' && Z.playing && Z.pl.moving) {
+          tilt(DX[Z.pl.dir], DY[Z.pl.dir], 70);
+        } else if (s.id === 'carretera' && WG.playing) {
+          const dx = WG.x - (pv.wx ?? WG.x);
+          if (Math.abs(dx) > 0.001) tilt(Math.sign(dx), 0, 70);
+          if (!rAuto() && rKeys.b) tilt(0, 1, 70);
+          pv.wx = WG.x;
+        } else if (s.id === 'moto' && MX.playing) {
+          const da = MX.rot - (pv.rot ?? MX.rot);
+          if (MX.air && Math.abs(da) > 1e-4) tilt(da > 0 ? -1 : 1, 0, 70);
+          pv.rot = MX.rot;
+          press(0, 60); // el acelerador, siempre a tope
+        }
+        // La bola va hacia su sitio deprisa pero sin teletransportarse.
+        const on = I.jt > t,
+          k = 0.45;
+        I.x += ((on ? I.jx : 0) - I.x) * k;
+        I.y += ((on ? I.jy : 0) - I.y) * k;
+        const bs = I.b.map(v => (v > t ? 1 : 0)),
+          key = [I.x.toFixed(2), I.y.toFixed(2), ...bs].join();
+        if (key === I.key) return;
+        I.key = key;
+        const g = s.ctlG.clear(),
+          bx = Math.round(162 + I.x * 7),
+          by = Math.round(241 + I.y * 4 - Math.abs(I.x) * 1.5);
+        // palo: de la base (162, 258) a la bola
+        for (let i = 0; i <= 6; i++) {
+          const f = i / 6;
+          g.fillStyle(0x151515).fillRect(
+            Math.round(162 + (bx - 162) * f) - 2,
+            Math.round(258 + (by - 258) * f) - 1,
+            4,
+            3,
+          );
+        }
+        g.fillStyle(0xe8504a)
+          .fillRect(bx - 4, by - 6, 8, 12)
+          .fillRect(bx - 6, by - 4, 12, 8);
+        g.fillStyle(0xffffff, 0.4).fillRect(bx - 3, by - 4, 3, 2);
+        [
+          [286, 0xf2c14e, 0xa8812a],
+          [306, 0x3fc1b0, 0x237a70],
+          [326, 0xff6f91, 0xa8475e],
+        ].forEach(([x, col, dark], i) => {
+          // pulsado: más oscuro y un píxel más abajo
+          g.fillStyle(bs[i] ? dark : col).fillCircle(x, bs[i] ? 259 : 258, 5);
+        });
+      }
       update(t) {
         const s = this,
           g = s.g;
+        s.drawCtl(t);
         g.clear();
         g.fillStyle(0x060c08).fillRect(140, 40, 200, 200);
         let msg = '';
