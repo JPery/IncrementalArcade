@@ -13,31 +13,53 @@ SCENES.push(
           id = s.id,
           m = MA.find(z => z.id === id);
         s.m = m;
-        fitCam(s);
         s.cameras.main.fadeIn(280);
         // Pared y moqueta, con margen (BLEED) por si la pantalla es más ancha o más alta que 16:9.
         const BX = BLEED.x,
-          BY = BLEED.y;
+          BT = BLEED.top,
+          BB = BLEED.bot;
         const g0 = s.add.graphics();
-        g0.fillStyle(0x24121a).fillRect(-BX, -BY, 480 + 2 * BX, 270 + 2 * BY);
+        g0.fillStyle(0x24121a).fillRect(-BX, -BT, 480 + 2 * BX, 270 + BT + BB);
         for (let x = -Math.ceil(BX / 24) * 24; x < 480 + BX; x += 24)
-          g0.fillStyle(0x2c1720).fillRect(x, -BY, 12, 232 + BY);
-        s.add.tileSprite(-BX, 232, 480 + 2 * BX, 38 + BY, 'carpet').setOrigin(0);
+          g0.fillStyle(0x2c1720).fillRect(x, -BT, 12, 232 + BT);
+        s.add.tileSprite(-BX, 232, 480 + 2 * BX, 38 + BB, 'carpet').setOrigin(0);
         const g1 = s.add.graphics(),
           c = hx(m.c),
           d = hx(m.d),
           l = hx(m.l);
-        // La cabina sigue hacia arriba y hacia abajo por el margen.
-        g1.fillStyle(d).fillRect(104, -BY, 272, 270 + 2 * BY);
-        g1.fillStyle(c).fillRect(112, -BY, 256, 270 + 2 * BY);
-        g1.fillStyle(l).fillRect(112, -BY, 4, 270 + 2 * BY);
+        // La cabina empieza en y=0 (encima puede llevar su cartel luminoso, ver setTopper) y llega al suelo en y=364,
+        // como las del salón: debajo de la pantalla, el mando con su palanca y botones; luego la puerta de las monedas,
+        // la rejilla de abajo y la base, con su sombra sobre la moqueta. En 16:9 solo se ve hasta el mando (270).
+        g1.fillStyle(0x000000, 0.35).fillRect(96, 364, 288, 6);
+        g1.fillStyle(d).fillRect(104, 0, 272, 364);
+        g1.fillStyle(c).fillRect(112, 0, 256, 356);
+        g1.fillStyle(l).fillRect(112, 0, 4, 356);
         g1.fillStyle(0x151515).fillRect(118, 4, 244, 26);
         g1.fillStyle(0x1e0a10).fillRect(120, 6, 240, 22);
         g1.fillStyle(0x151515).fillRoundedRect(130, 34, 220, 212, 8);
-        g1.fillStyle(d).fillRect(112, 248, 256, 22 + BY);
-        g1.fillStyle(0x151515).fillRect(150, 252, 12, 14);
-        g1.fillStyle(0xf2c14e).fillRect(155, 255, 2, 8);
-        g1.fillStyle(0x151515).fillRect(300, 262, 44, 4);
+        // Mando: una repisa más ancha que la cabina, con la palanca a la izquierda y tres botones a la derecha.
+        g1.fillStyle(d).fillRect(98, 250, 284, 24);
+        g1.fillStyle(0x222222).fillRect(104, 252, 272, 14);
+        g1.fillStyle(0x000000, 0.3).fillRect(98, 274, 284, 3);
+        g1.fillStyle(0x151515).fillRect(160, 244, 4, 16);
+        g1.fillStyle(0xe8504a).fillRect(158, 235, 8, 12).fillRect(156, 237, 12, 8);
+        g1.fillStyle(0xffffff, 0.4).fillRect(159, 237, 3, 2);
+        [
+          [286, 0xf2c14e],
+          [306, 0x3fc1b0],
+          [326, 0xff6f91],
+        ].forEach(([x, col]) => {
+          g1.fillStyle(0x151515).fillCircle(x, 259, 6);
+          g1.fillStyle(col).fillCircle(x, 258, 5);
+        });
+        // Puerta de las monedas: dos ranuras doradas y la de devolución en rojo.
+        g1.fillStyle(0x151515).fillRect(200, 288, 80, 50);
+        g1.fillStyle(0x333333).fillRect(204, 292, 72, 42);
+        g1.fillStyle(0xf2c14e).fillRect(220, 300, 4, 14).fillRect(256, 300, 4, 14);
+        g1.fillStyle(0x7a1a1a).fillRect(214, 322, 52, 5);
+        // Rejilla de abajo y base.
+        g1.fillStyle(0x151515).fillRect(170, 344, 140, 4);
+        g1.fillStyle(0x0d0d0d).fillRect(104, 356, 272, 8);
         g1.fillStyle(0x140a0d, 0.88).fillRoundedRect(6, 40, 92, 180, 6).fillRoundedRect(382, 40, 92, 180, 6);
         // Nombre de la máquina y, debajo, su subtítulo y cuánto valen sus tiques.
         s.add
@@ -69,6 +91,39 @@ SCENES.push(
         s.emp = s.add.image(52, 269, m.spr).setOrigin(0.5, 1).setScale(3).setDepth(5);
         s.empT = s.add.text(52, 204, m.who.toUpperCase(), { ...FONT, color: '#3fc1b0' }).setOrigin(0.5, 0);
         s.tweens.add({ targets: s.emp, y: 267, duration: 450, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+        // Cartel luminoso encima de la cabina, con el logo del juego como en el salón. Su alto depende del sitio que haya
+        // por encima de la cabina (setTopper, desde layout); en 16:9 no se ve.
+        s.tg = s.add.graphics();
+        s.bulbs = [];
+        for (let i = 0; i < 24; i++) s.bulbs.push(s.add.rectangle(130 + (i >> 1) * 20, 0, 4, 2, 0xffe9b0));
+        s.logo = s.add.image(240, 0, 'logo-' + id);
+        s.tweens.add({
+          targets: s.logo,
+          alpha: { from: 0.85, to: 1 },
+          duration: 700,
+          yoyo: true,
+          repeat: -1,
+        });
+        const bulbs = s.bulbs;
+        s.setTopper(60);
+        s.time.addEvent({
+          delay: 260,
+          loop: true,
+          callback: () => {
+            s.bulbOn = !s.bulbOn;
+            bulbs.forEach((b, i) =>
+              b.setFillStyle(((i >> 1) + (s.bulbOn ? 1 : 0)) % 2 ? 0xffe9b0 : 0x6a4a3a),
+            );
+          },
+        });
+        // Cámaras según la forma de la pantalla (ver layout), también cuando cambia.
+        s.pc = null;
+        s.layout();
+        s.scale.on('resize', s.layout, s);
+        s.events.once('shutdown', () => {
+          s.scale.off('resize', s.layout, s);
+          s.pc = null;
+        });
         s.pe = s.add
           .particles(0, 0, 'px', {
             speed: { min: 40, max: 140 },
@@ -655,10 +710,11 @@ SCENES.push(
         };
         const onIns = mid => {
           if (mid !== id) return;
-          const f = s.add.image(156, -10, 'ficha').setScale(3).setDepth(9);
+          // La ficha cae hasta la ranura de la puerta de las monedas.
+          const f = s.add.image(222, -10, 'ficha').setScale(3).setDepth(9);
           s.tweens.add({
             targets: f,
-            y: 258,
+            y: 307,
             duration: 420,
             ease: 'Quad.in',
             onComplete: () => {
@@ -734,6 +790,15 @@ SCENES.push(
           bus.off('over', onOver);
         });
         // táctil
+        // En vertical hay varias cámaras y algunas se solapan (la barra de datos tapa la parte de arriba de la de la
+        // máquina): cada toque se lee con la cámara que está encima en ese punto, antes que ningún otro manejador.
+        const fixP = p => {
+          if (!p.camera) return;
+          const q = p.camera.getWorldPoint(p.x, p.y);
+          p.worldX = q.x;
+          p.worldY = q.y;
+        };
+        for (const ev of ['pointerdown', 'pointermove', 'pointerup']) s.input.on(ev, fixP);
         if (id === 'moto') {
           const setM = p => {
             mKeys.l = mKeys.r = mKeys.g = 0;
@@ -850,6 +915,115 @@ SCENES.push(
           onComplete: () => tx.destroy(),
         });
       }
+      // Colocación de las cámaras. Normalmente una sola cámara enseña la máquina con sus dos paneles a los lados.
+      // En pantallas en vertical (móvil) eso deja la máquina diminuta, así que se reparte en varias cámaras: abajo la
+      // máquina a todo el ancho (con su cartel luminoso encima si cabe) y arriba una barra con los datos de los
+      // paneles en fila, cada uno en su cuadro (una cámara pequeña por dato).
+      layout() {
+        const s = this,
+          g = s.scale.baseSize,
+          W = Math.ceil(g.width),
+          H = Math.ceil(g.height),
+          cam = s.cameras.main;
+        const drop = () => {
+          for (const c of s.pc || []) s.cameras.remove(c);
+          s.pc = null;
+        };
+        // Cuadros de la barra: [x, y, ancho, alto] de mundo. Cada dato de un panel ocupa 38 de alto.
+        const tile = (x, i) => [x, 46 + i * 54, 92, 38];
+        const nb = s.id === 'bloques' && boards.length > 1 ? boards.length : 0;
+        const tiles = [
+          tile(6, 0),
+          tile(6, 1),
+          tile(6, 2),
+          tile(382, 0),
+          nb ? [386, 84, 4 + nb * 42, 38] : tile(382, 1),
+        ];
+        // La máquina: 284 de mundo de ancho (la cabina mide 272, sin llegar a los paneles) y 292 de alto.
+        const z = Math.min(W / 284, (H - 40) / 292);
+        // En vertical (la misma regla que el CSS, ver updateForm), siempre la barra encima de la máquina.
+        const port = FORM.v;
+        s.portrait = port;
+        if (!port) {
+          drop();
+          // El alto de sobra va primero abajo (hasta 24: el mando entero), luego arriba (hasta 72: el cartel y un poco
+          // de pared), luego otra vez abajo hasta ver la cabina entera hasta el suelo (100) y el resto arriba.
+          const E = Math.max(0, H - 270),
+            bot = Math.min(E, 24),
+            up = Math.min(E - bot, 72),
+            rest = E - bot - up,
+            top = up + rest - Math.min(rest, 100 - bot);
+          cam.setViewport(0, 0, W, H).setZoom(1);
+          cam.setScroll(viewRect(s).x, -Math.round(Math.max(0, top)));
+          return;
+        }
+        // La barra va en una fila (los cinco datos) o en dos (panel izquierdo arriba, derecho abajo): la que deje
+        // los datos más grandes. Va pegada arriba; la máquina, pegada abajo.
+        const avail = H - 292 * z;
+        const opt = rows => {
+          const w = Math.max(...rows.map(r => r.reduce((a, t) => a + t[2], 0) + 4 * (r.length - 1))),
+            h = rows.length * 38 + 6 * (rows.length - 1);
+          return { rows, h, pz: Math.min(1.6, (W - 8) / w, (avail - 4) / h) };
+        };
+        const o1 = opt([tiles]),
+          o2 = opt([tiles.slice(0, 3), tiles.slice(3)]),
+          o = o2.pz > o1.pz * 1.15 ? o2 : o1,
+          pz = o.pz;
+        // La cámara de la máquina ocupa todo el alto: la cabina abajo y, por encima, su cartel y la pared, que quedan
+        // detrás de la barra. Al encoger la ventana el cartel no cambia de tamaño: sube y se esconde tras los datos.
+        const cabW = Math.round(284 * z);
+        // Lo que sobra por debajo de la barra va primero a enseñar la cabina hasta el suelo (de 292 a 370) y luego al
+        // cartel de arriba.
+        const B = 292 + Math.max(0, Math.min(78, (avail - o.h * pz - 8) / z));
+        cam
+          .setViewport(Math.round((W - cabW) / 2), 0, cabW, H)
+          .setZoom(z)
+          .centerOn(240, B - H / z / 2);
+        if (!s.pc) {
+          // Fondo de pared detrás de todo (lo que no tapan las demás cámaras): un trozo de pared vacío del margen.
+          const bg = s.cameras.add(0, 0, 1, 1);
+          // Sin toques: si no, los toques se leerían con esta cámara (está debajo de todo) y no con la de encima.
+          bg.inputEnabled = false;
+          const arr = s.cameras.cameras;
+          arr.splice(arr.indexOf(bg), 1);
+          arr.unshift(bg);
+          s.pc = [bg, ...tiles.map(() => s.cameras.add(0, 0, 1, 1))];
+        }
+        const bz = Math.max(W / 400, H / 456);
+        s.pc[0].setViewport(0, 0, W, H).setZoom(bz).centerOn(-195, -28);
+        let y = 4,
+          k = 1;
+        for (const r of o.rows) {
+          const rw = r.reduce((a, t) => a + t[2], 0) + 4 * (r.length - 1);
+          let x = Math.round((W - rw * pz) / 2);
+          for (const t of r) {
+            s.pc[k++]
+              .setViewport(x, y, Math.round(t[2] * pz), Math.round(t[3] * pz))
+              .setZoom(pz)
+              .centerOn(t[0] + t[2] / 2, t[1] + t[3] / 2);
+            x += Math.round((t[2] + 4) * pz);
+          }
+          y += Math.round(44 * pz);
+        }
+      }
+      // Cartel de encima de la cabina, de T de alto (de -T a 0; se usa con 60). Con menos de 24 no hay cartel.
+      setTopper(T) {
+        const s = this,
+          m = s.m,
+          g = s.tg.clear(),
+          on = T >= 24;
+        g.fillStyle(0x000000, 0.3).fillRect(102, (on ? -T : 0) - 2, 276, 2);
+        s.logo.setVisible(on);
+        s.bulbs.forEach(b => b.setVisible(on));
+        if (!on) return;
+        g.fillStyle(hx(m.d)).fillRect(104, -T, 272, T);
+        g.fillStyle(hx(m.c)).fillRect(112, -T, 256, T);
+        g.fillStyle(hx(m.l)).fillRect(112, -T, 4, T);
+        g.fillStyle(0x151515).fillRect(120, -T + 4, 240, T - 8);
+        g.fillStyle(0x2a0f14).fillRect(124, -T + 8, 232, T - 16);
+        s.logo.setPosition(240, -T / 2).setScale(Math.max(1, Math.min(4, Math.floor((T - 20) / 10))));
+        s.bulbs.forEach((b, i) => b.setPosition(130 + (i >> 1) * 20, i % 2 ? -6 : -T + 6));
+      }
       snakeGeo() {
         const n = N(),
           c = Math.floor(200 / n),
@@ -860,6 +1034,8 @@ SCENES.push(
       miniGeo(i) {
         const bb = boards[i],
           cw = Math.max(1, Math.min(Math.floor(40 / bb.w), Math.floor(34 / bb.h)));
+        // En vertical van todos en fila (la barra de arriba los enseña en un cuadro alargado).
+        if (this.portrait) return { x: 390 + i * 42, y: 86, w: bb.w * cw, h: bb.h * cw };
         return { x: 390 + (i % 2) * 42, y: 88 + ((i / 2) | 0) * 42, w: bb.w * cw, h: bb.h * cw };
       }
       boardGeo() {
@@ -1192,6 +1368,7 @@ SCENES.push(
               [tr('pn.tiques_s'), fmtR(rateOf('bloques'))],
               ['', ''],
             ]);
+            if (s.portrait) g.fillStyle(0x140a0d, 0.88).fillRect(386, 84, 4 + ex.length * 42, 38);
             ex.forEach((bb, i) => {
               const m = s.miniGeo(i);
               drawBoard(g, bb, m.x, m.y, m.w, m.h, false, true, t);

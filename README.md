@@ -163,5 +163,6 @@ var __dump = () => console.log(JSON.stringify(MO)); // qué imprimir al final
 
 ## Atajos
 
+- **Ver el final sin tocar la partida:** escribe `paco` en el salón.
 - **Volver a ver el final:** cuando el salón ya es tuyo, toca la postal de la pared.
 - **Cambiar el nombre del salón:** toca el neón.

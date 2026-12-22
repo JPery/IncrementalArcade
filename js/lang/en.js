@@ -513,5 +513,5 @@ LANGS.en = {
   'set.lang': 'Language',
   'mc.plusTiq': '+{v} TICKETS',
   'hud.backHas': 'Back to the arcade: there is something to buy',
-  'cine.postcard': 'GREETINGS\nFROM THE BEACH',
+  'cine.postcard': 'WISH YOU\nWERE HERE',
 };

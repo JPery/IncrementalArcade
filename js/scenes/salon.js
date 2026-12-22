@@ -13,16 +13,32 @@ SCENES.push(
         s.cameras.main.fadeIn(250);
         // Margen de decorado para pantallas que no son 16:9: techo arriba, pared a los lados y moqueta abajo.
         const BX = BLEED.x,
-          BY = BLEED.y;
-        s.add.rectangle(-BX, -BY, 480 + 2 * BX, BY + 12, 0x140a0d).setOrigin(0);
+          BT = BLEED.top,
+          BB = BLEED.bot;
+        s.add.rectangle(-BX, -BT, 480 + 2 * BX, BT + 12, 0x140a0d).setOrigin(0);
         s.add.tileSprite(-BX, 0, BX, 190, 'wallL').setOrigin(0);
         // A la derecha, la estantería de Don Paco sigue un poco más y luego vuelve la pared.
         s.add.tileSprite(480, 0, 100, 190, 'wallR').setOrigin(0);
         s.add.tileSprite(580, 0, BX - 100, 190, 'wallL').setOrigin(0);
         s.add.image(0, 0, 'room').setOrigin(0);
-        s.add.tileSprite(-BX, 190, 480 + 2 * BX, 80 + BY, 'carpet').setOrigin(0);
+        s.add.tileSprite(-BX, 190, 480 + 2 * BX, 80 + BB, 'carpet').setOrigin(0);
+        const LAMPS = [70, 180, 290, 415];
+        // Pared de más por arriba en pantallas altas: el techo sube hasta el borde y las lámparas cuelgan de un cable.
+        const up = s.add.graphics();
+        const drawUp = () => {
+          const vy = viewRect(s).y;
+          up.clear();
+          if (vy >= 0) return;
+          up.fillStyle(0x2a1219).fillRect(-BX, vy, 480 + 2 * BX, 12 - vy);
+          for (let x = -BX; x < 480 + BX; x += 20) up.fillStyle(0x321620).fillRect(x, vy + 12, 10, -vy);
+          up.fillStyle(0x140a0d).fillRect(-BX, vy, 480 + 2 * BX, 12);
+          for (const x of LAMPS) up.fillStyle(0x0d0607).fillRect(x - 1, vy + 12, 2, -vy - 2);
+        };
+        drawUp();
+        s.scale.on('resize', drawUp);
+        s.events.once('shutdown', () => s.scale.off('resize', drawUp));
         const lg = s.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
-        [70, 180, 290, 415].forEach(x => {
+        LAMPS.forEach(x => {
           lg.fillStyle(0xffe9b0, 0.05);
           lg.fillTriangle(x, 12, x - 60, 190, x + 60, 190);
           lg.fillStyle(0xfff3d0, 1);

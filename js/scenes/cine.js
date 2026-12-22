@@ -24,29 +24,40 @@ SCENES.push(
         w.cine = 1;
         w.busy = 1;
         fitCam(c);
-        // barras de cine y saltar, pegadas a los bordes de la pantalla (que pueden ir más allá de 480×270)
-        const V = viewRect(c),
-          BX = BLEED.x,
-          BY = BLEED.y;
+        // barras de cine y saltar, pegadas a los bordes de la pantalla (que pueden ir más allá de 480×270). Van en
+        // coordenadas de pantalla (setScrollFactor(0)) y se recolocan si cambia el tamaño, por ejemplo cuando en el
+        // móvil en vertical se esconden los botones y la pantalla del juego crece.
+        const BX = BLEED.x,
+          sw = () => c.cameras.main.width,
+          sh = () => c.cameras.main.height;
         const blk = c.add
-          .zone(-BX, -BY, W + 2 * BX, H + 2 * BY)
+          .zone(-BX, -BLEED.top, W + 2 * BX, H + BLEED.top + BLEED.bot)
           .setOrigin(0)
           .setInteractive();
-        const top = c.add
-            .rectangle(V.x, V.y - 26, V.w, 26, 0x000000)
-            .setOrigin(0)
-            .setDepth(5),
-          bot = c.add
-            .rectangle(V.x, V.y + V.h, V.w, 26, 0x000000)
-            .setOrigin(0)
-            .setDepth(5);
-        c.tweens.add({ targets: top, y: V.y, duration: 700, ease: 'Sine.out' });
-        c.tweens.add({ targets: bot, y: V.y + V.h - 26, duration: 700, ease: 'Sine.out' });
+        const top = c.add.rectangle(0, -26, 2000, 26, 0x000000).setOrigin(0).setDepth(5).setScrollFactor(0),
+          bot = c.add.rectangle(0, sh(), 2000, 26, 0x000000).setOrigin(0).setDepth(5).setScrollFactor(0);
+        // bot.k: cuánto ha entrado la barra de abajo (0 a 1), para recolocarla si cambia el alto
+        bot.k = 0;
+        c.tweens.add({ targets: top, y: 0, duration: 700, ease: 'Sine.out' });
+        c.tweens.add({
+          targets: bot,
+          k: 1,
+          duration: 700,
+          ease: 'Sine.out',
+          onUpdate: () => (bot.y = sh() - 26 * bot.k),
+        });
         const skip = c.add
-          .text(V.x + V.w - 8, V.y + 13, tr('cine.skip'), { ...FONT, color: '#c9b3a6' })
+          .text(sw() - 8, 13, tr('cine.skip'), { ...FONT, color: '#c9b3a6' })
           .setOrigin(1, 0.5)
           .setDepth(6)
+          .setScrollFactor(0)
           .setInteractive({ useHandCursor: true });
+        const place = () => {
+          bot.y = sh() - 26 * bot.k;
+          skip.x = sw() - 8;
+        };
+        c.scale.on('resize', place);
+        c.events.once('shutdown', () => c.scale.off('resize', place));
         const end = () => {
           if (done) return;
           done = true;
@@ -240,7 +251,9 @@ SCENES.push(
         at(16900, () => {
           c.tweens.add({ targets: top, y: -26, duration: 700 });
           c.tweens.add({ targets: bot, y: H, duration: 700 });
-          cam.pan(240, 135, 900, 'Sine.easeInOut');
+          // Vuelve a la vista normal del salón (la misma que pone fitCam).
+          const V0 = viewRect(w);
+          cam.pan(V0.x + V0.w / 2, V0.y + V0.h / 2, 900, 'Sine.easeInOut');
           cam.zoomTo(1, 900, 'Sine.easeInOut');
         });
         // Antes de encender el neón, el jugador le pone nombre al salón (no en las repeticiones).
@@ -334,7 +347,7 @@ SCENES.push(
           bot.setVisible(false);
           // La postal ocupa la zona de 480×270; si la pantalla es más grande, alrededor queda oscuro, como una mesa.
           c.add
-            .rectangle(-BLEED.x, -BLEED.y, W + 2 * BLEED.x, H + 2 * BLEED.y, 0x120809)
+            .rectangle(-BLEED.x, -BLEED.top, W + 2 * BLEED.x, H + BLEED.top + BLEED.bot, 0x120809)
             .setOrigin(0)
             .setDepth(1);
           c.add.image(0, 0, 'playa').setOrigin(0).setDepth(1);

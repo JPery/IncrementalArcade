@@ -213,58 +213,68 @@ function makeTextures(sc) {
     for (let x = 6; x < 128; x += 20) R('#4a2818', x, 10, 14, 34);
     R('#f2c14e', 0, 6, 128, 2);
   });
+  // Logo de cada juego en el cartel de su máquina (coordenadas dentro de la textura de la cabina: 6–42 × 6–16).
+  const logoArt = (R, id) => {
+    if (id === 'serpiente') {
+      R('#6fd46a', 9, 10, 14, 2);
+      R('#6fd46a', 21, 8, 2, 4);
+      R('#6fd46a', 21, 8, 10, 2);
+      R('#e8504a', 36, 9, 3, 3);
+    } else if (id === 'moto') {
+      R('#5fa0e0', 8, 7, 32, 10);
+      R('#8a5a34', 8, 13, 32, 4);
+      R('#8a5a34', 12, 11, 6, 2);
+      R('#8a5a34', 15, 9, 3, 2);
+      R('#f2c14e', 25, 9, 6, 2);
+      R('#151515', 24, 11, 2, 2);
+      R('#151515', 30, 11, 2, 2);
+      R('#a77ee0', 27, 7, 2, 2);
+    } else if (id === 'carretera') {
+      R('#444', 8, 7, 32, 10);
+      R('#ffffff', 23, 8, 2, 2);
+      R('#ffffff', 23, 12, 2, 2);
+      R('#e8504a', 12, 9, 4, 6);
+      R('#4fd6e8', 30, 8, 4, 6);
+    } else if (id === 'come') {
+      R('#ff8fb1', 9, 8, 7, 7);
+      R('#ffffff', 10, 9, 2, 2);
+      R('#ffffff', 13, 9, 2, 2);
+      for (let x = 19; x < 38; x += 4) R('#f2c14e', x, 11, 2, 2);
+    } else if (id === 'invasores') {
+      for (const [x, c] of [
+        [9, '#6fd46a'],
+        [20, '#ff6f91'],
+        [31, '#f2c14e'],
+      ]) {
+        R(c, x + 1, 8, 6, 2);
+        R(c, x, 10, 8, 3);
+        R('#2a0f14', x + 2, 10, 1, 1);
+        R('#2a0f14', x + 5, 10, 1, 1);
+        R(c, x, 13, 2, 1);
+        R(c, x + 6, 13, 2, 1);
+      }
+    } else {
+      R('#4fd6e8', 9, 9, 8, 3);
+      R('#f2d14e', 19, 9, 6, 6);
+      R('#b36ad9', 27, 12, 9, 3);
+      R('#b36ad9', 30, 9, 3, 3);
+    }
+  };
   // máquinas
-  for (const m of MA.filter(z => !z.soon))
+  for (const m of MA.filter(z => !z.soon)) {
+    // El logo suelto, para el cartel grande de encima de la máquina (vista de la máquina en vertical).
+    canvasTex(sc, 'logo-' + m.id, 36, 10, R0 => {
+      const R = (c, x, y, w, h) => R0(c, x - 6, y - 6, w, h);
+      R('#2a0f14', 6, 6, 36, 10);
+      logoArt(R, m.id);
+    });
     canvasTex(sc, 'cab-' + m.id, 48, 96, R => {
       R(m.d, 0, 4, 48, 92);
       R(m.c, 4, 4, 40, 92);
       R(m.l, 4, 4, 2, 92);
       R('#151515', 4, 4, 40, 14);
       R('#2a0f14', 6, 6, 36, 10);
-      if (m.id === 'serpiente') {
-        R('#6fd46a', 9, 10, 14, 2);
-        R('#6fd46a', 21, 8, 2, 4);
-        R('#6fd46a', 21, 8, 10, 2);
-        R('#e8504a', 36, 9, 3, 3);
-      } else if (m.id === 'moto') {
-        R('#5fa0e0', 8, 7, 32, 10);
-        R('#8a5a34', 8, 13, 32, 4);
-        R('#8a5a34', 12, 11, 6, 2);
-        R('#8a5a34', 15, 9, 3, 2);
-        R('#f2c14e', 25, 9, 6, 2);
-        R('#151515', 24, 11, 2, 2);
-        R('#151515', 30, 11, 2, 2);
-        R('#a77ee0', 27, 7, 2, 2);
-      } else if (m.id === 'carretera') {
-        R('#444', 8, 7, 32, 10);
-        R('#ffffff', 23, 8, 2, 2);
-        R('#ffffff', 23, 12, 2, 2);
-        R('#e8504a', 12, 9, 4, 6);
-        R('#4fd6e8', 30, 8, 4, 6);
-      } else if (m.id === 'come') {
-        R('#ff8fb1', 9, 8, 7, 7);
-        R('#ffffff', 10, 9, 2, 2);
-        R('#ffffff', 13, 9, 2, 2);
-        for (let x = 19; x < 38; x += 4) R('#f2c14e', x, 11, 2, 2);
-      } else if (m.id === 'invasores') {
-        for (const [x, c] of [
-          [9, '#6fd46a'],
-          [20, '#ff6f91'],
-          [31, '#f2c14e'],
-        ]) {
-          R(c, x + 1, 8, 6, 2);
-          R(c, x, 10, 8, 3);
-          R('#2a0f14', x + 2, 10, 1, 1);
-          R('#2a0f14', x + 5, 10, 1, 1);
-          R(c, x, 13, 2, 1);
-          R(c, x + 6, 13, 2, 1);
-        }
-      } else {
-        R('#4fd6e8', 9, 9, 8, 3);
-        R('#f2d14e', 19, 9, 6, 6);
-        R('#b36ad9', 27, 12, 9, 3);
-        R('#b36ad9', 30, 9, 3, 3);
-      }
+      logoArt(R, m.id);
       R('#151515', 6, 20, 36, 32);
       R('#0b1610', 8, 22, 32, 28);
       R(m.d, 2, 54, 44, 10);
@@ -282,6 +292,7 @@ function makeTextures(sc) {
       R('#151515', 13, 88, 22, 3);
       R('#0d0d0d', 2, 93, 44, 3);
     });
+  }
   canvasTex(sc, 'cab-off', 48, 96, R => {
     R('#2a2526', 0, 4, 48, 92);
     R('#3a3436', 4, 4, 40, 92);

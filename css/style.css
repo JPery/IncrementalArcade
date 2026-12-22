@@ -67,9 +67,9 @@ body {
   position: fixed;
   inset: 0;
   margin: auto;
-  /* Ocupa toda la ventana entre 4:3 y 4,7:1; el juego rellena lo que pasa de 16:9 con decorado (ver BLEED). */
+  /* Ocupa toda la ventana entre 1:1 y 4,7:1 (en vertical, ver más abajo); el juego rellena lo que pasa de 16:9 con decorado (ver BLEED). */
   width: min(100vw, calc(100dvh * 4.7));
-  height: min(100dvh, calc(100vw * 3 / 4));
+  height: min(100dvh, 100vw);
   /* --sw: ancho de la zona 16:9 que siempre se ve entera; el HUD se escala con ella y no con toda la ventana. */
   --sw: min(100vw, calc(100dvh * 16 / 9));
   container-type: inline-size;
@@ -228,10 +228,9 @@ body.cine .pad-area {
   color: #3a4a1a;
   margin-left: 0.4em;
 }
-@container (max-width: 760px) {
-  .chip .lb {
-    display: none;
-  }
+/* HUD compacto en vertical (lo decide updateForm en js/scenes/common.js). */
+[data-form='v'] .chip .lb {
+  display: none;
 }
 
 /* botones del HUD: gordos, con relieve, letra de recreativa */
@@ -707,71 +706,71 @@ table.keys td {
 }
 
 /* ============ móvil en vertical: el juego arriba y los controles debajo ============ */
-@media (max-aspect-ratio: 1/1) {
-  #app {
-    width: 100vw;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    background: #0b0507;
-  }
-  #screen {
-    position: relative;
-    order: 2;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16/9;
-    flex: none;
-  }
-  .hud {
-    position: static;
-    font-size: clamp(10px, 2.6cqw, 16px);
-  }
-  .hud.top {
-    order: 1;
-  }
-  /* El objetivo sigue en la misma fila que las fichas y los tiques: se estrecha y corta el texto con «…». */
-  .hgoal {
-    flex: 1 1 0;
-    max-width: none;
-  }
-  .hud.bot {
-    order: 3;
-    flex-wrap: wrap;
-    justify-content: center;
-    padding-top: 0.8em;
-  }
-  #bUp {
-    position: static;
-  }
-  .hud.bot .hgrp.mid {
-    order: -1;
-    flex: 1 1 100%;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-  .pad-area {
-    position: static;
-    order: 4;
-    display: flex;
-    justify-content: center;
-    padding: 1em;
-    font-size: 16px;
-  }
-  .pad button {
-    width: 64px;
-    height: 58px;
-  }
-  #menu {
-    top: auto;
-    left: 0;
-    width: 100%;
-    height: 74dvh;
-    border-left: 0;
-    border-top: 3px solid var(--line);
-    border-radius: 14px 14px 0 0;
-  }
+/* Lo decide updateForm (js/scenes/common.js), la misma regla que usan las escenas del juego. */
+[data-form='v'] #app {
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #0b0507;
+}
+/* La pantalla del juego ocupa todo el alto que dejan libre los botones: como poco 16:9 y como mucho 5:8. */
+[data-form='v'] #screen {
+  position: relative;
+  order: 2;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: calc(100vw * 9 / 16);
+  max-height: calc(100vw * 8 / 5);
+}
+[data-form='v'] .hud {
+  position: static;
+  font-size: clamp(10px, 2.6cqw, 16px);
+}
+[data-form='v'] .hud.top {
+  order: 1;
+}
+/* El objetivo sigue en la misma fila que las fichas y los tiques: se estrecha y corta el texto con «…». */
+[data-form='v'] .hgoal {
+  flex: 1 1 0;
+  max-width: none;
+}
+[data-form='v'] .hud.bot {
+  order: 3;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-top: 0.8em;
+}
+[data-form='v'] #bUp {
+  position: static;
+}
+[data-form='v'] .hud.bot .hgrp.mid {
+  order: -1;
+  flex: 1 1 100%;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+[data-form='v'] .pad-area {
+  position: static;
+  order: 4;
+  display: flex;
+  justify-content: center;
+  padding: 1em;
+  font-size: 16px;
+}
+[data-form='v'] .pad button {
+  width: 64px;
+  height: 58px;
+}
+[data-form='v'] #menu {
+  top: auto;
+  left: 0;
+  width: 100%;
+  height: 74dvh;
+  border-left: 0;
+  border-top: 3px solid var(--line);
+  border-radius: 14px 14px 0 0;
 }
 
 .toast {
@@ -1081,27 +1080,25 @@ table.keys td {
   color: var(--gold);
 }
 
-/* En pantallas estrechas, el objetivo solo enseña el texto y la barra. */
-@container (max-width: 820px) {
-  .hgoal small,
-  .hgoal .gt b,
-  #cT small {
-    display: none;
-  }
-  .hud.top .hgoal {
-    grid-template-columns: minmax(0, 1fr);
-    height: auto;
-    min-height: var(--hh);
-    padding: 0.3em 0.6em;
-  }
-  .hgoal .gt {
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    font-size: 0.85em;
-    line-height: 1.15;
-  }
+/* HUD compacto en vertical: el objetivo solo enseña el texto y la barra. */
+[data-form='v'] .hgoal small,
+[data-form='v'] .hgoal .gt b,
+[data-form='v'] #cT small {
+  display: none;
+}
+[data-form='v'] .hud.top .hgoal {
+  grid-template-columns: minmax(0, 1fr);
+  height: auto;
+  min-height: var(--hh);
+  padding: 0.3em 0.6em;
+}
+[data-form='v'] .hgoal .gt {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.85em;
+  line-height: 1.15;
 }
 
 /* Dentro de una máquina, el chip de tiques sin el ritmo por segundo (ya sale en el panel de la máquina). */

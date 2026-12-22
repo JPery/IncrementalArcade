@@ -24,6 +24,8 @@ function route() {
   setTrack(v);
   ctlFor(v);
   ui(true);
+  // Los botones de la vista nueva ya están puestos: el lienzo toma su tamaño final antes del primer fotograma.
+  fitCanvas();
   if (game && game.scene.getScene('Salon')) {
     const cur = game.scene.isActive('Salon')
       ? 'salon'
@@ -38,8 +40,17 @@ function route() {
   }
 }
 addEventListener('hashchange', route);
+// Atajo para ver el final sin tocar la partida: escribir «paco» en el salón.
+let typed = '';
 addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('textarea,input:not([type=range])')) return;
+  if (view === 'salon' && e.key.length === 1) {
+    typed = (typed + e.key.toLowerCase()).slice(-4);
+    if (typed === 'paco' && !MENU.open) {
+      typed = '';
+      bus.emit('retire', true);
+    }
+  }
   // Primero los menús y el salón (js/hud.js); si la tecla era para ellos, la máquina no la recibe.
   if (hudKey(e)) return;
   if (view === 'serpiente') {

@@ -79,6 +79,10 @@ function start(data) {
       scene: makeScenes(),
       banner: false,
     });
+    // Phaser solo vuelve a medir el hueco del lienzo cuando cambia la ventana o cada medio segundo. Si el hueco cambia
+    // por otra cosa (en vertical, al entrar en una máquina aparecen la cruceta y los botones de abajo), se mide en el
+    // acto para que no haya fotogramas con el tamaño viejo.
+    if (window.ResizeObserver) new ResizeObserver(fitCanvas).observe($('game'));
   };
   Promise.race([
     document.fonts ? document.fonts.load('16px Silkscreen') : Promise.resolve(),
