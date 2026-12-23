@@ -59,6 +59,7 @@ js/
   hud.js                HUD, panel lateral con pestañas, ajustes y selección de máquinas en el salón
   gamepad.js            mando: traduce sus botones a las mismas acciones que el teclado
   audio.js              efectos y música chiptune con Web Audio
+  desktop.js            puente con la versión de escritorio (Steam): en la web no hace nada
   save.js               guardado y arranque
   main.js               punto de entrada
 sim/sim.js              simulador de balance en Node

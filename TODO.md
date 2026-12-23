@@ -18,8 +18,9 @@ antes. Las decisiones que aún hay que tomar están marcadas con **¿?**.
 - [ ] Que el joystick dibujado se vea al bajar rápido (soft drop) en Sagrada Familia.
 - [ ] En 16:9, la barra de botones de abajo tapa el panel de mandos dibujado de la cabina.
 - [ ] Tecla para el regalo.
-- [ ] Ganchos (eventos del `bus`) para que la versión de Steam se cuelgue sin tocar el juego base:
-      `salonComprado`, `partidaTerminada`, `nombreSalon`, `logro`…
+- [x] Ganchos para que la versión de Steam se cuelgue sin tocar el juego base (`js/desktop.js`): partida
+      terminada, insignias, compras, récords, salón comprado y su nombre; y `{owner}` en los textos para cambiar a
+      Don Paco por otro nombre.
 
 ## Versión de Steam (de pago, repo privado)
 

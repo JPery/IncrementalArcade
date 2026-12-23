@@ -60,6 +60,7 @@ function askName(done) {
     e.preventDefault();
     if (waiting) return;
     A.name = inp.value.trim().slice(0, 20);
+    bus.emit('named', A.name);
     if (useTs && A.name && !token) {
       // Aún no ha terminado la comprobación: esperamos (como mucho 8 s) y seguimos solos.
       waiting = true;
@@ -162,6 +163,7 @@ function buyArcade() {
   if (A.own || !pl('gigante') || A.tiques < BAL.final) return;
   A.tiques -= BAL.final;
   A.own = 1;
+  bus.emit('salon', Math.round(A.play || 0));
   closeMenu(false);
   setTimeout(() => bus.emit('retire', false), 400);
   play('big');
@@ -269,6 +271,7 @@ function initUI() {
       lock: u => (A.totalT < u.req ? tr('pr.lock', { n: fmt(u.req) }) : ''),
       buy: u => {
         A.prize[u.id] = pl(u.id) + 1;
+        bus.emit('buy', 'prize', u.id);
         toast(tr('pr.got', { p: u.n }));
       },
     },
@@ -301,6 +304,7 @@ function initUI() {
     lock: u => hireLock(u.id),
     buy: u => {
       A.hired[u.id] = 1;
+      bus.emit('buy', 'staff', u.id);
       if (u.id === 'serpiente') S.autoOn = true;
       else if (u.id === 'come') C.autoOn = true;
       else if (u.id === 'carretera') RD.autoOn = true;
@@ -343,6 +347,7 @@ function initUI() {
     lock: u => (u.soon ? tr('mach.soonLock', { n: fmt(u.b) }) : ''),
     buy: u => {
       A.owned[u.id] = 1;
+      bus.emit('buy', 'machine', u.id);
       if (u.id === 'bloques') build();
       toast(tr('mach.opened', { m: u.n }));
     },

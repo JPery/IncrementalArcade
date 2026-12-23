@@ -30,10 +30,16 @@ function tr(k, p) {
   const L = LANGS[LANG] || {};
   let v = L[k] !== undefined ? L[k] : LANGS.es ? LANGS.es[k] : undefined;
   if (v === undefined) return k;
-  if (typeof v === 'function') return v(p || {});
-  if (p) v = v.replace(/\{(\w+)\}/g, (m, x) => (p[x] !== undefined ? p[x] : m));
+  // {owner} se rellena siempre solo, con el nombre del dueño del salón (ver OWNER).
+  const P = Object.assign({ owner: ownerName() }, p);
+  if (typeof v === 'function') v = v(P);
+  if (v.indexOf('{') >= 0) v = v.replace(/\{(\w+)\}/g, (m, x) => (P[x] !== undefined ? P[x] : m));
   return v;
 }
+// Dueño del salón: Don Paco, salvo que la versión de escritorio (Steam) dé otro nombre (ver js/desktop.js).
+// En los textos se escribe {owner}.
+const OWNER = { name: null };
+const ownerName = () => OWNER.name || 'Don Paco';
 // Número con decimales en el formato del idioma (1,5 en español; 1.5 en inglés).
 const dec = (x, n = 1) => x.toFixed(n).replace('.', tr('num.decimal'));
 // Cambiar de idioma: se guarda y se recarga la página (la partida ya está guardada).

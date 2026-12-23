@@ -53,6 +53,7 @@ function start(data) {
   if (d && d.A && A.intro == null) A.intro = 1;
   if (!A.intro) setTimeout(showIntro, 700);
   loadSharedName();
+  desktopInit();
   setInterval(() => ui(), 200);
   setInterval(save, 5000);
   addEventListener('visibilitychange', () => {
